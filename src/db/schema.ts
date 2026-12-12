@@ -3,13 +3,22 @@ import {
   check,
   index,
   integer,
+  jsonb,
   pgPolicy,
   pgTable,
+  primaryKey,
+  real,
   text,
   timestamp,
   uniqueIndex,
   uuid,
 } from "drizzle-orm/pg-core";
+import {
+  DEFAULT_INVITED_EVENTS,
+  EVENT_SLUGS,
+  type EventDetail,
+} from "@/lib/birthday/events";
+import type { Roki } from "@/lib/birthday/roki";
 import { COVER_FOCUSES, ENTRY_FORMATS } from "@/lib/logbook/entry-format";
 import { EXERCISE_SLUGS } from "@/lib/stats/exercises";
 import { anonRole, serviceRole } from "./roles";
@@ -140,10 +149,16 @@ export const logbookEntries = pgTable(
     // están en `entry-format.ts`. Opcional: las notas anteriores no lo tienen
     // y no se inventa.
     format: text({ enum: ENTRY_FORMATS }),
-    // Qué parte de la foto se ve cuando la tarjeta la recorta a 2:1.
+    // TODO: borrar. Lo reemplaza el encuadre de abajo; queda mientras el
+    // código desplegado antes de esta migración pueda seguir leyéndolo.
     coverFocus: text("cover_focus", { enum: COVER_FOCUSES })
       .default("center")
       .notNull(),
+    // El encuadre de la portada en la tarjeta 2:1: un punto de la foto (0 a 1)
+    // y un zoom (1 a 4). Las cuentas están en `src/lib/logbook/cover-crop.ts`.
+    coverCropX: real("cover_crop_x").default(0.5).notNull(),
+    coverCropY: real("cover_crop_y").default(0.5).notNull(),
+    coverZoom: real("cover_zoom").default(1).notNull(),
     // Separada de `created_at` a propósito: permite fechar una nota en el día
     // que ocurrió lo que cuenta, no en el día que se escribió.
     publishedAt: timestamp("published_at", {
@@ -186,6 +201,10 @@ export const logbookEntries = pgTable(
     check(
       "logbook_entries_cover_focus_check",
       sql`cover_focus = ANY (ARRAY['top'::text, 'center'::text, 'bottom'::text])`,
+    ),
+    check(
+      "logbook_entries_cover_crop_check",
+      sql`cover_crop_x BETWEEN 0 AND 1 AND cover_crop_y BETWEEN 0 AND 1 AND cover_zoom BETWEEN 1 AND 4`,
     ),
 
     // GIN es el índice que sirve para `tags @> ARRAY['x']`, que es como
@@ -310,3 +329,297 @@ export const exerciseCounterEvents = pgTable(
 
 export type ExerciseCounterEvent = typeof exerciseCounterEvents.$inferSelect;
 export type NewExerciseCounterEvent = typeof exerciseCounterEvents.$inferInsert;
+
+/**
+ * Los invitados del cumpleaños (`/cumple/<token>`).
+ *
+ * El token **es** la identidad: no hay cuenta, clave ni cookie. Quien tiene el
+ * link es el invitado. Por eso es único, largo y sale de
+ * `src/lib/birthday/token.ts`, y regenerarlo deja muerto el anterior.
+ *
+ * Los planes no viven acá sino en `src/lib/birthday/events.ts`; esta tabla
+ * guarda solo lo que generan las personas.
+ */
+export const birthdayGuests = pgTable(
+  "birthday_guests",
+  {
+    id: uuid().defaultRandom().primaryKey().notNull(),
+    name: text().notNull(),
+    token: text().notNull(),
+    // El mensaje que Joaquín le escribe a cada uno. Opcional: el saludo
+    // funciona sin él.
+    personalMessage: text("personal_message"),
+    // Para armar el link de WhatsApp desde el panel. Opcional: el link también
+    // se puede copiar a mano.
+    phone: text(),
+    // Qué planes ve. Un plan que no está acá no existe para el invitado: no
+    // aparece ni bloqueado, y la API rechaza responderlo. Reemplaza a los
+    // cupos, que a Joaquín le parecen poco respetuosos.
+    invitedEvents: text("invited_events", { enum: EVENT_SLUGS })
+      .array()
+      .notNull()
+      .default(sql.raw(`'{${DEFAULT_INVITED_EVENTS.join(",")}}'::text[]`)),
+    // Los trazos de su roki (ver `roki.ts`). `null` mientras no dibuje: en la
+    // pila aparece un roki genérico en el color del plan.
+    roki: jsonb().$type<Roki>(),
+    // Cuándo raspó su invitación. En la base y no en `localStorage`, porque el
+    // navegador interno de WhatsApp no siempre conserva el almacenamiento y el
+    // invitado tendría que raspar cada vez.
+    scratchedAt: timestamp("scratched_at", {
+      withTimezone: true,
+      mode: "string",
+    }),
+    // Para el panel: quién abrió su link y cuándo volvió por última vez.
+    firstSeenAt: timestamp("first_seen_at", {
+      withTimezone: true,
+      mode: "string",
+    }),
+    lastSeenAt: timestamp("last_seen_at", {
+      withTimezone: true,
+      mode: "string",
+    }),
+    createdAt: timestamp("created_at", { withTimezone: true, mode: "string" })
+      .defaultNow()
+      .notNull(),
+  },
+  (table) => [
+    uniqueIndex("birthday_guests_token_key").on(table.token),
+    check("birthday_guests_name_not_empty", sql`length(trim(name)) > 0`),
+    // El mismo formato que valida `token.ts`. Un token corto o con otros
+    // caracteres sería más fácil de adivinar.
+    check("birthday_guests_token_format", sql`token ~ '^[0-9A-Za-z]{12}$'`),
+    // Igual que el check de ejercicios: el enum de Drizzle solo existe en
+    // TypeScript y esto lo hace cumplir en la base. Un invitado sin planes no
+    // tiene nada que ver en su página.
+    check(
+      "birthday_guests_invited_events_check",
+      sql`invited_events <@ ARRAY['cocktail'::text, 'run'::text, 'party'::text, 'hike'::text] AND cardinality(invited_events) > 0`,
+    ),
+    // Nada se lee con la anon key: la página y el panel van por Drizzle desde
+    // el servidor. Sin política para `anon`, la tabla queda cerrada al browser.
+    pgPolicy("service role full access to birthday guests", {
+      as: "permissive",
+      for: "all",
+      to: serviceRole,
+      using: sql`true`,
+      withCheck: sql`true`,
+    }),
+  ],
+).enableRLS();
+
+export type BirthdayGuest = typeof birthdayGuests.$inferSelect;
+export type NewBirthdayGuest = typeof birthdayGuests.$inferInsert;
+
+/**
+ * Las respuestas: una fila por invitado y plan. **Sin fila es sin responder**,
+ * así que "sin responder" no es un estado que haya que guardar ni que pueda
+ * quedar desalineado.
+ */
+export const birthdayRsvps = pgTable(
+  "birthday_rsvps",
+  {
+    guestId: uuid("guest_id")
+      .notNull()
+      .references(() => birthdayGuests.id, { onDelete: "cascade" }),
+    eventSlug: text("event_slug", { enum: EVENT_SLUGS }).notNull(),
+    status: text({ enum: ["going", "not_going"] }).notNull(),
+    updatedAt: timestamp("updated_at", { withTimezone: true, mode: "string" })
+      .defaultNow()
+      .notNull(),
+  },
+  (table) => [
+    // Una respuesta por plan: cambiar de opinión actualiza la fila.
+    primaryKey({ columns: [table.guestId, table.eventSlug] }),
+    check(
+      "birthday_rsvps_event_slug_check",
+      sql`event_slug = ANY (ARRAY['cocktail'::text, 'run'::text, 'party'::text, 'hike'::text])`,
+    ),
+    check(
+      "birthday_rsvps_status_check",
+      sql`status = ANY (ARRAY['going'::text, 'not_going'::text])`,
+    ),
+    // La pila de un plan consulta por plan, no por invitado.
+    index("birthday_rsvps_event_slug_idx").on(table.eventSlug),
+    pgPolicy("service role full access to birthday rsvps", {
+      as: "permissive",
+      for: "all",
+      to: serviceRole,
+      using: sql`true`,
+      withCheck: sql`true`,
+    }),
+  ],
+).enableRLS();
+
+export type BirthdayRsvp = typeof birthdayRsvps.$inferSelect;
+export type RsvpStatus = BirthdayRsvp["status"];
+
+/**
+ * El álbum de fotos de cada plan. Lo pega Joaquín desde el panel después del
+ * plan, por eso vive en la base y no en `events.ts`: no debería hacer falta una
+ * PR para compartir fotos.
+ */
+export const birthdayEventAlbums = pgTable(
+  "birthday_event_albums",
+  {
+    eventSlug: text("event_slug", { enum: EVENT_SLUGS }).primaryKey().notNull(),
+    url: text().notNull(),
+    updatedAt: timestamp("updated_at", { withTimezone: true, mode: "string" })
+      .defaultNow()
+      .notNull(),
+  },
+  () => [
+    check(
+      "birthday_event_albums_event_slug_check",
+      sql`event_slug = ANY (ARRAY['cocktail'::text, 'run'::text, 'party'::text, 'hike'::text])`,
+    ),
+    // Solo https: el link se muestra como botón en la página de cada invitado,
+    // y un `javascript:` ahí sería un link que ejecuta código.
+    check("birthday_event_albums_url_https", sql`url LIKE 'https://%'`),
+    pgPolicy("service role full access to birthday event albums", {
+      as: "permissive",
+      for: "all",
+      to: serviceRole,
+      using: sql`true`,
+      withCheck: sql`true`,
+    }),
+  ],
+).enableRLS();
+
+export type BirthdayEventAlbum = typeof birthdayEventAlbums.$inferSelect;
+
+/**
+ * Los textos de un plan que Joaquín corrige desde el panel: la pregunta del
+ * voy / no voy y los datos ("¿dónde nos juntamos?", "nivel"…). Sin fila, el
+ * plan usa los textos de `src/lib/birthday/events.ts`; con fila, estos los
+ * reemplazan enteros.
+ *
+ * Horas, color y ruta siguen en código: de ellos dependen la semana, "ya
+ * pasó" y las imágenes para guardar, y no se cambian a pocos días del plan.
+ */
+export const birthdayEventTexts = pgTable(
+  "birthday_event_texts",
+  {
+    eventSlug: text("event_slug", { enum: EVENT_SLUGS }).primaryKey().notNull(),
+    question: text().notNull(),
+    details: jsonb().$type<EventDetail[]>().notNull(),
+    updatedAt: timestamp("updated_at", { withTimezone: true, mode: "string" })
+      .defaultNow()
+      .notNull(),
+  },
+  () => [
+    check(
+      "birthday_event_texts_event_slug_check",
+      sql`event_slug = ANY (ARRAY['cocktail'::text, 'run'::text, 'party'::text, 'hike'::text])`,
+    ),
+    check(
+      "birthday_event_texts_details_array",
+      sql`jsonb_typeof(details) = 'array'`,
+    ),
+    pgPolicy("service role full access to birthday event texts", {
+      as: "permissive",
+      for: "all",
+      to: serviceRole,
+      using: sql`true`,
+      withCheck: sql`true`,
+    }),
+  ],
+).enableRLS();
+
+export type BirthdayEventTexts = typeof birthdayEventTexts.$inferSelect;
+
+/**
+ * Las dudas de cada plan ("¿me puedo quedar a dormir?"). Las hace un invitado
+ * desde su página o las publica Joaquín desde el panel como duda frecuente
+ * (`guest_id` nulo). Un invitado ve las que tienen respuesta y las suyas que
+ * esperan una; las pendientes de otros no se muestran.
+ */
+export const birthdayQuestions = pgTable(
+  "birthday_questions",
+  {
+    id: uuid().primaryKey().defaultRandom().notNull(),
+    eventSlug: text("event_slug", { enum: EVENT_SLUGS }).notNull(),
+    // Si se borra al invitado, sus preguntas se van con él.
+    guestId: uuid("guest_id").references(() => birthdayGuests.id, {
+      onDelete: "cascade",
+    }),
+    question: text().notNull(),
+    answer: text(),
+    createdAt: timestamp("created_at", { withTimezone: true, mode: "string" })
+      .defaultNow()
+      .notNull(),
+    answeredAt: timestamp("answered_at", {
+      withTimezone: true,
+      mode: "string",
+    }),
+  },
+  (table) => [
+    check(
+      "birthday_questions_event_slug_check",
+      sql`event_slug = ANY (ARRAY['cocktail'::text, 'run'::text, 'party'::text, 'hike'::text])`,
+    ),
+    check(
+      "birthday_questions_question_length",
+      sql`char_length(question) BETWEEN 1 AND 300`,
+    ),
+    // Una duda frecuente de Joaquín nace respondida.
+    check(
+      "birthday_questions_faq_answered",
+      sql`guest_id IS NOT NULL OR answer IS NOT NULL`,
+    ),
+    index("birthday_questions_event_slug_idx").on(table.eventSlug),
+    pgPolicy("service role full access to birthday questions", {
+      as: "permissive",
+      for: "all",
+      to: serviceRole,
+      using: sql`true`,
+      withCheck: sql`true`,
+    }),
+  ],
+).enableRLS();
+
+export type BirthdayQuestion = typeof birthdayQuestions.$inferSelect;
+
+/**
+ * Quienes confirman a Joaquín por WhatsApp, sin link personal: la familia del
+ * cóctel, que en su mayoría no va a usar la página. Una fila es un grupo
+ * ("tía Carmen", 3 personas) y suma al total del plan en el panel.
+ *
+ * No aparecen en "quiénes van" de la página de los invitados: no tienen roki
+ * ni eligieron mostrarse ahí.
+ */
+export const birthdayWhatsappRsvps = pgTable(
+  "birthday_whatsapp_rsvps",
+  {
+    id: uuid().primaryKey().defaultRandom().notNull(),
+    eventSlug: text("event_slug", { enum: EVENT_SLUGS }).notNull(),
+    name: text().notNull(),
+    partySize: integer("party_size").notNull().default(1),
+    createdAt: timestamp("created_at", { withTimezone: true, mode: "string" })
+      .defaultNow()
+      .notNull(),
+  },
+  (table) => [
+    check(
+      "birthday_whatsapp_rsvps_event_slug_check",
+      sql`event_slug = ANY (ARRAY['cocktail'::text, 'run'::text, 'party'::text, 'hike'::text])`,
+    ),
+    check(
+      "birthday_whatsapp_rsvps_name_length",
+      sql`char_length(name) BETWEEN 1 AND 80`,
+    ),
+    check(
+      "birthday_whatsapp_rsvps_party_size_range",
+      sql`party_size BETWEEN 1 AND 30`,
+    ),
+    index("birthday_whatsapp_rsvps_event_slug_idx").on(table.eventSlug),
+    pgPolicy("service role full access to birthday whatsapp rsvps", {
+      as: "permissive",
+      for: "all",
+      to: serviceRole,
+      using: sql`true`,
+      withCheck: sql`true`,
+    }),
+  ],
+).enableRLS();
+
+export type BirthdayWhatsappRsvp = typeof birthdayWhatsappRsvps.$inferSelect;

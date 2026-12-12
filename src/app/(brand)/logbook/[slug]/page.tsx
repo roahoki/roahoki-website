@@ -1,9 +1,10 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { AdminFab } from "@/components/admin/admin-fab";
+import { AnimatedEntryTitle } from "@/components/entry/animated-entry-title";
 import { CopyLinkButton } from "@/components/entry/copy-link-button";
 import { EntryNeighbors } from "@/components/entry/entry-neighbors";
-import { InstagramDmLink } from "@/components/instagram-dm-link";
+import { ParallaxImages } from "@/components/entry/parallax-images";
 import { ENTRY_FORMAT_LABELS } from "@/lib/logbook/entry-format";
 import { formatEntryDateShort } from "@/lib/logbook/format";
 import {
@@ -87,7 +88,7 @@ export default async function LogbookEntryPage({ params }: Props) {
 
   return (
     <main className="px-4 pt-8 pb-12 md:px-8 md:pt-14 md:pb-16">
-      {/* Dos anchos (brand book §7.4): el texto a 68ch (680 px), y la portada,
+      {/* Dos anchos (brand book §7.4): el texto a 68ch (680 px), y
           las imágenes y la navegación a 896 px. */}
       <article className="mx-auto flex max-w-[896px] flex-col gap-8">
         <header className="mx-auto flex w-full max-w-[680px] flex-col gap-5">
@@ -98,7 +99,9 @@ export default async function LogbookEntryPage({ params }: Props) {
             </time>
             {entry.format && <span>{ENTRY_FORMAT_LABELS[entry.format]}</span>}
           </p>
-          <h1 className="text-entry-title text-ink">{entry.title}</h1>
+          <AnimatedEntryTitle className="text-entry-title text-ink">
+            {entry.title}
+          </AnimatedEntryTitle>
           {entry.tags.length > 0 && (
             <ul className="flex flex-wrap gap-2" aria-label="tags">
               {entry.tags.map((tag) => (
@@ -113,29 +116,18 @@ export default async function LogbookEntryPage({ params }: Props) {
           )}
         </header>
 
-        {entry.coverImageUrl && (
-          // La foto entera, sin recorte: el recorte 2:1 es de la tarjeta. Es
-          // `<img>` y no `next/image` porque no se conocen sus dimensiones,
-          // igual que las imágenes del cuerpo en `src/lib/markdown.tsx`.
-          // biome-ignore lint/performance/noImgElement: dimensiones desconocidas
-          <img
-            src={entry.coverImageUrl}
-            alt=""
-            className="h-auto w-full rounded-md"
-          />
-        )}
+        {/* La portada no va acá: es de la tarjeta del home (y de la vista
+            previa al compartir). Si una foto importa para la nota, se pone en
+            el cuerpo. */}
 
-        <div className="prose-entry mx-auto w-full max-w-[680px]">
+        <ParallaxImages className="prose-entry mx-auto w-full max-w-[680px]">
           <MarkdownContent>{entry.bodyMd}</MarkdownContent>
-        </div>
+        </ParallaxImages>
 
         <footer className="mx-auto flex w-full max-w-[680px] flex-col gap-5">
           <p className="text-signature text-leaf">:)</p>
           <div className="flex flex-wrap items-center gap-x-4 gap-y-3 border-t border-rule pt-4">
             <CopyLinkButton url={absoluteUrl(`/logbook/${entry.slug}`)} />
-            <InstagramDmLink className="text-action text-leaf underline-offset-4 hover:underline focus-visible:underline">
-              respóndeme por instagram
-            </InstagramDmLink>
           </div>
         </footer>
       </article>

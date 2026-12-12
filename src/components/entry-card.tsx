@@ -1,10 +1,8 @@
 import Image from "next/image";
 import Link from "next/link";
 import type { LogbookEntry } from "@/db/schema";
-import {
-  COVER_FOCUS_CLASS,
-  ENTRY_FORMAT_LABELS,
-} from "@/lib/logbook/entry-format";
+import { coverCropStyle } from "@/lib/logbook/cover-crop";
+import { ENTRY_FORMAT_LABELS } from "@/lib/logbook/entry-format";
 import { formatEntryDateShort } from "@/lib/logbook/format";
 
 export type EntryCardData = Pick<
@@ -14,7 +12,9 @@ export type EntryCardData = Pick<
   | "title"
   | "summary"
   | "coverImageUrl"
-  | "coverFocus"
+  | "coverCropX"
+  | "coverCropY"
+  | "coverZoom"
   | "format"
   | "tags"
   | "publishedAt"
@@ -27,6 +27,9 @@ export type EntryCardData = Pick<
  * formato, título y extracto juntos; los tags un poco aparte. La portada es
  * 2:1. Sin foto —el caso más común— es tipográfica: el número de la entrada
  * sobre verde botella, así la grilla no se rompe cuando falta imagen.
+ *
+ * El número de la portada va en su propio span (`data-motion="count"`) para
+ * que `AnimatedEntryGrid` lo haga contar desde cero sin tocar el "#".
  */
 export function EntryCard({ entry }: { entry: EntryCardData }) {
   const href = `/logbook/${entry.slug}`;
@@ -44,14 +47,19 @@ export function EntryCard({ entry }: { entry: EntryCardData }) {
               alt=""
               fill
               sizes="(min-width: 1024px) 325px, (min-width: 640px) 50vw, 100vw"
-              className={`object-cover ${COVER_FOCUS_CLASS[entry.coverFocus]}`}
+              className="object-cover"
+              style={coverCropStyle({
+                x: entry.coverCropX,
+                y: entry.coverCropY,
+                zoom: entry.coverZoom,
+              })}
             />
           ) : (
             <p
               aria-hidden="true"
               className="absolute bottom-0 left-0 p-5 text-cover-number text-paper"
             >
-              #{entry.number}
+              #<span data-motion="count">{entry.number}</span>
             </p>
           )}
         </div>
