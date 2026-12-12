@@ -219,7 +219,7 @@ títulos, commits ni documentación. Se usan dos puntos, comas o paréntesis.
 - **Laboratorios: estética libre.** Cada uno puede partir de los tokens de
   `globals.css` o traer su propia hoja desde `src/labs/<slug>/`.
 - Tailwind v4, CSS-first: el sistema de diseño está en `@theme inline` dentro de
-  `globals.css`. No hay config JS (`tailwind.config.ts` es un stub heredado).
+  `globals.css`. No hay config JS de Tailwind.
 - **Movimiento con GSAP**, siempre detrás de `gsap.matchMedia(MOTION_OK)`: con
   movimiento reducido, el contenido se ve quieto y entero. Vale también en los
   laboratorios.
