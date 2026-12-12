@@ -13,6 +13,12 @@ Ideas sin fecha. Lo accionable del ciclo actual vive en `TODO.md`.
       "respóndeme por instagram". Quien lee ahí responde cerrando la página:
       el llamado tiene que invitar a eso, no linkear.
 
+## Framework
+
+- [ ] Capturas desde la CI sobre la preview de Vercel. Hoy la preview pide el
+      login de Vercel; hace falta activar "Protection Bypass for Automation" y
+      guardar el secreto en GitHub. Las capturas locales ya cubren lo esencial.
+
 ## Logbook
 
 Lo que quedó del bloque 5 de `archive/LOGBOOK-ROADMAP.md` y de una revisión de

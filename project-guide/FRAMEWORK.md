@@ -61,6 +61,16 @@ termina y lo tiene que reportar, en vez de quedar en loop.
 
 Además de la CI corre ArchMe, que comenta el impacto de arquitectura de la PR.
 
+## Capturas
+
+Las capturas antes/después eran la parte más tediosa de cada PR, y la que más
+le importa a Joaquín: el sitio se juzga mirándolo. Ahora las saca el agente con
+Playwright, desde su servidor local ("después") y desde producción ("antes"), y
+las publica en una rama aparte para que se vean dentro de la PR.
+
+No salen de la preview de Vercel porque está detrás del login de Vercel. Hacerlo
+desde la CI pediría un secreto de bypass de Vercel; queda en `BACKLOG.md`.
+
 ## Orquestación de modelos
 
 La sesión principal, con el modelo más capaz, planifica, decide y revisa. Las
