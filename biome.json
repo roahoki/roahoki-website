@@ -35,5 +35,80 @@
         "organizeImports": "on"
       }
     }
-  }
+  },
+  "overrides": [
+    {
+      "includes": ["src/**"],
+      "linter": {
+        "rules": {
+          "style": {
+            "noRestrictedImports": {
+              "level": "error",
+              "options": {
+                "paths": {
+                  "@supabase/supabase-js": "supabase-js solo se usa en src/lib/storage/. Para consultar tablas, Drizzle desde src/lib/<dominio>/queries.ts.",
+                  "@/db": "La conexión a la base solo se usa en src/db/ y en src/lib/<dominio>/queries.ts. Importá la query desde ahí.",
+                  "drizzle-orm": "Drizzle solo se usa en src/db/ y en src/lib/<dominio>/queries.ts."
+                },
+                "patterns": [
+                  {
+                    "group": ["drizzle-orm/*"],
+                    "message": "Drizzle solo se usa en src/db/ y en src/lib/<dominio>/queries.ts."
+                  }
+                ]
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "includes": ["src/lib/storage/**"],
+      "linter": {
+        "rules": {
+          "style": {
+            "noRestrictedImports": {
+              "level": "error",
+              "options": {
+                "paths": {
+                  "@/db": "La conexión a la base solo se usa en src/db/ y en src/lib/<dominio>/queries.ts. Importá la query desde ahí.",
+                  "drizzle-orm": "Drizzle solo se usa en src/db/ y en src/lib/<dominio>/queries.ts."
+                },
+                "patterns": [
+                  {
+                    "group": ["drizzle-orm/*"],
+                    "message": "Drizzle solo se usa en src/db/ y en src/lib/<dominio>/queries.ts."
+                  }
+                ]
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "includes": [
+        "src/db/**",
+        "src/lib/*/queries.ts",
+        "src/test/**",
+        "src/**/*.test.ts",
+        "src/**/*.test.tsx"
+      ],
+      "linter": {
+        "rules": {
+          "style": {
+            "noRestrictedImports": {
+              "level": "error",
+              "options": {
+                "paths": {
+                  "@supabase/supabase-js": "supabase-js solo se usa en src/lib/storage/. Para consultar tablas, Drizzle desde src/lib/<dominio>/queries.ts."
+                },
+                "patterns": []
+              }
+            }
+          }
+        }
+      }
+    }
+  ]
 }

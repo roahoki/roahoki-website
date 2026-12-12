@@ -1,0 +1,7 @@
+#!/usr/bin/env bash
+# Antes de cada commit: Biome sobre los archivos en stage y la revisión de
+# tipos. Lo mismo que la CI, pero antes de que el error llegue a GitHub.
+set -euo pipefail
+
+pnpm exec biome check --staged --no-errors-on-unmatched --files-ignore-unknown=true
+pnpm typecheck

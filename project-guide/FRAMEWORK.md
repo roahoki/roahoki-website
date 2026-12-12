@@ -49,14 +49,17 @@ revisa. Por eso cada regla que se pueda verificar con una herramienta pasa a
 serlo: los imports prohibidos por carpeta, los límites entre laboratorios y el
 uso de `supabase-js`.
 
-Lo que se verifica hoy, en la CI de cada PR:
+Las verificaciones corren en cuatro momentos (la tabla está en `CLAUDE.md`):
+al editar un archivo, al terminar un turno, al commitear y en la CI. La idea es
+que el error aparezca lo antes posible, cuando arreglarlo es barato y el agente
+todavía tiene el contexto. La CI es la red final, no la primera.
 
-- Lint y formato con Biome.
-- Tests con Vitest, incluidos los de integración contra un Postgres real.
-- Build de producción, que también revisa los tipos.
-- ArchMe, que comenta el impacto de arquitectura de la PR.
+El hook de fin de turno solo mira los worktrees con código sin commitear, para
+no cobrar segundos en cada respuesta de una conversación que no tocó código. Y
+bloquea una sola vez por turno: si el agente no puede arreglar el error solo,
+termina y lo tiene que reportar, en vez de quedar en loop.
 
-Lo que falta está en `TODO.md`, sección "Framework".
+Además de la CI corre ArchMe, que comenta el impacto de arquitectura de la PR.
 
 ## Orquestación de modelos
 
