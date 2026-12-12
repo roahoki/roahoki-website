@@ -12,7 +12,7 @@ export default defineConfig({
     // happy-dom no tiene esa dependencia y además es más rápido.
     environment: "happy-dom",
     setupFiles: ["./vitest.setup.ts"],
-    include: ["src/**/*.test.{ts,tsx}"],
+    include: ["src/**/*.test.{ts,tsx}", "scripts/**/*.test.ts"],
     // Los archivos corren de a uno. Los tests de integración comparten una
     // única base de pruebas y algunos la reinician entera (`drop schema public
     // cascade`): en paralelo, un archivo borra el esquema mientras otro está

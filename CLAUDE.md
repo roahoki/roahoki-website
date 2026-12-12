@@ -90,6 +90,21 @@ exista (ver `TODO.md`), Joaquín mergea todo.
 - Laboratorio: tres secciones bastan: qué se probó, capturas (escritorio y
   móvil) y cómo verlo.
 
+**Las capturas las saca el agente**, no Joaquín. Con el dev server corriendo
+en el worktree:
+
+```bash
+pnpm screenshots capture --before https://www.roahoki.com /ruta /otra
+pnpm screenshots publish <número de PR>   # imprime el markdown para la PR
+```
+
+`capture` guarda escritorio (1440) y móvil (390) en `.screenshots/`, con
+movimiento reducido salvo que se pase `--motion`. Antes de publicar, el agente
+mira las imágenes: es su propia revisión visual. `publish` las sube a la rama
+`screenshots` (nunca se mergea) y el markdown va en la descripción de la PR.
+La primera vez en una máquina hay que bajar el navegador:
+`pnpm exec playwright install chromium`.
+
 ## Cómo trabajar con Joaquín
 
 Lo difícil de este sitio no es el código: es decidir cómo se ve y se siente.
