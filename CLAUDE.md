@@ -76,11 +76,12 @@ y `lab/` para los laboratorios (`lab/<slug>-<qué>`). Los worktrees son
 hermanos del repo. Al terminar se borran: no se acumulan.
 
 **Revisión según el riesgo.** Una PR es de laboratorio si **todos** sus
-archivos están dentro de las carpetas de un laboratorio o de
-`project-guide/inspo/`. Esas se mergean solas cuando la CI pasa. Cualquier otra
-es de núcleo y la revisa Joaquín. Eso incluye las que tocan `package.json`,
-este archivo, `.claude/` o `project-guide/`. Mientras el mergeo automático no
-exista (ver `TODO.md`), Joaquín mergea todo.
+archivos están dentro de las carpetas de un mismo laboratorio o de
+`project-guide/inspo/`. Esas se mergean solas cuando la CI pasa: el workflow
+`auto-merge-labs.yml` las clasifica con `scripts/lib/classify-pr.mjs` y les
+activa el mergeo automático. Cualquier otra es de núcleo y la revisa Joaquín.
+Eso incluye las que tocan `package.json`, este archivo, `.claude/`, la CI o
+`project-guide/`. Un agente nunca mergea una PR de núcleo por su cuenta.
 
 **La descripción de la PR:**
 

@@ -1,0 +1,61 @@
+name: Mergeo automático de laboratorios
+
+# Una PR de laboratorio (todos sus archivos dentro de las carpetas de uno solo,
+# ver CLAUDE.md) se mergea sola cuando pasa la CI. Cualquier otra queda para la
+# revisión de Joaquín. Si una PR de laboratorio recibe después un archivo de
+# núcleo, se le desactiva el mergeo automático.
+
+on:
+  # pull_request_target corre este workflow y el clasificador tal como están en
+  # main, nunca la versión de la PR: una PR no puede cambiar las reglas con que
+  # se la juzga. Por eso este job no hace checkout del código de la PR.
+  pull_request_target:
+    types: [opened, synchronize, reopened, ready_for_review]
+
+permissions:
+  contents: write
+  pull-requests: write
+
+concurrency:
+  group: auto-merge-${{ github.event.pull_request.number }}
+  cancel-in-progress: true
+
+jobs:
+  classify:
+    # Solo PRs a main desde ramas del propio repo, y no borradores.
+    if: >-
+      github.event.pull_request.base.ref == 'main' &&
+      github.event.pull_request.head.repo.full_name == github.repository &&
+      !github.event.pull_request.draft
+    runs-on: ubuntu-latest
+    env:
+      GH_TOKEN: ${{ github.token }}
+      PR: ${{ github.event.pull_request.number }}
+      REPO: ${{ github.repository }}
+
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.pull_request.base.sha }}
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+
+      - name: Clasificar la PR
+        id: classify
+        # Incluye el nombre anterior de los archivos renombrados: mover algo
+        # del núcleo a un laboratorio también toca el núcleo.
+        run: |
+          gh api --paginate "repos/$REPO/pulls/$PR/files" \
+            --jq '.[] | .filename, (.previous_filename // empty)' > files.txt
+          node scripts/classify-pr.mjs < files.txt | tee -a "$GITHUB_OUTPUT"
+
+      - name: Activar el mergeo automático
+        if: steps.classify.outputs.kind == 'lab'
+        run: gh pr merge "$PR" --repo "$REPO" --auto --merge
+
+      - name: Desactivar el mergeo automático
+        if: steps.classify.outputs.kind != 'lab'
+        # Falla si nunca estuvo activado; eso no es un error.
+        run: gh pr merge "$PR" --repo "$REPO" --disable-auto || true
