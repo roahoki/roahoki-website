@@ -11,8 +11,8 @@
 ## Decisiones
 
 **Tailwind v4 sin config JS.** El sistema de diseño vive en `globals.css` con
-`@theme inline`. `tailwind.config.ts` quedó como stub vacío heredado de v3 y solo
-sigue ahí porque `components.json` lo referencia — no aporta nada.
+`@theme inline`. El `tailwind.config.ts` heredado de v3 y el `components.json`
+del CLI de shadcn se borraron en diciembre de 2026: ninguno se usaba.
 
 **Paleta y tipografía de roahoki como tokens.** La marca (brand book §5.3 y
 §5.4) vive en `globals.css`: la paleta en `:root` (`paper`, `ink`, `faded`,
@@ -45,9 +45,11 @@ Server Components. Todo gesto pasa por `gsap.matchMedia(MOTION_OK)`: con
 movimiento reducido o sin JS, el contenido se ve quieto y entero.
 
 **Shadcn sin `components/ui/`.** Se adoptaron los tokens y convenciones, pero los
-componentes se escriben a mano sobre Radix en vez de generarse con el CLI. Muchas
-dependencias `@radix-ui/*` del `package.json` vienen del scaffold original de v0 y
-no todas están en uso.
+componentes se escriben a mano sobre Radix en vez de generarse con el CLI. Del
+scaffold original de v0 quedaban 24 paquetes `@radix-ui/*` y 14 librerías más
+(formularios, carrusel, gráficos, toasts) que nunca se usaron; se quitaron en
+diciembre de 2026. Quedan los tres Radix en uso: `alert-dialog`, `dialog` y
+`dropdown-menu`.
 
 **Auth del panel.** Comparación directa contra `ADMIN_PASSWORD` y cookie
 `httpOnly` validada en el layout del route group `(protected)`. Es deliberadamente

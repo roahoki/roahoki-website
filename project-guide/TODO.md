@@ -27,7 +27,10 @@ El porqué está en `FRAMEWORK.md`. Una PR por fila, en este orden.
 | 4 ✅ | `chore/capturas` | Playwright saca capturas de escritorio y móvil (local contra producción) y las publica en la PR |
 | 5 ✅ | `chore/agentes` | Subagentes en `.claude/agents/` (explorar, implementar, revisar, capturas), cada uno con su modelo, y las reglas de cuándo delegar |
 | 6 ✅ | `chore/auto-merge-labs` | Un workflow que clasifica la PR por sus carpetas y activa el mergeo automático si es de laboratorio |
-| 7 | `chore/podar-deps` | Sacar los `@radix-ui/*` sin uso, `components.json` y `tailwind.config.ts` |
+| 7 ✅ | `chore/podar-deps` | Sacar los `@radix-ui/*` sin uso, `components.json` y `tailwind.config.ts` |
+
+- [ ] Configurar GitHub para el mergeo automático: permitirlo en el repo y
+      exigir el check `check` en `main`. Los comandos están en la PR #94.
 
 ## Después del framework
 
