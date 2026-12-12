@@ -134,6 +134,31 @@ Se arranca directo, sin preguntas, en bugs, refactors, cambios de estilo
 puntuales, documentación, cuando el layout y el flujo ya se definieron en la
 conversación o cuando Joaquín dice "andá directo" o algo parecido.
 
+## Delegar en subagentes
+
+La sesión principal planifica, decide, habla con Joaquín y hace los commits y
+las PRs. El trabajo acotado se delega a los subagentes de `.claude/agents/`,
+cada uno con el modelo que su tarea necesita:
+
+| Subagente | Modelo | Cuándo |
+| --- | --- | --- |
+| `explorer` | Haiku | Búsquedas que obligan a leer muchos archivos y de las que solo importa la conclusión |
+| `implementer` | Sonnet | Una tarea con especificación clara: qué archivos, qué hacer y cuándo está terminada. Varias en paralelo si no tocan los mismos archivos |
+| `reviewer` | Opus | Antes de abrir toda PR de núcleo |
+| `visual-qa` | Sonnet | Toda PR con cambios visibles, antes de publicar las capturas |
+
+**No se delega:**
+
+- Decidir cómo se ve o se siente algo. Es el punto del sitio y se conversa con
+  Joaquín.
+- Lo que se explica en menos tiempo del que toma hacerlo: cada subagente parte
+  sin el contexto de la conversación, y en una tarea chica eso es más lento.
+- Preguntarle algo a Joaquín, mergear o cerrar PRs.
+
+Al delegar, el encargo tiene que bastarse solo: el worktree, los archivos, el
+criterio de terminado y las decisiones ya tomadas. Lo que devuelve un subagente
+se verifica antes de darlo por bueno.
+
 **Estilo de escritura:** nada de guiones largos (—) en textos visibles,
 títulos, commits ni documentación. Se usan dos puntos, comas o paréntesis.
 
