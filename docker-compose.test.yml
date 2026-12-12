@@ -1,7 +1,7 @@
 # Postgres efímero para los tests de integración.
 #
 #   docker compose -f docker-compose.test.yml up -d
-#   npm test
+#   pnpm test
 #   docker compose -f docker-compose.test.yml down -v
 #
 # Mockear Drizzle no sirve de nada: verificaría que el mock devuelve lo que se
@@ -10,6 +10,10 @@
 #
 # La misma versión mayor que corre Supabase (verificado: 17.6), para que el
 # comportamiento de SQL y de RLS coincida con producción.
+
+# Nombre de proyecto fijo: sin él, compose lo saca de la carpeta, y desde otro
+# worktree `up -d` choca con el contenedor que ya existe en vez de reusarlo.
+name: roahoki-test
 
 services:
   postgres-test:

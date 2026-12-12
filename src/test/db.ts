@@ -9,7 +9,7 @@ import * as schema from "@/db/schema";
  * La base sale de `TEST_DATABASE_URL`. Se levanta con:
  *
  *   docker compose -f docker-compose.test.yml up -d
- *   TEST_DATABASE_URL=postgresql://postgres:postgres@localhost:55432/roahoki_test npm test
+ *   TEST_DATABASE_URL=postgresql://postgres:postgres@localhost:55432/roahoki_test pnpm test
  *
  * En CI la provee el `service` de Postgres del workflow.
  *

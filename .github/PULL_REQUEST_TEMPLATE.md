@@ -32,6 +32,6 @@ antes/después — incluyendo móvil, porque el panel es mobile-first.
 
 - [ ] El código está en inglés y los comentarios en español
 - [ ] Incluye tests (o es documentación pura)
-- [ ] `npm run lint` y `npm test` pasan en local
-- [ ] `npm run build` compila
+- [ ] `pnpm lint` y `pnpm test` pasan en local
+- [ ] `pnpm build` compila
 - [ ] Si agrega una tabla, incluye sus políticas RLS en la misma migración

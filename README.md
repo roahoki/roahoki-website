@@ -7,9 +7,10 @@ laboratorios: experimentos aislados, cada uno con su propia estética.
 ## Puesta en marcha
 
 ```bash
-npm ci
+corepack enable              # activa pnpm en la versión de package.json
+pnpm install
 cp .env.example .env.local   # completar credenciales
-npm run dev                  # http://localhost:3000
+pnpm dev                     # http://localhost:3000
 ```
 
 Las variables de entorno están documentadas en `.env.example`.

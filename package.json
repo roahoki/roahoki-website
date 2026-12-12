@@ -2,6 +2,7 @@
   "name": "roahoki-website",
   "version": "0.1.0",
   "private": true,
+  "packageManager": "pnpm@10.34.10",
   "scripts": {
     "dev": "next dev",
     "build": "next build",
@@ -103,5 +104,11 @@
     "tw-animate-css": "1.3.3",
     "typescript": "^5",
     "vitest": "^4.1.10"
+  },
+  "pnpm": {
+    "onlyBuiltDependencies": [
+      "esbuild",
+      "sharp"
+    ]
   }
 }
