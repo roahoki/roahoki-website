@@ -75,8 +75,16 @@ desde la CI pediría un secreto de bypass de Vercel; queda en `BACKLOG.md`.
 
 La sesión principal, con el modelo más capaz, planifica, decide y revisa. Las
 tareas acotadas y paralelizables se delegan a subagentes más baratos:
-búsquedas amplias, un componente con una especificación clara, un test, las
-capturas.
+búsquedas amplias (`explorer`, Haiku), un componente o un test con una
+especificación clara (`implementer`, Sonnet) y las capturas (`visual-qa`,
+Sonnet). La revisión de las PRs de núcleo (`reviewer`) usa Opus: es donde un
+error cuesta más, y un modelo más barato ahorra poco frente a una migración
+mal revisada.
+
+Los que revisan (`explorer`, `reviewer`, `visual-qa`) no tienen herramientas
+para editar. Un test (`scripts/agents.test.ts`) lo verifica, junto con que cada
+subagente declare un modelo válido: Claude Code no avisa si esa configuración
+está mal.
 
 No todo conviene delegarlo. Cada subagente parte sin el contexto de la
 conversación, así que en una tarea chica es más lento que hacerla directo. Y

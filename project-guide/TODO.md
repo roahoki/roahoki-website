@@ -25,7 +25,7 @@ El porqué está en `FRAMEWORK.md`. Una PR por fila, en este orden.
 | 2 ✅ | `chore/pnpm` | npm → pnpm, para que un worktree nuevo tarde segundos y comparta dependencias. Verificar que Turbopack lo acepte. Script que crea el worktree listo para trabajar |
 | 3 ✅ | `chore/cops` | Imports prohibidos por carpeta en Biome (`supabase-js`, base de datos, límites de laboratorios); revisión de tipos aparte del build; pre-commit; hooks de Claude Code que corren Biome al editar y no dejan terminar con lint, tipos o tests rotos |
 | 4 ✅ | `chore/capturas` | Playwright saca capturas de escritorio y móvil (local contra producción) y las publica en la PR |
-| 5 | `chore/agentes` | Subagentes en `.claude/agents/` (explorar, implementar, revisar, capturas), cada uno con su modelo, y las reglas de cuándo delegar |
+| 5 ✅ | `chore/agentes` | Subagentes en `.claude/agents/` (explorar, implementar, revisar, capturas), cada uno con su modelo, y las reglas de cuándo delegar |
 | 6 | `chore/auto-merge-labs` | Un workflow que clasifica la PR por sus carpetas y activa el mergeo automático si es de laboratorio |
 | 7 | `chore/podar-deps` | Sacar los `@radix-ui/*` sin uso, `components.json` y `tailwind.config.ts` |
 
