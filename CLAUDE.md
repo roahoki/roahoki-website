@@ -3,47 +3,121 @@
 Sitio personal de Joaquín Peralta (**roahoki**). Next.js 16 + TypeScript +
 Tailwind v4, Postgres en Supabase, deploy en Vercel.
 
-Este archivo son **las reglas**. El *por qué* de cada una vive en
-[`project-guide/STACK.md`](project-guide/STACK.md) — leerlo antes de tomar
-decisiones de arquitectura.
+roahoki es un **espacio libre para probar ideas artísticas** y, a la vez, la
+presencia online de Joaquín. Responde a sus ganas creativas, no a una guía de
+marca. Por eso el sitio tiene dos capas con reglas distintas: el **núcleo** y
+los **laboratorios** (ver "Las dos capas").
+
+Este archivo son **las reglas**. El *por qué* vive en `project-guide/`:
 
 | Documento | Para qué |
 | --- | --- |
+| [`project-guide/FRAMEWORK.md`](project-guide/FRAMEWORK.md) | Cómo trabajamos con agentes y por qué |
 | [`project-guide/STACK.md`](project-guide/STACK.md) | Cómo funciona el stack y por qué está armado así |
 | [`project-guide/PROJECT.md`](project-guide/PROJECT.md) | Decisiones técnicas vigentes |
-| [`project-guide/LOGBOOK-ROADMAP.md`](project-guide/LOGBOOK-ROADMAP.md) | La tarea grande en curso, desglosada en PRs |
-| [`project-guide/BIRTHDAY-ROADMAP.md`](project-guide/BIRTHDAY-ROADMAP.md) | El cumpleaños en `/cumple`, desglosado en PRs |
 | [`project-guide/TODO.md`](project-guide/TODO.md) | Pendientes del ciclo actual |
 | [`project-guide/BACKLOG.md`](project-guide/BACKLOG.md) | Ideas sin fecha |
+| [`project-guide/inspo/`](project-guide/inspo/README.md) | Sitios estudiados como inspiración |
+| [`project-guide/archive/`](project-guide/archive/) | Roadmaps terminados (logbook, cumpleaños) |
 
 ---
 
+## Las dos capas
+
+| | Núcleo | Laboratorios |
+| --- | --- | --- |
+| Qué es | Notas, panel `/admin`, datos, autenticación, `/cumple`, `/stats` y las páginas de `(site)` | Experimentos artísticos: el portafolio como cine, *Soy un fatalista* y los que vengan |
+| Estética | La marca de roahoki (brand book) | Libre: cada laboratorio decide la suya |
+| Revisión | Joaquín revisa cada PR | Se mergea sola con la CI en verde |
+| Tests | Toda PR con código lleva sus tests | Basta un test que renderice la página sin romperse |
+
+**Un laboratorio vive en tres carpetas, todas con su `<slug>`:**
+
+- `src/app/(labs)/<slug>/`: las rutas. Su `layout.tsx` es un layout raíz con su
+  propio `<html>`, así la estética del laboratorio no toca el resto del sitio.
+  La URL es literal: `/<slug>`.
+- `src/labs/<slug>/`: componentes, estilos y lógica. Lleva un `README.md` con la
+  idea, el estado y las decisiones; es lo primero que lee un agente al entrar.
+- `public/labs/<slug>/`: imágenes, audio y otros assets estáticos.
+
+**Límites de un laboratorio:**
+
+- Puede importar de `src/lib/` y `src/components/`. **El núcleo nunca importa de
+  `src/labs/`, y un laboratorio nunca importa de otro.** Si algo sirve a dos
+  laboratorios, se sube al núcleo en una PR aparte.
+- Puede usar cualquier librería que necesite (three.js, Tone.js, lo que sea),
+  siempre que solo se importe dentro de sus carpetas. Agregarla toca
+  `package.json`, y por eso esa PR la revisa Joaquín.
+- No toca el esquema de la base, la autenticación ni `/api`. Si necesita datos,
+  la query o la migración van en una PR de núcleo primero.
+
+Por ahora `/` sigue siendo el logbook. Qué va en el inicio se decide más
+adelante; probablemente salga de un laboratorio.
+
 ## Flujo de trabajo
 
-**Una tarea atómica = una rama = una PR = una revisión humana.** No se commitea
-directo a `main` ni se acumulan varios cambios en una rama. Ante una tarea
-grande, lo primero es proponer el desglose en PRs atómicas.
+**Una tarea atómica = una rama = una PR.** No se commitea directo a `main` ni se
+acumulan varios cambios en una rama. Ante una tarea grande, lo primero es
+proponer el desglose en PRs atómicas.
 
 ```bash
 git worktree add ../roahoki-<slug> -b <tipo>/<slug> main
-cd ../roahoki-<slug> && npm ci        # sí, en cada worktree — ver "Fricciones"
+cd ../roahoki-<slug> && npm ci        # sí, en cada worktree: ver "Fricciones"
 # trabajar; correr lint, tests y build en local
 git push -u origin <tipo>/<slug> && gh pr create
-# → revisión humana de Joaquín → merge
-git worktree remove ../roahoki-<slug>
+git worktree remove ../roahoki-<slug>  # cuando la PR se mergea
 ```
 
-Prefijos de rama: `feat/`, `fix/`, `chore/`, `docs/`, `refactor/`, `style/`.
-Los worktrees son hermanos del repo, en `/home/joaquinperalta/roahoki-projects/`.
+Prefijos de rama: `feat/`, `fix/`, `chore/`, `docs/`, `refactor/`, `style/`,
+y `lab/` para los laboratorios (`lab/<slug>-<qué>`). Los worktrees son
+hermanos del repo. Al terminar se borran: no se acumulan.
 
-**La descripción de cada PR lleva las cinco secciones** de
-`.github/PULL_REQUEST_TEMPLATE.md`, sin excepción: descripción del problema, mapa
-mental de producto, mapa mental técnico, valor que aporta, y cómo probarlo. Si
-hay cambios de UI, capturas antes/después — incluyendo móvil, porque el panel es
-mobile-first.
+**Revisión según el riesgo.** Una PR es de laboratorio si **todos** sus
+archivos están dentro de las carpetas de un laboratorio o de
+`project-guide/inspo/`. Esas se mergean solas cuando la CI pasa. Cualquier otra
+es de núcleo y la revisa Joaquín. Eso incluye las que tocan `package.json`,
+este archivo, `.claude/` o `project-guide/`. Mientras el mergeo automático no
+exista (ver `TODO.md`), Joaquín mergea todo.
 
-**Toda PR con código lleva sus tests.** Las de documentación pura son la única
-excepción.
+**La descripción de la PR:**
+
+- Núcleo: las cinco secciones de `.github/PULL_REQUEST_TEMPLATE.md`, sin
+  excepción. Si hay cambios de UI, capturas antes/después, incluyendo móvil,
+  porque el panel es mobile-first.
+- Laboratorio: tres secciones bastan: qué se probó, capturas (escritorio y
+  móvil) y cómo verlo.
+
+## Cómo trabajar con Joaquín
+
+Lo difícil de este sitio no es el código: es decidir cómo se ve y se siente.
+
+**En un laboratorio**, iterar rápido. Antes de construir, una sola ronda corta
+de preguntas sobre el caso de uso y el layout, con 2 o 3 alternativas concretas
+(`AskUserQuestion`, con previews ASCII si son variantes de layout). Después,
+construir una versión rápida, mostrarla en la preview y ajustar sobre lo que
+Joaquín ve. No hace falta resolver estados vacíos o de error de un experimento
+salvo que importen a la idea.
+
+**En el núcleo**, cuestionar el enfoque antes de codear:
+
+1. **Caso de uso**: quién la usa, en qué momento y qué problema resuelve. ¿Es
+   para el visitante o para Joaquín en `/admin`?
+2. **Layout**: dónde vive en la página, qué la rodea y cómo se comporta en
+   móvil.
+3. **Modo de uso**: el flujo paso a paso, con los estados vacío, de carga y de
+   error.
+4. **Punto de entrada**: por la UI, por el esquema de datos o por una versión
+   mínima de punta a punta.
+
+Sin layout resuelto, proponer 2 o 3 alternativas con su trade-off y esperar a
+que elija una.
+
+Se arranca directo, sin preguntas, en bugs, refactors, cambios de estilo
+puntuales, documentación, cuando el layout y el flujo ya se definieron en la
+conversación o cuando Joaquín dice "andá directo" o algo parecido.
+
+**Estilo de escritura:** nada de guiones largos (—) en textos visibles,
+títulos, commits ni documentación. Se usan dos puntos, comas o paréntesis.
 
 ## Convenciones de código
 
@@ -52,9 +126,9 @@ excepción.
 - **Comentarios en español**, breves. Se comenta el *porqué*, no el *qué*. Es
   válido dejar `TODO:` y explicar decisiones de diseño cuando la razón no sea
   evidente leyendo el código.
-- **Strings visibles al usuario en español** — son contenido, no código.
+- **Strings visibles al usuario en español**: son contenido, no código.
 - **Commits y descripciones de PR en español**, con prefijo convencional
-  (`feat:`, `fix:`, `chore:`, `docs:`, `refactor:`, `style:`).
+  (`feat:`, `fix:`, `chore:`, `docs:`, `refactor:`, `style:`, `lab:`).
 
 ## Datos
 
@@ -78,13 +152,15 @@ excepción.
 ## Validación
 
 - **zod para todo input externo.** Los esquemas viven en `src/lib/schemas/` y se
-  comparten entre el formulario y el route handler — una sola definición.
+  comparten entre el formulario y el route handler: una sola definición.
 - Nunca validar a mano con `if` encadenados en un route handler.
 
 ## Render
 
 - **Server Components por defecto.** `"use client"` solo cuando hay interacción
   real (estado, eventos, hooks del browser), y lo más abajo posible en el árbol.
+  En un laboratorio que es una experiencia interactiva entera, el cliente puede
+  llegar alto; aun así, la página que lo monta es un Server Component.
 - Los datos se consultan en el servidor y se pasan como props a los componentes
   de cliente.
 - Páginas públicas con contenido de la DB: ISR (`export const revalidate`), no
@@ -92,28 +168,39 @@ excepción.
 
 ## UI y estilos
 
-- **Componentes propios sobre Radix**, con los tokens de `src/app/globals.css`.
-  No hay `src/components/ui/` generado por el CLI de shadcn y no se va a agregar.
-- **No instalar librerías de UI nuevas** sin discutirlo antes.
+- **Núcleo: componentes propios sobre Radix**, con los tokens de
+  `src/app/globals.css`. No hay `src/components/ui/` generado por el CLI de
+  shadcn y no se va a agregar. No se instalan librerías de UI nuevas en el
+  núcleo sin discutirlo antes.
+- **Laboratorios: estética libre.** Cada uno puede partir de los tokens de
+  `globals.css` o traer su propia hoja desde `src/labs/<slug>/`.
 - Tailwind v4, CSS-first: el sistema de diseño está en `@theme inline` dentro de
   `globals.css`. No hay config JS (`tailwind.config.ts` es un stub heredado).
+- **Movimiento con GSAP**, siempre detrás de `gsap.matchMedia(MOTION_OK)`: con
+  movimiento reducido, el contenido se ve quieto y entero. Vale también en los
+  laboratorios.
 - **Biome** para lint y formato. No ESLint, no Prettier.
 
 ## Rutas
 
 - **El sitio es solo en español y sin prefijo de idioma.** Las rutas son
-  literales (`/projects`, `/logbook`). No se reintroduce i18n.
-- **Cada raíz del árbol trae su propio layout**: `(brand)` para el home (que es
-  el logbook) y `/logbook/[slug]`, `(site)` para las páginas anteriores
-  (`/experience`, `/projects`, `/teaching`), y `admin` y `stats` para lo suyo.
-  No hay `src/app/layout.tsx` porque cada raíz resuelve su tema por su cuenta:
-  `(brand)` y el panel van con la marca nueva y **solo en claro** (sin
-  `next-themes`): el panel se ve igual que el sitio porque se escribe sobre el
-  mismo papel en que se lee. `(site)` sigue el tema del visitante hasta que se
-  rediseñe. `/logbook` redirige a `/`.
-- **El middleware (`src/proxy.ts`) solo atiende `/admin`.** Está ahí para
-  inyectar el `x-pathname` que el layout protegido necesita para armar el
-  `?next=`. Una ruta pública nueva no tiene que tocarlo.
+  literales (`/projects`, `/cine`). No se reintroduce i18n.
+- **Cada raíz del árbol trae su propio layout.** No hay `src/app/layout.tsx`
+  porque cada raíz resuelve su tema por su cuenta:
+  - `(brand)`: el home (que hoy es el logbook) y `/logbook/[slug]`, con la
+    marca y solo en claro (sin `next-themes`).
+  - `admin`: el panel, igual que `(brand)`: se ve como el sitio porque se
+    escribe sobre el mismo papel en que se lee.
+  - `(site)`: las páginas anteriores (`/experience`, `/projects`, `/teaching`),
+    sin links y con el tema del visitante, hasta que el cine las reemplace.
+  - `stats` y `cumple`: lo suyo.
+  - `(labs)/<slug>`: un layout raíz por laboratorio.
+- `/logbook` redirige a `/`.
+- Si cambia una ruta pública, actualizar `src/lib/public-routes.ts` (alimenta el
+  sitemap y `/llms.txt`).
+- **El middleware (`src/proxy.ts`) solo atiende `/admin`.** Inyecta el
+  `x-pathname` que el layout protegido necesita para armar el `?next=`. Una ruta
+  pública nueva no tiene que tocarlo.
 
 ## Seguridad
 
@@ -123,6 +210,13 @@ excepción.
 - El panel `/admin` se protege en `src/app/admin/(protected)/layout.tsx`. Todo lo
   que deba estar protegido va dentro de ese route group; no se repite el chequeo
   por página.
+
+## Inspiración
+
+Cuando Joaquín trae un sitio como referencia, se estudia (con REA u otras
+herramientas) y lo aprendido queda en `project-guide/inspo/<sitio>.md`, con el
+formato de su `README.md`. Se estudian **técnicas**: no se copia el diseño, la
+marca, los textos ni los assets de otro sitio.
 
 ## Comandos
 

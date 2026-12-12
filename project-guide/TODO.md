@@ -1,37 +1,36 @@
 # TODO
 
-## Hecho
+Pendientes del ciclo actual. Las ideas sin fecha van en `BACKLOG.md`.
 
-- [x] Crear proyecto y conectar dominio.
-- [x] Configurar estructura de carpetas `src/`.
-- [x] Setup de `globals.css` con el sistema de diseño de Shadcn (tokens y
-      variantes dark en `@theme inline`).
-- [x] Landing con hero, stack, experiencia y testimonios.
-- [x] Quitar next-intl y dejar el sitio solo en español. Estuvo con i18n es/en
-      hasta el 2026-08-30; mantener dos idiomas al día costaba más de lo que
-      aportaba con la audiencia real del sitio.
-- [x] Testimonios: formulario público, persistencia en Supabase y panel de
-      moderación en `/admin`.
-- [x] Dashboard admin mobile-first con acceso oculto por long-press.
-- [x] Documentar variables de entorno en `.env.example`.
-- [x] Endurecer la auth admin. La cookie llevaba el valor de `ADMIN_PASSWORD` en
-      texto plano y no expiraba; ahora lleva un token firmado con HMAC-SHA256
-      con vigencia de una semana.
-
-## Pendiente
+## Seguridad
 
 - [ ] **Rotar credenciales de Supabase y `ADMIN_PASSWORD`.** Hasta el 2026-08-05
       el repo exportaba telemetría con `OTEL_LOG_TOOL_CONTENT`/`TOOL_DETAILS`
       activos, y los valores reales aparecen en `tool_result`/`tool_use` de la
       sesión del 2026-07-28: la `service_role`, la anon key y la password del
       panel salieron hacia un endpoint externo. Rotar las tres.
-- [ ] Decidir shadcn: o generar `src/components/ui/` con el CLI, o quitar
-      `components.json` y `tailwind.config.ts` y asumir componentes propios.
-      Hoy la config existe pero no se usa.
-- [ ] Podar dependencias `@radix-ui/*` sin uso heredadas del scaffold de v0.
 - [ ] Definir `ADMIN_SESSION_SECRET` en Vercel. No bloquea nada: sin ella la
       clave de firma se deriva de `ADMIN_PASSWORD`. Con un secreto propio,
       rotar la password no cierra las sesiones abiertas.
-- [ ] Rate limiting en `POST /api/testimonials` — hoy es un endpoint público sin
+- [ ] Rate limiting en `POST /api/testimonials`: hoy es un endpoint público sin
       límite.
-- [ ] Tests. No hay ninguno todavía.
+
+## Framework
+
+El porqué está en `FRAMEWORK.md`. Una PR por fila, en este orden.
+
+| # | Rama | Contenido |
+| --- | --- | --- |
+| 1 | `docs/nueva-direccion` | Las dos capas, revisión según el riesgo y forma de trabajo en `CLAUDE.md`; `FRAMEWORK.md`; roadmaps terminados al archivo; toolkit de Buk apagado |
+| 2 | `chore/pnpm` | npm → pnpm, para que un worktree nuevo tarde segundos y comparta dependencias. Verificar que Turbopack lo acepte. Script que crea el worktree listo para trabajar |
+| 3 | `chore/cops` | Imports prohibidos por carpeta en Biome (`supabase-js`, base de datos, límites de laboratorios); revisión de tipos aparte del build; pre-commit; hooks de Claude Code que corren Biome al editar y no dejan terminar con lint, tipos o tests rotos |
+| 4 | `chore/agentes` | Subagentes en `.claude/agents/` (explorar, implementar, revisar, capturas), cada uno con su modelo, y las reglas de cuándo delegar |
+| 5 | `chore/capturas` | Playwright saca capturas de escritorio y móvil sobre la preview de Vercel y las adjunta a la PR |
+| 6 | `chore/auto-merge-labs` | Un workflow que clasifica la PR por sus carpetas y activa el mergeo automático si es de laboratorio |
+| 7 | `chore/podar-deps` | Sacar los `@radix-ui/*` sin uso, `components.json` y `tailwind.config.ts` |
+
+## Después del framework
+
+- [ ] `lab/soy-un-fatalista`: la experiencia del álbum de easykid.
+- [ ] `lab/cine`: el portafolio que se siente como ir al cine. La experiencia
+      todavía no está definida; se descubre construyendo.
