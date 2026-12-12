@@ -40,6 +40,12 @@ queremos delegar. Las dependencias nuevas quedan fuera porque `package.json`
 cambia lo que corre en todo el build, y un paquete malicioso es un riesgo para
 el sitio entero.
 
+El workflow que aplica la regla corre con `pull_request_target`: usa el
+clasificador tal como está en `main`, no el de la PR. Si corriera la versión
+de la PR, una PR podría cambiar el clasificador para declararse de
+laboratorio y mergearse sola. Por la misma razón, tocar el clasificador o la CI
+es núcleo.
+
 ## Por qué las reglas se vuelven verificaciones
 
 Una regla que solo está escrita en `CLAUDE.md` se cumple mientras el agente se
