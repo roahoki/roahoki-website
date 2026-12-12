@@ -21,8 +21,8 @@ El porqué está en `FRAMEWORK.md`. Una PR por fila, en este orden.
 
 | # | Rama | Contenido |
 | --- | --- | --- |
-| 1 | `docs/nueva-direccion` | Las dos capas, revisión según el riesgo y forma de trabajo en `CLAUDE.md`; `FRAMEWORK.md`; roadmaps terminados al archivo; toolkit de Buk apagado |
-| 2 | `chore/pnpm` | npm → pnpm, para que un worktree nuevo tarde segundos y comparta dependencias. Verificar que Turbopack lo acepte. Script que crea el worktree listo para trabajar |
+| 1 ✅ #89 | `docs/nueva-direccion` | Las dos capas, revisión según el riesgo y forma de trabajo en `CLAUDE.md`; `FRAMEWORK.md`; roadmaps terminados al archivo; toolkit de Buk apagado |
+| 2 ✅ | `chore/pnpm` | npm → pnpm, para que un worktree nuevo tarde segundos y comparta dependencias. Verificar que Turbopack lo acepte. Script que crea el worktree listo para trabajar |
 | 3 | `chore/cops` | Imports prohibidos por carpeta en Biome (`supabase-js`, base de datos, límites de laboratorios); revisión de tipos aparte del build; pre-commit; hooks de Claude Code que corren Biome al editar y no dejan terminar con lint, tipos o tests rotos |
 | 4 | `chore/agentes` | Subagentes en `.claude/agents/` (explorar, implementar, revisar, capturas), cada uno con su modelo, y las reglas de cuándo delegar |
 | 5 | `chore/capturas` | Playwright saca capturas de escritorio y móvil sobre la preview de Vercel y las adjunta a la PR |

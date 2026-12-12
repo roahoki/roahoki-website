@@ -61,12 +61,15 @@ acumulan varios cambios en una rama. Ante una tarea grande, lo primero es
 proponer el desglose en PRs atómicas.
 
 ```bash
-git worktree add ../roahoki-<slug> -b <tipo>/<slug> main
-cd ../roahoki-<slug> && npm ci        # sí, en cada worktree: ver "Fricciones"
+scripts/worktree.sh new <tipo>/<slug>   # ../roahoki-<slug>, con deps y .env
+cd ../roahoki-<slug>
 # trabajar; correr lint, tests y build en local
 git push -u origin <tipo>/<slug> && gh pr create
-git worktree remove ../roahoki-<slug>  # cuando la PR se mergea
+scripts/worktree.sh done <tipo>/<slug>  # cuando la PR se mergea
 ```
+
+Para apilar una PR sobre otra que todavía no se mergea, se pasa la rama base
+como tercer argumento: `scripts/worktree.sh new <tipo>/<slug> origin/<otra>`.
 
 Prefijos de rama: `feat/`, `fix/`, `chore/`, `docs/`, `refactor/`, `style/`,
 y `lab/` para los laboratorios (`lab/<slug>-<qué>`). Los worktrees son
@@ -221,18 +224,26 @@ marca, los textos ni los assets de otro sitio.
 ## Comandos
 
 ```bash
-npm run dev      # servidor de desarrollo
-npm run build    # build de producción (verifica tipos)
-npm run lint     # Biome
-npm run format   # Biome con --write
-npm test         # Vitest
+pnpm dev         # servidor de desarrollo
+pnpm build       # build de producción (verifica tipos)
+pnpm lint        # Biome
+pnpm format      # Biome con --write
+pnpm test        # Vitest; los de integración piden el Postgres de pruebas:
+                 # docker compose -f docker-compose.test.yml up -d
 ```
+
+El gestor de paquetes es **pnpm**, en la versión que fija `packageManager` en
+`package.json`. No se usa npm: dejaría un `package-lock.json` que compite con
+`pnpm-lock.yaml`. Los paquetes que necesitan correr scripts al instalarse se
+autorizan en `pnpm.onlyBuiltDependencies`.
 
 ## Fricciones conocidas
 
-- **Cada worktree necesita su propio `npm ci`.** Un symlink a `node_modules` no
-  sirve: Turbopack falla con `Symlink [project]/node_modules is invalid, it
-  points out of the filesystem root`.
+- **Cada worktree tiene su propio `node_modules`**, que arma
+  `scripts/worktree.sh`. Con pnpm eso toma segundos porque los paquetes salen
+  del store global. Un symlink a un `node_modules` de otra carpeta no sirve:
+  Turbopack falla con `Symlink [project]/node_modules is invalid, it points out
+  of the filesystem root`.
 - **Host de imágenes nuevo = agregarlo a `remotePatterns` en `next.config.ts`**, o
   `next/image` falla en runtime. Esa lista es un allowlist de seguridad.
 - **El transaction pooler de Supabase (puerto 6543) exige `prepare: false`** en el
