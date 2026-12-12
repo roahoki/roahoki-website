@@ -227,6 +227,7 @@ marca, los textos ni los assets de otro sitio.
 pnpm dev         # servidor de desarrollo
 pnpm build       # build de producción (verifica tipos)
 pnpm lint        # Biome
+pnpm typecheck   # tsc, sin el resto del build
 pnpm format      # Biome con --write
 pnpm test        # Vitest; los de integración piden el Postgres de pruebas:
                  # docker compose -f docker-compose.test.yml up -d
@@ -236,6 +237,26 @@ El gestor de paquetes es **pnpm**, en la versión que fija `packageManager` en
 `package.json`. No se usa npm: dejaría un `package-lock.json` que compite con
 `pnpm-lock.yaml`. Los paquetes que necesitan correr scripts al instalarse se
 autorizan en `pnpm.onlyBuiltDependencies`.
+
+## Verificaciones
+
+Las reglas que se pueden verificar con una herramienta no dependen de que el
+agente se acuerde. Corren en cuatro momentos, del más rápido al más lento:
+
+| Cuándo | Dónde | Qué corre |
+| --- | --- | --- |
+| Al editar un archivo | Hook de Claude Code (`.claude/hooks/check-edited-file.sh`) | Biome lo formatea y devuelve los errores que quedan |
+| Al terminar un turno | Hook de Claude Code (`.claude/hooks/verify-before-stop.sh`) | En cada worktree con código sin commitear: Biome, tipos y límites de arquitectura |
+| Al commitear | `.githooks/pre-commit` | Biome sobre lo que está en stage, y tipos |
+| En la PR | CI | Lint, tipos, tests con Postgres y build |
+
+- **Nunca se saltan**: nada de `--no-verify` ni de apuntar `core.hooksPath` a
+  otro lado. Si una verificación falla, se arregla la causa.
+- Los imports prohibidos por carpeta (`supabase-js`, la base, Drizzle) están en
+  los `overrides` de `biome.json`. Los límites de los laboratorios, en
+  `src/lib/architecture/boundaries.ts`, con su test.
+- Una regla nueva de este archivo que se pueda verificar con una herramienta se
+  agrega también como verificación.
 
 ## Fricciones conocidas
 

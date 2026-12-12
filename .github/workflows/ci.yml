@@ -48,6 +48,9 @@ jobs:
       - name: Lint y formato
         run: pnpm lint
 
+      - name: Tipos
+        run: pnpm typecheck
+
       - name: Tests
         run: pnpm test
         env:
