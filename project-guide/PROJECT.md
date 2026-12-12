@@ -65,11 +65,19 @@ pasó de lista de exclusiones a `/admin/:path*`.
 JSX de cada componente. Las URLs viejas (`/es/...`, `/en/...`) se redirigen con
 301 desde `next.config.ts`.
 
-**Cuatro layouts raíz.** `(brand)` sirve el home (que es el logbook) y las
-entradas con la marca nueva; `(site)`, las páginas anteriores; `admin` y `stats`
-traen el suyo. Son cuatro `<html>` distintos a propósito: `(brand)` y el panel
-van con la marca y solo en claro, mientras `(site)` y `stats` siguen el tema del
-visitante hasta rediseñarse.
+**Un layout raíz por zona.** `(brand)` sirve el home (que hoy es el logbook) y
+las entradas con la marca nueva; `(site)`, las páginas anteriores; `admin`,
+`stats` y `cumple` traen el suyo, y cada laboratorio tiene el propio en
+`(labs)/<slug>`. Son `<html>` distintos a propósito: `(brand)` y el panel van
+con la marca y solo en claro, `(site)` y `stats` siguen el tema del visitante
+hasta rediseñarse, y un laboratorio puede verse como quiera sin tocar al resto.
+
+**Núcleo y laboratorios.** Desde diciembre de 2026 el sitio es un espacio para
+probar ideas artísticas, no solo un portafolio con logbook. Los experimentos
+viven aislados en `src/app/(labs)/<slug>/`, `src/labs/<slug>/` y
+`public/labs/<slug>/`, con estética libre y mergeo sin revisión; el resto es el
+núcleo, que sigue la marca y pasa por revisión. El porqué está en
+`FRAMEWORK.md`.
 
 ## Entorno
 
@@ -78,6 +86,7 @@ solo server-side, nunca bajo `NEXT_PUBLIC_`.
 
 ## Herramientas
 
-Este repo es 100% personal y está aislado del toolkit organizacional de Buk: el
-plugin y su telemetría están desactivados en `.claude/settings.json`. No aplican
-convenciones de commits, PR ni narrativa de Buk.
+Este repo es 100% personal y está aislado del toolkit organizacional de Buk:
+sus dos plugins (`claude-toolkit` y `shared`) y su telemetría están
+desactivados en `.claude/settings.json`. No aplican convenciones de commits, PR
+ni narrativa de Buk.

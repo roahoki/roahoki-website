@@ -1,0 +1,21 @@
+{
+  "$comment": "Repo personal: aislado del toolkit de Buk (plugins y telemetría). La barra de estado y otras preferencias de la máquina van en settings.local.json.",
+
+  "enabledPlugins": {
+    "claude-toolkit@buk-skills-marketplace": false,
+    "shared@buk-skills-marketplace": false
+  },
+
+  "env": {
+    "CLAUDE_CODE_ENABLE_TELEMETRY": "0",
+    "CLAUDE_CODE_ENHANCED_TELEMETRY_BETA": "0",
+    "OTEL_EXPORTER_OTLP_ENDPOINT": "",
+    "OTEL_EXPORTER_OTLP_HEADERS": "",
+    "OTEL_LOGS_EXPORTER": "",
+    "OTEL_METRICS_EXPORTER": "",
+    "OTEL_TRACES_EXPORTER": "",
+    "OTEL_LOG_TOOL_CONTENT": "0",
+    "OTEL_LOG_TOOL_DETAILS": "0",
+    "OTEL_RESOURCE_ATTRIBUTES": ""
+  }
+}
