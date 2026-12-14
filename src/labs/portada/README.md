@@ -28,8 +28,10 @@ qué es y su tamaño.
   abajo a la derecha. El nombre "roahoki" no se ve: queda como título oculto
   para lectores de pantalla y buscadores.
 - **El año va dibujado debajo de roki**, en el mismo SVG: escala con él y lo
-  escribe la misma mano, más chico y más fino, como una fecha firmada. Los diez
-  dígitos están en `digits.ts`, así el año se arma solo cuando cambie.
+  escribe la misma mano, chico y fino, como una fecha anotada al pie. Los diez
+  dígitos (`digits.ts`) están escritos torcidos a propósito, y cada posición
+  tiene su propio giro, tamaño y altura, con la línea subiendo un poco: así no
+  se lee como una fuente. El año se arma solo cuando cambie.
 - **Contenido en `content.ts`**: links, destinos y fotos. Trabajos es la
   trayectoria (`/experience`) y contacto es el LinkedIn. "laboratorios" lleva a
   *Soy un fatalista* mientras no haya una página que los junte. La Ventanita no

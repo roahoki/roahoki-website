@@ -108,7 +108,7 @@ html[data-portada-cursor] * {
 .portada-roki svg {
   display: block;
   /* El dibujo incluye el año debajo de roki: roki mide unos tres cuartos. */
-  height: clamp(212px, 48vh, 450px);
+  height: clamp(198px, 44vh, 420px);
   width: auto;
 }
 
@@ -235,6 +235,6 @@ html[data-portada-cursor] * {
   }
 
   .portada-roki svg {
-    height: 160px;
+    height: 148px;
   }
 }

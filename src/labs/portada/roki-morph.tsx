@@ -11,7 +11,7 @@ import {
   viewBoxAttr,
 } from "@/components/brand/paths";
 import { MOTION_OK, REVEAL_DEADLINE_MS } from "@/lib/motion/tokens";
-import { DIGIT_CELL, DIGIT_PATHS } from "./digits";
+import { DIGIT_CELL, DIGIT_PATHS, HAND_JITTER } from "./digits";
 
 gsap.registerPlugin(useGSAP, DrawSVGPlugin, MorphSVGPlugin);
 
@@ -37,18 +37,20 @@ const R_MAIN =
 
 /*
  * El año va debajo de roki, dentro del mismo dibujo: así escala con él y el
- * trazo es de la misma mano. Más chico y más fino que roki, como una fecha
- * firmada al pie.
+ * trazo es de la misma mano. Chico y fino, como una fecha anotada al pie: la
+ * línea sube un poco hacia la derecha, como cuando se firma rápido.
  */
-const YEAR_SCALE = 0.6;
-const YEAR_ADVANCE = 70;
-const YEAR_TOP = 636;
-const YEAR_STROKE = 14;
+const YEAR_SCALE = 0.38;
+const YEAR_ADVANCE = 46;
+const YEAR_TOP = 606;
+const YEAR_STROKE = 9;
+const YEAR_RISE = 3;
 /** El centro de roki, donde se centra el año. */
 const MARK_CENTER_X = 238;
 const VIEWBOX = {
   ...MARK_VIEWBOX,
-  height: YEAR_TOP + DIGIT_CELL.height * YEAR_SCALE + 17 - MARK_VIEWBOX.y,
+  // El 1,1 deja lugar al dígito que la mano hace más grande.
+  height: YEAR_TOP + DIGIT_CELL.height * YEAR_SCALE * 1.1 + 17 - MARK_VIEWBOX.y,
 };
 
 /** Cuánto tarda la mano en escribir la R entera, en segundos. */
@@ -58,7 +60,7 @@ const HOLD = 0.35;
 /** Lo que tarda la R en inflarse hasta ser roki. */
 const MORPH = 1.05;
 /** Cuánto tarda la mano en escribir el año. */
-const WRITE_YEAR = 0.95;
+const WRITE_YEAR = 0.8;
 
 /**
  * roki al centro de la portada. Empieza desde el primer trazo: una mano escribe
@@ -146,18 +148,27 @@ export function RokiMorph({ year }: { year: number }) {
           <path data-part="head" d={HEAD} />
           <path data-part="eye" d={EYE} />
         </g>
-        {/* El grosor se divide por la escala para que quede en las unidades de
-            roki y no se achique con los dígitos. */}
-        <g data-part="year" strokeWidth={YEAR_STROKE / YEAR_SCALE}>
-          {digits.map((digit, index) => (
-            <path
-              // biome-ignore lint/suspicious/noArrayIndexKey: un año repite dígitos y no cambia de orden.
-              key={index}
-              data-part="digit"
-              transform={`translate(${yearLeft + index * YEAR_ADVANCE} ${YEAR_TOP}) scale(${YEAR_SCALE})`}
-              d={DIGIT_PATHS[digit]}
-            />
-          ))}
+        <g data-part="year">
+          {digits.map((digit, index) => {
+            const hand = HAND_JITTER[index % HAND_JITTER.length];
+            const scale = YEAR_SCALE * hand.scale;
+            const x = yearLeft + index * YEAR_ADVANCE + hand.dx;
+            const y = YEAR_TOP + hand.dy - index * YEAR_RISE;
+            const cx = (DIGIT_CELL.width / 2) * scale;
+            const cy = (DIGIT_CELL.height / 2) * scale;
+            return (
+              <path
+                // biome-ignore lint/suspicious/noArrayIndexKey: un año repite dígitos y no cambia de orden.
+                key={index}
+                data-part="digit"
+                transform={`translate(${x} ${y}) rotate(${hand.rotate} ${cx} ${cy}) scale(${scale})`}
+                // Dividido por la escala para que quede en las unidades de
+                // roki y no se achique con el dígito.
+                strokeWidth={YEAR_STROKE / scale}
+                d={DIGIT_PATHS[digit]}
+              />
+            );
+          })}
         </g>
       </svg>
     </div>
