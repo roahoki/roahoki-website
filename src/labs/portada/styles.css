@@ -42,7 +42,7 @@ html[data-portada-cursor] * {
   grid-template-areas:
     ". top-center ."
     "middle-left center middle-right"
-    "year bottom-center bottom-right";
+    ". bottom-center bottom-right";
   padding: var(--portada-edge);
   font-family: var(--font-bricolage), system-ui, sans-serif;
   font-weight: 700;
@@ -54,8 +54,7 @@ html[data-portada-cursor] * {
 
 /* Un velo de sombra para que el texto se lea sobre cualquier foto. Va en cada
    texto y no en el contenedor, que también envuelve las fotos. */
-.portada-link,
-.portada-year {
+.portada-link {
   filter: drop-shadow(0 0 18px rgb(0 0 0 / 0.35));
 }
 
@@ -108,7 +107,8 @@ html[data-portada-cursor] * {
 
 .portada-roki svg {
   display: block;
-  height: clamp(160px, 36vh, 340px);
+  /* El dibujo incluye el año debajo de roki: roki mide unos tres cuartos. */
+  height: clamp(212px, 48vh, 450px);
   width: auto;
 }
 
@@ -189,12 +189,6 @@ html[data-portada-cursor] * {
   align-self: end;
 }
 
-.portada-year {
-  grid-area: year;
-  margin: 0;
-  align-self: end;
-}
-
 /* ── Cursor ────────────────────────────────────────────────────────────── */
 
 .portada-cursor {
@@ -241,6 +235,6 @@ html[data-portada-cursor] * {
   }
 
   .portada-roki svg {
-    height: 120px;
+    height: 160px;
   }
 }

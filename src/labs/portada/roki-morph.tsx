@@ -11,6 +11,7 @@ import {
   viewBoxAttr,
 } from "@/components/brand/paths";
 import { MOTION_OK, REVEAL_DEADLINE_MS } from "@/lib/motion/tokens";
+import { DIGIT_CELL, DIGIT_PATHS } from "./digits";
 
 gsap.registerPlugin(useGSAP, DrawSVGPlugin, MorphSVGPlugin);
 
@@ -34,23 +35,46 @@ const R_STEM = "M70 528C78 470 94 390 112 322";
 const R_MAIN =
   "M112 322C120 280 128 230 134 180C142 110 150 52 214 46C300 38 372 80 368 150C364 228 270 282 140 298L176 300C268 330 400 430 446 524";
 
+/*
+ * El año va debajo de roki, dentro del mismo dibujo: así escala con él y el
+ * trazo es de la misma mano. Más chico y más fino que roki, como una fecha
+ * firmada al pie.
+ */
+const YEAR_SCALE = 0.6;
+const YEAR_ADVANCE = 70;
+const YEAR_TOP = 636;
+const YEAR_STROKE = 14;
+/** El centro de roki, donde se centra el año. */
+const MARK_CENTER_X = 238;
+const VIEWBOX = {
+  ...MARK_VIEWBOX,
+  height: YEAR_TOP + DIGIT_CELL.height * YEAR_SCALE + 17 - MARK_VIEWBOX.y,
+};
+
 /** Cuánto tarda la mano en escribir la R entera, en segundos. */
 const WRITE = 1.35;
 /** Lo que se queda la R en pantalla antes de volverse roki. */
 const HOLD = 0.35;
 /** Lo que tarda la R en inflarse hasta ser roki. */
 const MORPH = 1.05;
+/** Cuánto tarda la mano en escribir el año. */
+const WRITE_YEAR = 0.95;
 
 /**
  * roki al centro de la portada. Empieza desde el primer trazo: una mano escribe
  * una R de un solo gesto, la R se infla y se vuelve roki, se le dibuja el ojo
- * mirando a la derecha y parpadea. Después sigue parpadeando cada tanto, y con
- * el mouse encima se vuelve a escribir.
+ * mirando a la derecha, la mano firma el año debajo y roki parpadea. Después
+ * sigue parpadeando cada tanto, y con el mouse encima se vuelve a escribir.
  *
  * El HTML del servidor trae a roki entero: es lo que se ve sin JS o con
  * movimiento reducido (sin parpadeo tampoco).
  */
-export function RokiMorph() {
+export function RokiMorph({ year }: { year: number }) {
+  const digits = String(year).split("");
+  const yearWidth =
+    (digits.length - 1) * YEAR_ADVANCE + DIGIT_CELL.width * YEAR_SCALE;
+  const yearLeft = MARK_CENTER_X - yearWidth / 2;
+
   const root = useRef<HTMLDivElement>(null);
   const intro = useRef<gsap.core.Timeline | null>(null);
   const idle = useRef<gsap.core.Tween | null>(null);
@@ -108,19 +132,32 @@ export function RokiMorph() {
     >
       <svg
         xmlns="http://www.w3.org/2000/svg"
-        viewBox={viewBoxAttr(MARK_VIEWBOX)}
+        viewBox={viewBoxAttr(VIEWBOX)}
         fill="none"
         stroke="currentColor"
         strokeWidth={22}
         strokeLinecap="round"
         strokeLinejoin="round"
         role="img"
-        aria-label="roki"
+        aria-label={`roki, ${year}`}
       >
         <g data-part="body">
           <path data-part="shoulder" d={SHOULDER} />
           <path data-part="head" d={HEAD} />
           <path data-part="eye" d={EYE} />
+        </g>
+        {/* El grosor se divide por la escala para que quede en las unidades de
+            roki y no se achique con los dígitos. */}
+        <g data-part="year" strokeWidth={YEAR_STROKE / YEAR_SCALE}>
+          {digits.map((digit, index) => (
+            <path
+              // biome-ignore lint/suspicious/noArrayIndexKey: un año repite dígitos y no cambia de orden.
+              key={index}
+              data-part="digit"
+              transform={`translate(${yearLeft + index * YEAR_ADVANCE} ${YEAR_TOP}) scale(${YEAR_SCALE})`}
+              d={DIGIT_PATHS[digit]}
+            />
+          ))}
         </g>
       </svg>
     </div>
@@ -153,17 +190,21 @@ function play(el: HTMLElement) {
   const head = el.querySelector<SVGPathElement>("[data-part=head]");
   const shoulder = el.querySelector<SVGPathElement>("[data-part=shoulder]");
   const eye = el.querySelector<SVGPathElement>("[data-part=eye]");
+  const digits = Array.from(
+    el.querySelectorAll<SVGPathElement>("[data-part=digit]"),
+  );
   if (!body || !head || !shoulder || !eye) return null;
 
   // DrawSVG deja un `stroke-dasharray` medido con el largo de ese momento; si
   // queda puesto mientras la forma cambia, el trazo se corta.
   const undash = "strokeDasharray,strokeDashoffset";
 
-  gsap.killTweensOf([body, head, shoulder, eye]);
+  gsap.killTweensOf([body, head, shoulder, eye, ...digits]);
   gsap.set(shoulder, { morphSVG: R_STEM, autoAlpha: 1 });
   gsap.set(head, { morphSVG: R_MAIN, autoAlpha: 0 });
   gsap.set([shoulder, head], { drawSVG: "0%" });
   gsap.set(eye, { autoAlpha: 0, scaleY: 1 });
+  gsap.set(digits, { autoAlpha: 0, drawSVG: "0%" });
   gsap.set(body, { scale: 1, transformOrigin: "50% 60%" });
 
   // La mano: los dos trazos de la R uno tras otro, a velocidad constante y en
@@ -178,6 +219,16 @@ function play(el: HTMLElement) {
     // pintaría un punto adelantado.
     .set(head, { autoAlpha: 1 })
     .to(head, { drawSVG: "100%", duration: mainLength, ease: "none" });
+
+  // La firma del año, igual: cada dígito dura según su largo, y entre uno y
+  // otro la mano se levanta un instante para pasar al siguiente.
+  const signature = gsap.timeline({ paused: true });
+  for (const digit of digits) {
+    const length = lengthOf(digit, 400);
+    signature
+      .set(digit, { autoAlpha: 1 }, "+=90")
+      .to(digit, { drawSVG: "100%", duration: length, ease: "none" });
+  }
 
   return (
     gsap
@@ -215,7 +266,7 @@ function play(el: HTMLElement) {
         },
         "morph+=0.1",
       )
-      // 3. Se dibuja el ojo, mirando a la derecha, y parpadea: está vivo.
+      // 3. Se dibuja el ojo, mirando a la derecha.
       .fromTo(
         eye,
         { drawSVG: "0%" },
@@ -228,6 +279,16 @@ function play(el: HTMLElement) {
         `morph+=${MORPH - 0.12}`,
       )
       .set(eye, { autoAlpha: 1 }, "<0.03")
-      .add(blink(eye), "+=0.35")
+      // 4. La mano firma el año debajo.
+      .add(
+        signature.tweenFromTo(0, signature.duration(), {
+          duration: WRITE_YEAR,
+          ease: "sine.inOut",
+        }),
+        "+=0.05",
+      )
+      .set(digits, { clearProps: undash })
+      // 5. roki parpadea: está vivo.
+      .add(blink(eye), "+=0.25")
   );
 }

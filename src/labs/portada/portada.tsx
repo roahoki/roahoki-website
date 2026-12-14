@@ -67,7 +67,7 @@ export function Portada({ year }: PortadaProps) {
           pantalla y buscadores. */}
       <h1 className="portada-sr-only">roahoki</h1>
 
-      <RokiMorph />
+      <RokiMorph year={year} />
 
       <nav aria-label="Secciones" className="portada-nav">
         {links.map((link) => (
@@ -88,8 +88,6 @@ export function Portada({ year }: PortadaProps) {
           </a>
         ))}
       </nav>
-
-      <p className="portada-year">© {year}</p>
 
       <Cursor />
     </main>

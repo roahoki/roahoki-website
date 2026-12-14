@@ -15,21 +15,20 @@ afterEach(() => {
 });
 
 describe("Portada", () => {
-  it("renderiza el logo, roki, todos los links y el año", () => {
+  it("renderiza el título, roki con el año y todos los links", () => {
     mockMotion(false);
     render(<Portada year={2026} />);
 
     expect(
       screen.getByRole("heading", { level: 1, name: "roahoki" }),
     ).toBeInTheDocument();
-    expect(screen.getByRole("img", { name: "roki" })).toBeInTheDocument();
+    expect(screen.getByRole("img", { name: "roki, 2026" })).toBeInTheDocument();
     for (const link of links) {
       expect(screen.getByRole("link", { name: link.label })).toHaveAttribute(
         "href",
         link.href,
       );
     }
-    expect(screen.getByText("© 2026")).toBeInTheDocument();
   });
 
   it("apuntar a un link muestra su foto y salir vuelve a la de reposo", () => {

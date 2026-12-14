@@ -12,8 +12,8 @@ Apuntar a un link cambia la foto: la navegación es un adelanto de adónde lleva
 
 Al centro, sí o sí, está roki. Empieza desde el primer trazo: una mano
 escribe una R de un solo gesto, con el mismo trazo de roki; la R se infla y se
-vuelve roki, se le dibuja el ojo mirando a la derecha y parpadea. Después sigue
-parpadeando cada tanto (`roki-morph.tsx`, con MorphSVG y DrawSVG de GSAP).
+vuelve roki, se le dibuja el ojo mirando a la derecha, la mano firma el año
+debajo y roki parpadea. Después sigue parpadeando cada tanto (`roki-morph.tsx`, con MorphSVG y DrawSVG de GSAP).
 
 ## Estado
 
@@ -25,8 +25,11 @@ qué es y su tamaño.
 
 - **Layout A, "bordes"**: grilla de 3×3. Instagram arriba, laboratorios a la
   izquierda, roki al centro, trabajos a la derecha, logbook abajo y contacto
-  abajo a la derecha; el año abajo a la izquierda. El nombre "roahoki" no se
-  ve: queda como título oculto para lectores de pantalla y buscadores.
+  abajo a la derecha. El nombre "roahoki" no se ve: queda como título oculto
+  para lectores de pantalla y buscadores.
+- **El año va dibujado debajo de roki**, en el mismo SVG: escala con él y lo
+  escribe la misma mano, más chico y más fino, como una fecha firmada. Los diez
+  dígitos están en `digits.ts`, así el año se arma solo cuando cambie.
 - **Contenido en `content.ts`**: links, destinos y fotos. Trabajos es la
   trayectoria (`/experience`) y contacto es el LinkedIn. "laboratorios" lleva a
   *Soy un fatalista* mientras no haya una página que los junte. La Ventanita no
