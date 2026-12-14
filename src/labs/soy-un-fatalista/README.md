@@ -18,13 +18,14 @@ Las fotos oficiales ya cuentan un recorrido: una sala de azulejos blancos
 intacta, el bate, el hacha, los escombros, un edificio abandonado y la
 oscuridad. Las historias lo siguen, una por tema en el orden del disco:
 
-- **Arriba**, siempre: "SOY UN FATALISTA" aplastado en una franja delgada de
-  lado a lado.
-- **Entrada**: la sala vacía (azulejos y luz de tubo, hecha con CSS) con el
-  lettering. El primer toque la agrieta y empieza a sonar Down.
+- **Portada**: la foto de la sala blanca intacta y el lettering, todo fuera de
+  foco como una cámara que todavía no enfoca. Lo único nítido es "TOCA PARA
+  ENTRAR" en la tipografía ancha, con un punto rojo de grabar que parpadea. El
+  primer toque agrieta el vidrio y empieza a sonar Down.
 - **Los ocho temas**: la foto, el nombre estirado abajo y una cita corta.
-- **Cierre**: la sala a oscuras, "S-S-Soy un fa-fa-" (el título casi nunca se
-  dice entero en el disco), el link para escuchar y "volver a entrar".
+- **Cierre**: la sala a oscuras con "SOY UN FATALISTA, UN EGOÍSTA Y UN PATÁN"
+  en tres renglones estirados (la línea de Nada), el link para escuchar y
+  "volver a entrar".
 
 Cada vez que se pasa de historia, el vidrio entre el visitante y la sala se
 agrieta **desde donde tocó** (con teclado o avance solo, cerca del centro),
@@ -42,7 +43,7 @@ Cada historia dura 6 s; mantener apretado pausa. El tercio izquierdo vuelve.
 
 ## Estado
 
-v4 en `/soy-un-fatalista`, reemplaza el fanzine de Down. Escritorio y móvil.
+v5 en `/soy-un-fatalista`, reemplaza el fanzine de Down. Escritorio y móvil.
 
 ## Decisiones
 
@@ -71,7 +72,12 @@ v4 en `/soy-un-fatalista`, reemplaza el fanzine de Down. Escritorio y móvil.
   la palabra estirada y la foto que se dobla. Las fotos **mantienen el color
   frío del disco** (Sofa es blanco y negro) y **las grietas y el flash se
   quedan**.
-- **Texto "de cromo"**: los títulos, el rótulo y las citas van en una capa con
+- **Portada (v5)**: a Joaquín la primera portada (sala de CSS, lettering
+  negro y un botón rojo) le pareció "pésima": sin esencia, y el botón con una
+  forma que no encajaba. Pidió desenfocar todo menos la invitación a entrar.
+  También sacó el nombre del disco aplastado arriba: repetía el lettering y
+  sobraba mientras se pasan las historias.
+- **Texto "de cromo"**: los títulos y las citas van en una capa con
   `mix-blend-mode: difference`, sin sombra debajo. Sobre azulejo blanco se ven
   oscuros, sobre la oscuridad claros, y en los grises medios se pierden un
   poco: es el precio del efecto.

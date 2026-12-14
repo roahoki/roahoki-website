@@ -14,8 +14,6 @@
   --suf-red: #e1100f;
   --suf-stamp: #ff6a2b;
   --suf-story-ms: 6s;
-  /* Alto del nombre del disco aplastado arriba, de lado a lado. */
-  --suf-mark-h: clamp(12px, 2.2vw, 26px);
 }
 
 *,
@@ -70,34 +68,6 @@ body {
   opacity: 0;
   /* El color del disco: frío y lavado, con el contraste del flash. */
   filter: saturate(0.82) contrast(1.06);
-}
-
-/* La entrada: la sala vacía e intacta. Azulejos blancos y la luz de un tubo
- * fluorescente arriba. */
-.suf-room__empty {
-  position: absolute;
-  inset: 0;
-  opacity: 0;
-  background:
-    radial-gradient(
-      ellipse 70% 35% at 50% 0%,
-      rgb(255 255 255 / 0.9),
-      transparent 70%
-    ),
-    radial-gradient(
-      ellipse at 50% 40%,
-      transparent 45%,
-      rgb(40 52 50 / 0.35) 100%
-    ),
-    linear-gradient(rgb(150 162 160 / 0.45) 1px, transparent 1px) 0 0 / 72px
-    72px,
-    linear-gradient(90deg, rgb(150 162 160 / 0.45) 1px, transparent 1px) 0 0 /
-    72px 72px,
-    #e6ebea;
-}
-
-.suf-room__empty[data-active] {
-  opacity: 1;
 }
 
 /* Corte seco, sin fundido: el destello del flash tapa el cambio. */
@@ -213,8 +183,7 @@ body {
   position: absolute;
   inset: 0 0 auto;
   z-index: 2;
-  padding: calc(env(safe-area-inset-top) + 0.45rem + var(--suf-mark-h) + 0.5rem)
-    0.6rem 0;
+  padding: calc(env(safe-area-inset-top) + 0.6rem) 0.6rem 0;
   pointer-events: none;
 }
 
@@ -325,14 +294,6 @@ body {
   pointer-events: none;
 }
 
-.suf-chrome__mark {
-  position: absolute;
-  top: calc(env(safe-area-inset-top) + 0.45rem);
-  left: 0.6rem;
-  width: calc(100% - 1.2rem);
-  height: var(--suf-mark-h);
-}
-
 .suf-chrome__track {
   position: absolute;
   inset: auto 0.6rem calc(env(safe-area-inset-bottom) + 2.8rem);
@@ -354,13 +315,24 @@ body {
 
 .suf-chrome__outro {
   position: absolute;
-  top: 18vh;
+  top: calc(env(safe-area-inset-top) + 4.5rem);
   left: 0.6rem;
+  display: flex;
+  flex-direction: column;
+  gap: 1.6vh;
   width: calc(100% - 1.2rem);
-  height: 34vh;
 }
 
-/* Entrada: la sala blanca, todavía intacta. */
+/* Los acentos de EGOÍSTA y PATÁN pasan sobre la altura de las mayúsculas. */
+.suf-chrome__outro-line {
+  display: block;
+  width: 100%;
+  height: clamp(4rem, 13vh, 9rem);
+  overflow: visible;
+}
+
+/* Portada: la sala blanca fuera de foco, y nítida solo la invitación a
+ * entrar, como una cámara que todavía no enfoca. */
 .suf-intro {
   position: absolute;
   inset: 0;
@@ -368,39 +340,86 @@ body {
   flex-direction: column;
   align-items: center;
   justify-content: center;
-  padding: calc(env(safe-area-inset-top) + 2rem) 1.5rem
-    calc(env(safe-area-inset-bottom) + 3.5rem);
-  color: var(--suf-black);
-  text-align: center;
+}
+
+.suf-intro__blur {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 0 1.5rem 22vh;
+  filter: blur(9px);
+  /* El desenfoque deja un borde transparente: se agranda para taparlo. */
+  transform: scale(1.06);
+}
+
+/* Un velo para que el blanco se lea sobre la sala fuera de foco. */
+.suf-intro__blur::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: rgb(10 14 14 / 0.38);
+}
+
+.suf-intro__photo {
+  object-fit: cover;
+  filter: saturate(0.82) contrast(1.06);
 }
 
 .suf-intro__lettering {
-  width: min(88vw, 56rem);
+  position: relative;
+  width: min(88vw, 60rem);
   height: auto;
+  z-index: 1;
+  /* El lettering original es negro. */
+  filter: invert(1);
 }
 
 .suf-intro__by {
-  margin: 1rem 0 0;
-  font-size: 0.8rem;
-  letter-spacing: 0.1em;
-  text-transform: uppercase;
-}
-
-.suf-intro__cta {
-  margin: 3.5rem 0 0;
-  padding: 0.4rem 0.7rem;
-  background: var(--suf-red);
+  position: relative;
+  z-index: 1;
+  margin: 1.2rem 0 0;
   color: #fff;
   font-size: 0.85rem;
-  font-weight: 500;
   letter-spacing: 0.12em;
   text-transform: uppercase;
 }
 
+.suf-intro__cta {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 0.6em;
+  margin: 34vh 0 0;
+  font-family: var(--suf-font-display), "Arial Black", sans-serif;
+  font-size: clamp(1.1rem, 2.6vw, 2rem);
+  font-weight: 900;
+  font-variation-settings: "wdth" 125;
+  line-height: 1;
+  text-transform: uppercase;
+}
+
+.suf-intro__cta-text {
+  color: #fff;
+}
+
+/* El punto de grabar: el único rojo de la portada. */
+.suf-intro__dot {
+  width: 0.55em;
+  height: 0.55em;
+  border-radius: 50%;
+  background: var(--suf-red);
+}
+
 .suf-intro__hint {
-  margin: 0.5rem 0 0;
+  position: relative;
+  margin: 0.7rem 0 0;
+  color: rgb(255 255 255 / 0.75);
   font-size: 0.75rem;
-  opacity: 0.7;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
 }
 
 /* Cierre: la sala a oscuras y el título que no se alcanza a decir. */
@@ -460,11 +479,25 @@ body {
   pointer-events: none;
 }
 
+.suf-room[data-intro] .suf-stamp {
+  filter: blur(3px);
+}
+
 /* Movimiento -------------------------------------------------------------- */
 
 @media (prefers-reduced-motion: no-preference) {
   .suf-room__grain {
     animation: suf-grain 0.5s steps(4) infinite;
+  }
+
+  .suf-intro__dot {
+    animation: suf-rec 1.2s steps(1) infinite;
+  }
+}
+
+@keyframes suf-rec {
+  50% {
+    opacity: 0;
   }
 }
 

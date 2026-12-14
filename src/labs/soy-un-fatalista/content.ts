@@ -102,7 +102,12 @@ export const tracks: Track[] = [
   },
 ];
 
+// La portada: la sala blanca todavía intacta, desenfocada.
+export const intro = { photo: photo("entrada"), focus: "48% 40%" } as const;
 export const outro = { photo: photo("cierre"), focus: "55% 55%" } as const;
+
+/** El cierre: la línea de Nada que dice el título entero, en tres renglones. */
+export const outroLines = ["Soy un fatalista,", "un egoísta", "y un patán"];
 
 /** Entrada, los ocho temas y el cierre. */
 export const storyCount = tracks.length + 2;

@@ -8,7 +8,9 @@ import { MOTION_OK } from "@/lib/motion/tokens";
 import {
   album,
   fragment,
+  intro,
   outro,
+  outroLines,
   storyCount,
   type Track,
   tracks,
@@ -24,8 +26,6 @@ const LAST = storyCount - 1;
 const TAP_MS = 300;
 // Un arrastre horizontal más largo que esto es un swipe.
 const SWIPE_PX = 50;
-
-const OUTRO_WORD = "S-S-SOY UN FA-FA-";
 
 type Crack = { id: number; paths: string[] };
 type Cut = { id: number; word: string };
@@ -160,7 +160,7 @@ export function BrokenRoom() {
       const upcoming = tracks[index];
       setCut({
         id: index + 1,
-        word: upcoming ? upcoming.title.toUpperCase() : OUTRO_WORD,
+        word: (upcoming ? upcoming.title : outroLines[0]).toUpperCase(),
       });
       setIndex(index + 1);
     },
@@ -297,6 +297,7 @@ export function BrokenRoom() {
       className="suf-room"
       data-paused={paused || undefined}
       data-webgl={webgl || undefined}
+      data-intro={index === 0 || undefined}
       style={{ "--damage": damage.current } as React.CSSProperties}
     >
       <h1 className="suf-sr-only">
@@ -307,10 +308,6 @@ export function BrokenRoom() {
       <audio ref={audio} src={fragment.src} loop preload="none" />
 
       <div className="suf-room__shake" aria-hidden="true">
-        <div
-          className="suf-room__empty"
-          data-active={index === 0 || undefined}
-        />
         {photos.map((photo, i) => (
           <Image
             key={photo.src}
@@ -357,7 +354,6 @@ export function BrokenRoom() {
 
       {/* El texto "de cromo": en difference, invierte la foto que tiene debajo. */}
       <div className="suf-chrome" aria-hidden="true">
-        <StretchedWord className="suf-chrome__mark" text="SOY UN FATALISTA" />
         {track && (
           <div className="suf-chrome__track" key={track.number}>
             <StretchedWord
@@ -368,7 +364,15 @@ export function BrokenRoom() {
           </div>
         )}
         {index === LAST && (
-          <StretchedWord className="suf-chrome__outro" text={OUTRO_WORD} />
+          <div className="suf-chrome__outro">
+            {outroLines.map((line) => (
+              <StretchedWord
+                key={line}
+                className="suf-chrome__outro-line"
+                text={line.toUpperCase()}
+              />
+            ))}
+          </div>
         )}
       </div>
 
@@ -420,19 +424,34 @@ export function BrokenRoom() {
       <div className="suf-room__story" aria-live="polite">
         {index === 0 && (
           <section className="suf-intro">
-            <Image
-              src="/labs/soy-un-fatalista/lettering.webp"
-              alt=""
-              width={1800}
-              height={500}
-              priority
-              className="suf-intro__lettering"
-            />
-            <p className="suf-intro__by">
-              {album.artist} · {album.year} · {tracks.length} temas
+            {/* Todo fuera de foco menos la invitación a entrar. */}
+            <div className="suf-intro__blur">
+              <Image
+                src={intro.photo}
+                alt=""
+                fill
+                sizes="100vw"
+                priority
+                className="suf-intro__photo"
+                style={{ objectPosition: intro.focus }}
+              />
+              <Image
+                src="/labs/soy-un-fatalista/lettering.webp"
+                alt=""
+                width={1800}
+                height={500}
+                priority
+                className="suf-intro__lettering"
+              />
+              <p className="suf-intro__by">
+                {album.artist} · {album.year} · {tracks.length} temas
+              </p>
+            </div>
+            <p className="suf-intro__cta">
+              <span className="suf-intro__cta-text">toca para entrar</span>
+              <span className="suf-intro__dot" aria-hidden="true" />
             </p>
-            <p className="suf-intro__cta">toca para entrar</p>
-            <p className="suf-intro__hint">(con sonido)</p>
+            <p className="suf-intro__hint">con sonido</p>
           </section>
         )}
 
@@ -445,7 +464,7 @@ export function BrokenRoom() {
 
         {index === LAST && (
           <section className="suf-outro">
-            <h2 className="suf-sr-only">S-S-Soy un fa-fa-fatalista</h2>
+            <h2 className="suf-sr-only">{outroLines.join(" ")}</h2>
             <a className="suf-outro__listen" href={album.listenUrl}>
               escucha el disco completo
             </a>
