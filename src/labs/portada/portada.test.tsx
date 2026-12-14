@@ -4,11 +4,9 @@ import { mockElapsed, mockMotion } from "@/test/motion";
 import { links } from "./content";
 import { DIGIT_PATHS } from "./digits";
 import { YEAR_2026 } from "./hand/year-2026";
-import { NeoTribalRoki } from "./neotribal-roki";
 import { Portada } from "./portada";
 import { RokiMorph } from "./roki-morph";
 import { TracePad } from "./trace-pad";
-import { tribalRoki } from "./tribal";
 
 function visibleShot(container: HTMLElement) {
   const shots = container.querySelectorAll(".portada-shot[data-visible]");
@@ -90,27 +88,5 @@ describe("RokiMorph", () => {
     rerender(<RokiMorph year={2031} />);
     expect(digits()).toHaveLength(4);
     expect(digits()[0].getAttribute("d")).toBe(DIGIT_PATHS["2"]);
-  });
-});
-
-describe("NeoTribalRoki", () => {
-  it("arma hojas, garras y el ojo, y cambia de acabado", () => {
-    // Sin movimiento: jsdom no implementa las transformaciones de SVG con que
-    // GSAP gira cada pieza desde donde nace. La animación se revisa en el
-    // navegador.
-    mockMotion(false);
-    const roki = tribalRoki();
-    const { container } = render(<NeoTribalRoki roki={roki} />);
-
-    expect(container.querySelectorAll("[data-part=blade]")).toHaveLength(
-      roki.blades.length,
-    );
-    expect(container.querySelectorAll("[data-part=claw]")).toHaveLength(
-      roki.claws.length,
-    );
-    const figure = container.querySelector("[data-finish]");
-    expect(figure).toHaveAttribute("data-finish", "cromo");
-    fireEvent.click(screen.getByRole("button", { name: "blanco" }));
-    expect(figure).toHaveAttribute("data-finish", "blanco");
   });
 });

@@ -85,20 +85,3 @@ Para pasar un trazo a la portada, el agente ajusta curvas cúbicas a los puntos
 ritmo de los tiempos y lo guarda en `hand/`. Para la R, además, la reparte en
 los dos trazos que se transforman en roki (el palo bajo y el resto), con los
 mismos tramos que la cabeza.
-
-## Neo tribal (`/portada/neotribal`)
-
-Una prueba de cambio de estética: la misma portada, pero roki en estilo neo
-tribal, como tatuaje. No se enlaza desde la portada.
-
-- **Misma silueta, otro material.** `tribal.ts` arma a roki desde sus líneas
-  centrales: hojas que se hinchan y se afilan hasta la punta, montadas unas
-  sobre otras para que se entrelacen; garras que nacen anchas del borde y se
-  curvan; y el ojo como una almendra afilada con la pupila calada, mirando a la
-  derecha. Es todo cuentas: cambiar el estilo es cambiar los números de las
-  hojas y las garras.
-- **Entra como un corte**: las hojas de golpe y girando un poco, las garras
-  crecen desde donde nacen con un rebote seco y al final se abre el ojo.
-- **Acabado blanco o cromo**, a elegir arriba a la derecha. En cromo, cada
-  tanto le cruza un brillo.
-- Sin el año: la firma a mano no conversa con esta estética.

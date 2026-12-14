@@ -40,7 +40,7 @@ html[data-portada-cursor] * {
   grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
   grid-template-rows: auto 1fr auto;
   grid-template-areas:
-    ". top-center top-right"
+    ". top-center ."
     "middle-left center middle-right"
     ". bottom-center bottom-right";
   padding: var(--portada-edge);
@@ -110,56 +110,6 @@ html[data-portada-cursor] * {
   /* El dibujo incluye el año debajo de roki: roki mide unos tres cuartos. */
   height: clamp(198px, 44vh, 420px);
   width: auto;
-}
-
-/* ── roki neo tribal (`/portada/neotribal`) ─────────────────────────── */
-
-.portada-tribal svg {
-  height: clamp(220px, 50vh, 470px);
-}
-
-.portada-tribal .tribal-ink {
-  fill: var(--portada-text);
-}
-
-.portada-tribal[data-finish="cromo"] .tribal-ink {
-  fill: url(#tribal-chrome);
-}
-
-/* El brillo solo pasa sobre el cromo. */
-.portada-tribal .tribal-shine-layer {
-  fill: url(#tribal-shine);
-  display: none;
-}
-
-.portada-tribal[data-finish="cromo"] .tribal-shine-layer {
-  display: inline;
-}
-
-.portada-finish {
-  grid-area: top-right;
-  justify-self: end;
-  align-self: baseline;
-  display: flex;
-  gap: 12px;
-  margin: 0;
-  padding: 0;
-  border: 0;
-}
-
-.portada-finish button {
-  font: inherit;
-  color: var(--portada-text);
-  background: none;
-  border: 0;
-  padding: 0;
-  opacity: 0.45;
-  cursor: pointer;
-  filter: drop-shadow(0 0 18px rgb(0 0 0 / 0.35));
-}
-
-.portada-finish button[data-active] {
-  opacity: 1;
 }
 
 /* Arranca invisible si va a animarse: el HTML se pinta antes de que el JS
@@ -291,17 +241,6 @@ html[data-portada-cursor] * {
 
   .portada-roki svg {
     height: 148px;
-  }
-
-  .portada-tribal svg {
-    height: 170px;
-  }
-
-  /* Apilado: en fila ensancha la columna derecha y la página se corta. */
-  .portada-finish {
-    flex-direction: column;
-    align-items: flex-end;
-    gap: 6px;
   }
 }
 
