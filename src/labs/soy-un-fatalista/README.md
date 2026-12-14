@@ -43,7 +43,7 @@ Cada historia dura 6 s; mantener apretado pausa. El tercio izquierdo vuelve.
 
 ## Estado
 
-v5 en `/soy-un-fatalista`, reemplaza el fanzine de Down. Escritorio y móvil.
+v6 en `/soy-un-fatalista`, reemplaza el fanzine de Down. Escritorio y móvil.
 
 ## Decisiones
 
@@ -62,10 +62,28 @@ v5 en `/soy-un-fatalista`, reemplaza el fanzine de Down. Escritorio y móvil.
   así que en escritorio se estiran: el grano lo disimula. Las originales están
   en `~/Documentos/roahoki/soyunfatalista/sitio-oficial/`, fuera del repo.
   `focus` en `content.ts` dice qué punto de cada foto no se corta.
-- **Grietas**: `cracks.ts` las genera (función pura, probada). Rayos casi
-  rectos, alguna rama y un anillo: más rectas que una telaraña, porque así se
-  quiebra el vidrio. Se dibujan con `stroke-dashoffset` y `pathLength={1}`, sin
-  el plugin DrawSVG.
+- **El vidrio quebrado (v6)**: la primera versión eran líneas blancas y "no
+  se entendía". Lo que hace que el ojo lea vidrio roto es otra cosa, y eso es
+  lo que hay ahora:
+  - **Pedazos** (`cracks.ts`, función pura y probada): un golpe puntual quiebra
+    en rayos que salen del punto y anillos que los cruzan, y entre unos y otros
+    quedan los pedazos. No hace falta Voronoi ni una librería: ese patrón es el
+    de un impacto real.
+  - **Refracción**: cada pedazo corre la foto unos píxeles en su propia
+    dirección (más cerca del golpe) y la aclara u oscurece según su
+    inclinación, con aberración cromática en los cortes. `glass-layer.ts`
+    pinta un mapa (rojo y verde: corrimiento; azul: inclinación) y la hoja de
+    WebGL (`photo-plane.ts`) lo aplica en una segunda pasada sobre la escena.
+    El mapa va con `NEAREST` para que el borde entre pedazos sea un corte.
+  - **Luz**: cada pedazo con un brillo en una dirección distinta, cada grieta
+    con un lado claro y otro oscuro y más gruesa cerca del golpe, destellos
+    sueltos, y el centro pulverizado (blanco opaco con astillas).
+  - **Sonido** (`glass-sound.ts`): sintetizado con Web Audio, sin archivos.
+    Un golpe grave, el chasquido (ruido agudo) y tintineos de pedazos. Más una
+    vibración corta en Android.
+  - La grieta se abre desde el golpe en 260 ms. Sin WebGL o con movimiento
+    reducido no hay refracción, pero el vidrio dibujado (pedazos, luz y
+    centro) se ve igual.
 - **La estética de sofaknows.com** (v4): Joaquín la trajo como referencia
   (estudio en `project-guide/inspo/sofaknows.com.md`) y eligió llevarse
   cuatro técnicas: el texto "de cromo", la tipografía estirada, el corte con

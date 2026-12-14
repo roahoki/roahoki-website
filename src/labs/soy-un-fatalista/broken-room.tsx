@@ -14,7 +14,9 @@ import {
   type Track,
   tracks,
 } from "./content";
-import { crackPaths } from "./cracks";
+import { breakGlass } from "./cracks";
+import { GlassLayer } from "./glass-layer";
+import { GlassSound } from "./glass-sound";
 import { PhotoPlane } from "./photo-plane";
 import { StretchedWord } from "./stretched-word";
 
@@ -26,7 +28,6 @@ const TAP_MS = 300;
 // Un arrastre horizontal más largo que esto es un swipe.
 const SWIPE_PX = 50;
 
-type Crack = { id: number; paths: string[] };
 type Cut = { id: number; word: string };
 
 // La entrada no tiene foto: es la sala vacía, hecha con CSS.
@@ -53,13 +54,15 @@ const motionOk = () =>
 export function BrokenRoom() {
   const root = useRef<HTMLDivElement>(null);
   const canvas = useRef<HTMLCanvasElement>(null);
+  const glassView = useRef<HTMLCanvasElement>(null);
   const plane = useRef<PhotoPlane | null>(null);
+  const glass = useRef<GlassLayer | null>(null);
+  const sound = useRef(new GlassSound());
   const audio = useRef<HTMLAudioElement>(null);
   const press = useRef<{ x: number; y: number; t: number } | null>(null);
   const damage = useRef(0);
-  const nextId = useRef(0);
   const [index, setIndex] = useState(0);
-  const [cracks, setCracks] = useState<Crack[]>([]);
+  const [cracks, setCracks] = useState(0);
   const [cut, setCut] = useState<Cut | null>(null);
   const [paused, setPaused] = useState(false);
   const [muted, setMuted] = useState(false);
@@ -67,15 +70,33 @@ export function BrokenRoom() {
 
   damage.current = index / LAST;
 
-  // La hoja en WebGL, solo con movimiento. Sin WebGL quedan las imágenes.
+  // El vidrio siempre; la hoja en WebGL (que además refracta la foto a través
+  // del vidrio) solo con movimiento. Sin WebGL quedan las imágenes y el vidrio
+  // dibujado encima.
   useEffect(() => {
-    if (!canvas.current || !motionOk()) return;
-    const created = PhotoPlane.create(canvas.current, photos);
-    if (!created) return;
-    plane.current = created;
-    setWebgl(true);
+    const view = glassView.current;
+    if (!view) return;
+    const layer = new GlassLayer(view, () =>
+      plane.current?.setGlass(layer.map),
+    );
+    glass.current = layer;
+    const observer = new ResizeObserver(() => layer.resize());
+    observer.observe(view);
+
+    const created =
+      canvas.current && motionOk()
+        ? PhotoPlane.create(canvas.current, photos)
+        : null;
+    if (created) {
+      plane.current = created;
+      created.setGlass(layer.map);
+      setWebgl(true);
+    }
     return () => {
-      created.destroy();
+      observer.disconnect();
+      layer.destroy();
+      created?.destroy();
+      glass.current = null;
       plane.current = null;
     };
   }, []);
@@ -116,8 +137,11 @@ export function BrokenRoom() {
     { scope: root },
   );
 
-  /** El golpe: destello de flash, temblor y la hoja que se sacude. */
+  /** El golpe: sonido y vibración; con movimiento, además destello, temblor y
+   * la hoja que se sacude. */
   const hit = contextSafe((direction: number) => {
+    sound.current.play();
+    navigator.vibrate?.([14, 40, 8]);
     if (!motionOk()) return;
     gsap.fromTo(
       ".suf-room__flash",
@@ -145,9 +169,9 @@ export function BrokenRoom() {
     // Sin punto (teclado o avance solo), el golpe cae cerca del centro.
     const x = point?.x ?? width * (0.2 + Math.random() * 0.6);
     const y = point?.y ?? height * (0.2 + Math.random() * 0.6);
-    const size = Math.max(width, height) * (0.22 + Math.random() * 0.2);
-    const id = nextId.current++;
-    setCracks((current) => [...current, { id, paths: crackPaths(x, y, size) }]);
+    const size = Math.max(width, height) * (0.3 + Math.random() * 0.2);
+    glass.current?.add(breakGlass(x, y, size), motionOk());
+    setCracks((count) => count + 1);
   }, []);
 
   /**
@@ -189,7 +213,8 @@ export function BrokenRoom() {
   }, [index, playFor]);
 
   const restart = () => {
-    setCracks([]);
+    glass.current?.clear();
+    setCracks(0);
     setCut(null);
     setIndex(0);
     if (audio.current) {
@@ -197,20 +222,6 @@ export function BrokenRoom() {
       audio.current.removeAttribute("src");
     }
   };
-
-  // La grieta nueva se dibuja desde el golpe hacia afuera.
-  useGSAP(
-    () => {
-      const last = cracks.at(-1);
-      if (!last || !motionOk()) return;
-      gsap.fromTo(
-        `[data-crack="${last.id}"] path`,
-        { strokeDashoffset: 1 },
-        { strokeDashoffset: 0, duration: 0.35, ease: "power4.out" },
-      );
-    },
-    { scope: root, dependencies: [cracks.length] },
-  );
 
   // El corte: el nombre estirado sobre el negativo de la foto nueva corre un
   // poco y se comprime hacia abajo, donde queda el título.
@@ -315,6 +326,7 @@ export function BrokenRoom() {
       data-paused={paused || undefined}
       data-webgl={webgl || undefined}
       data-intro={index === 0 || undefined}
+      data-cracks={cracks}
       style={{ "--damage": damage.current } as React.CSSProperties}
     >
       <h1 className="suf-sr-only">
@@ -346,16 +358,7 @@ export function BrokenRoom() {
         <div className="suf-cut">
           <StretchedWord className="suf-cut__word" text={cut?.word ?? ""} />
         </div>
-        <svg className="suf-room__cracks">
-          <title>Grietas</title>
-          {cracks.map((crack) => (
-            <g key={crack.id} data-crack={crack.id}>
-              {crack.paths.map((d) => (
-                <path key={d} d={d} pathLength={1} />
-              ))}
-            </g>
-          ))}
-        </svg>
+        <canvas ref={glassView} className="suf-room__glass" />
         <div className="suf-room__grain" />
         <div className="suf-room__flash" />
       </div>
@@ -430,6 +433,7 @@ export function BrokenRoom() {
               onClick={() => {
                 const muteNow = !muted;
                 if (audio.current) audio.current.muted = muteNow;
+                sound.current.muted = muteNow;
                 setMuted(muteNow);
               }}
             >

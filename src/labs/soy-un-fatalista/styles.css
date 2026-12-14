@@ -133,25 +133,12 @@ body {
   opacity: 0;
 }
 
-.suf-room__cracks {
+.suf-room__glass {
   position: absolute;
-  inset: 2%;
-  width: 96%;
-  height: 96%;
-  overflow: visible;
+  inset: 0;
+  width: 100%;
+  height: 100%;
   pointer-events: none;
-}
-
-/* Cada trazo dos veces: sombra oscura y brillo claro, para que la grieta se
- * lea sobre el azulejo blanco y sobre la oscuridad. */
-.suf-room__cracks path {
-  fill: none;
-  stroke: rgb(255 255 255 / 0.85);
-  stroke-width: 0.9;
-  stroke-linecap: round;
-  stroke-linejoin: round;
-  stroke-dasharray: 1;
-  filter: drop-shadow(0 0 1.2px rgb(0 0 0 / 0.7));
 }
 
 .suf-room__grain {

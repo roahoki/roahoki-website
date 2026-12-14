@@ -3,7 +3,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { mockMotion } from "@/test/motion";
 import { BrokenRoom } from "./broken-room";
 import { album, tracks } from "./content";
-import { crackPaths } from "./cracks";
+import { breakGlass } from "./cracks";
 import { coverCrop, parseFocus } from "./photo-plane";
 
 beforeEach(() => {
@@ -45,16 +45,15 @@ describe("BrokenRoom", () => {
     }
     fireEvent.click(nextButton());
 
-    expect(container.querySelectorAll("[data-crack]")).toHaveLength(
-      tracks.length + 1,
-    );
+    const room = container.querySelector(".suf-room");
+    expect(room).toHaveAttribute("data-cracks", String(tracks.length + 1));
     expect(
       screen.getByRole("link", { name: "escucha el disco completo" }),
     ).toHaveAttribute("href", album.listenUrl);
 
     fireEvent.click(screen.getByRole("button", { name: "volver a entrar" }));
     expect(screen.getByText("toca para entrar")).toBeInTheDocument();
-    expect(container.querySelectorAll("[data-crack]")).toHaveLength(0);
+    expect(room).toHaveAttribute("data-cracks", "0");
   });
 
   it("cada tema suena con su fragmento, y sin fragmento sigue el anterior", () => {
@@ -82,19 +81,39 @@ describe("BrokenRoom", () => {
   });
 });
 
-describe("crackPaths", () => {
-  it("dibuja rayos que salen del punto del golpe", () => {
-    let seed = 1;
-    const random = () => {
-      seed = (seed * 16807) % 2147483647;
-      return seed / 2147483647;
-    };
-    const paths = crackPaths(100, 200, 300, random);
+describe("breakGlass", () => {
+  let seed = 1;
+  const random = () => {
+    seed = (seed * 16807) % 2147483647;
+    return seed / 2147483647;
+  };
+  const crack = breakGlass(100, 200, 300, random);
+  const rays = crack.edges.filter(
+    (edge) => edge.points[0][0] === 100 && edge.points[0][1] === 200,
+  );
 
-    expect(paths.length).toBeGreaterThanOrEqual(6);
-    expect(
-      paths.filter((d) => d.startsWith("M100 200")).length,
-    ).toBeGreaterThanOrEqual(6);
+  it("quiebra el vidrio en rayos que salen del golpe", () => {
+    expect(rays.length).toBeGreaterThanOrEqual(7);
+  });
+
+  it("deja pedazos entre rayos y anillos, cuatro anillos por rayo", () => {
+    expect(crack.shards).toHaveLength(rays.length * 4);
+    const touchingImpact = crack.shards.filter((shard) =>
+      shard.points.some(([x, y]) => x === 100 && y === 200),
+    );
+    expect(touchingImpact).toHaveLength(rays.length);
+  });
+
+  it("corre más los pedazos de cerca del golpe", () => {
+    const shift = (from: number, to: number) => {
+      const shards = crack.shards.slice(from, to);
+      return (
+        shards.reduce((sum, s) => sum + Math.hypot(s.dx, s.dy), 0) /
+        shards.length
+      );
+    };
+    const n = rays.length;
+    expect(shift(0, n)).toBeGreaterThan(shift(3 * n, 4 * n));
   });
 });
 
