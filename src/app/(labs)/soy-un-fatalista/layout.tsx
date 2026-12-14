@@ -1,5 +1,5 @@
 import type { Metadata, Viewport } from "next";
-import { display, typewriter } from "@/labs/soy-un-fatalista/fonts";
+import { display, mono } from "@/labs/soy-un-fatalista/fonts";
 import { siteUrl } from "@/lib/site";
 import "@/labs/soy-un-fatalista/styles.css";
 
@@ -11,17 +11,19 @@ import "@/labs/soy-un-fatalista/styles.css";
  */
 export const metadata: Metadata = {
   metadataBase: siteUrl,
-  title: "Down · Soy un fatalista (fanzine no oficial)",
+  title: "Soy un fatalista · la sala que se rompe (no oficial)",
   description:
-    "Fanzine no oficial sobre Down, el primer tema de Soy un fatalista de easykid.",
+    "Propuesta no oficial: Soy un fatalista de easykid en historias, una sala que se rompe tema a tema.",
   robots: { index: false, follow: false },
 };
 
 export const viewport: Viewport = {
   width: "device-width",
   initialScale: 1,
-  colorScheme: "light",
-  themeColor: "#e8e4da",
+  colorScheme: "dark",
+  themeColor: "#0a0b0b",
+  // Sin zoom con doble toque: los toques pasan de historia.
+  maximumScale: 1,
 };
 
 export default function SoyUnFatalistaLayout({
@@ -30,7 +32,7 @@ export default function SoyUnFatalistaLayout({
   children: React.ReactNode;
 }) {
   return (
-    <html lang="es" className={`${display.variable} ${typewriter.variable}`}>
+    <html lang="es" className={`${display.variable} ${mono.variable}`}>
       <body>{children}</body>
     </html>
   );
