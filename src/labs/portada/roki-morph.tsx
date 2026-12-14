@@ -10,49 +10,68 @@ import {
   MARK_VIEWBOX,
   viewBoxAttr,
 } from "@/components/brand/paths";
-import {
-  DURATION,
-  EASE,
-  MOTION_OK,
-  REVEAL_DEADLINE_MS,
-} from "@/lib/motion/tokens";
+import { MOTION_OK, REVEAL_DEADLINE_MS } from "@/lib/motion/tokens";
 
 gsap.registerPlugin(useGSAP, DrawSVGPlugin, MorphSVGPlugin);
 
 const [HEAD, SHOULDER, EYE] = MARK_PATHS;
 
 /*
- * Las formas intermedias, en las unidades de la figura (477 × 539).
+ * La R, escrita a mano con el mismo trazo de roki (en sus unidades, 477 × 539).
  *
- * El círculo empieza a la izquierda y gira hacia arriba, como la cabeza; así
- * al transformarse se abre por el mismo lado.
+ * El trazo de la cabeza de roki ya es una R cursiva: sube por la izquierda,
+ * da la vuelta por arriba, baja por la derecha, vuelve hacia adentro y sale en
+ * diagonal hacia abajo (el hombro derecho). Esta R recorre ese mismo camino con
+ * los mismos tramos (cuatro curvas, una recta y una curva), así cada parte de
+ * la letra se vuelve la parte de roki que le corresponde y nada se cruza:
+ *
+ * - el palo sube inclinado, como el hombro izquierdo en que se convierte;
+ * - el ojo de la R se infla y se vuelve la cabeza;
+ * - el remate donde el ojo vuelve al palo es el "pico" del cuello de roki;
+ * - la pata cae en curva, igual que el hombro derecho.
  */
-const CIRCLE =
-  "M18 270C18 148.5 116.5 50 238 50C359.5 50 458 148.5 458 270C458 391.5 359.5 490 238 490C116.5 490 18 391.5 18 270";
+const R_STEM = "M70 528C78 470 94 390 112 322";
+const R_MAIN =
+  "M112 322C120 280 128 230 134 180C142 110 150 52 214 46C300 38 372 80 368 150C364 228 270 282 140 298L176 300C268 330 400 430 446 524";
 
-/*
- * La R en dos trazos que calzan con los de la figura:
- * - el ojo de la R y su pata salen en el mismo orden que la cabeza (sube por
- *   la izquierda, cruza arriba, baja por la derecha, vuelve hacia adentro) y
- *   la pata baja a la derecha como el hombro derecho;
- * - la parte baja del palo sube desde abajo a la izquierda, como el hombro
- *   izquierdo.
- */
-const R_BOWL =
-  "M90 300C90 210 90 120 90 40C180 40 250 40 290 40C350 40 392 90 392 170C392 250 340 300 270 300L200 300C280 380 380 470 440 539";
-const R_STEM = "M90 539C90 460 90 380 90 300";
+/** Cuánto tarda la mano en escribir la R entera, en segundos. */
+const WRITE = 1.35;
+/** Lo que se queda la R en pantalla antes de volverse roki. */
+const HOLD = 0.35;
+/** Lo que tarda la R en inflarse hasta ser roki. */
+const MORPH = 1.05;
 
 /**
- * El logo de roki al centro de la portada, que nace de un círculo vacío: el
- * círculo se dibuja, se vuelve una R y la R se vuelve el busto; al final se
- * dibuja el ojo, mirando a la derecha. Con el mouse encima se repite.
+ * roki al centro de la portada. Empieza desde el primer trazo: una mano escribe
+ * una R de un solo gesto, la R se infla y se vuelve roki, se le dibuja el ojo
+ * mirando a la derecha y parpadea. Después sigue parpadeando cada tanto, y con
+ * el mouse encima se vuelve a escribir.
  *
- * El HTML del servidor trae el busto entero: es lo que se ve sin JS o con
- * movimiento reducido.
+ * El HTML del servidor trae a roki entero: es lo que se ve sin JS o con
+ * movimiento reducido (sin parpadeo tampoco).
  */
 export function RokiMorph() {
   const root = useRef<HTMLDivElement>(null);
   const intro = useRef<gsap.core.Timeline | null>(null);
+  const idle = useRef<gsap.core.Tween | null>(null);
+
+  // Versiones simples, para llamar desde dentro del contexto de useGSAP.
+  // Desde un callback de GSAP o un evento se usan las `safe`: llamar una
+  // `contextSafe` desde su propio contexto lo anida en sí mismo y revienta.
+  function scheduleBlink() {
+    idle.current?.kill();
+    idle.current = gsap.delayedCall(gsap.utils.random(2.6, 6), () => {
+      const eye = root.current?.querySelector("[data-part=eye]");
+      if (eye) blink(eye).eventCallback("onComplete", safeScheduleBlink);
+    });
+  }
+
+  function start(el: HTMLElement) {
+    idle.current?.kill();
+    const timeline = play(el);
+    timeline?.eventCallback("onComplete", safeScheduleBlink);
+    intro.current = timeline;
+  }
 
   const { contextSafe } = useGSAP(
     () => {
@@ -61,18 +80,23 @@ export function RokiMorph() {
         const el = root.current;
         if (!el) return;
         gsap.set(el, { visibility: "visible" });
-        if (performance.now() > REVEAL_DEADLINE_MS) return;
-        intro.current = play(el);
+        if (performance.now() > REVEAL_DEADLINE_MS) scheduleBlink();
+        else start(el);
+        return () => idle.current?.kill();
       });
     },
     { scope: root },
   );
 
+  // El parpadeo se reprograma desde callbacks de GSAP, fuera del contexto:
+  // `contextSafe` lo mete adentro para que se limpie al desmontar.
+  const safeScheduleBlink = contextSafe(scheduleBlink);
+
   const replay = contextSafe((event: React.PointerEvent) => {
     if (event.pointerType !== "mouse") return;
     if (!window.matchMedia(MOTION_OK).matches) return;
     if (!root.current || intro.current?.isActive()) return;
-    intro.current = play(root.current);
+    start(root.current);
   });
 
   return (
@@ -93,89 +117,117 @@ export function RokiMorph() {
         role="img"
         aria-label="roki"
       >
-        <path data-part="head" d={HEAD} />
-        <path data-part="shoulder" d={SHOULDER} />
-        <path data-part="eye" d={EYE} />
+        <g data-part="body">
+          <path data-part="shoulder" d={SHOULDER} />
+          <path data-part="head" d={HEAD} />
+          <path data-part="eye" d={EYE} />
+        </g>
       </svg>
     </div>
   );
 }
 
+/** Largo de un trazo, para que la mano avance a la misma velocidad en los dos. */
+function lengthOf(path: SVGPathElement, fallback: number) {
+  try {
+    return path.getTotalLength() || fallback;
+  } catch {
+    // jsdom no mide trazos.
+    return fallback;
+  }
+}
+
+function blink(eye: Element) {
+  return gsap.to(eye, {
+    scaleY: 0.08,
+    transformOrigin: "50% 55%",
+    duration: 0.07,
+    ease: "power1.in",
+    yoyo: true,
+    repeat: 1,
+  });
+}
+
 function play(el: HTMLElement) {
+  const body = el.querySelector<SVGGElement>("[data-part=body]");
   const head = el.querySelector<SVGPathElement>("[data-part=head]");
   const shoulder = el.querySelector<SVGPathElement>("[data-part=shoulder]");
   const eye = el.querySelector<SVGPathElement>("[data-part=eye]");
-  if (!head || !shoulder || !eye) return null;
+  if (!body || !head || !shoulder || !eye) return null;
 
   // DrawSVG deja un `stroke-dasharray` medido con el largo de ese momento; si
-  // queda puesto mientras la forma cambia, el trazo se corta. Se borra al
-  // terminar cada dibujo.
-  const undash = { clearProps: "strokeDasharray,strokeDashoffset" };
+  // queda puesto mientras la forma cambia, el trazo se corta.
+  const undash = "strokeDasharray,strokeDashoffset";
 
-  gsap.killTweensOf([head, shoulder, eye]);
-  gsap.set(head, { morphSVG: CIRCLE, autoAlpha: 1 });
-  gsap.set(shoulder, { morphSVG: R_STEM, autoAlpha: 0 });
-  // Un trazo de largo cero con punta redonda igual pinta un punto.
-  gsap.set(eye, { autoAlpha: 0 });
+  gsap.killTweensOf([body, head, shoulder, eye]);
+  gsap.set(shoulder, { morphSVG: R_STEM, autoAlpha: 1 });
+  gsap.set(head, { morphSVG: R_MAIN, autoAlpha: 0 });
+  gsap.set([shoulder, head], { drawSVG: "0%" });
+  gsap.set(eye, { autoAlpha: 0, scaleY: 1 });
+  gsap.set(body, { scale: 1, transformOrigin: "50% 60%" });
+
+  // La mano: los dos trazos de la R uno tras otro, a velocidad constante y en
+  // proporción a su largo, como un solo gesto. El ritmo se lo pone
+  // `tweenFromTo` a todo el gesto, no a cada trazo.
+  const stemLength = lengthOf(shoulder, 210);
+  const mainLength = lengthOf(head, 1180);
+  const pen = gsap
+    .timeline({ paused: true })
+    .to(shoulder, { drawSVG: "100%", duration: stemLength, ease: "none" })
+    // Visible recién cuando la mano llega: con largo cero, la punta redonda
+    // pintaría un punto adelantado.
+    .set(head, { autoAlpha: 1 })
+    .to(head, { drawSVG: "100%", duration: mainLength, ease: "none" });
 
   return (
     gsap
       .timeline()
-      // 1. Aparece el círculo vacío.
-      .fromTo(
-        head,
-        { drawSVG: "0%" },
-        { drawSVG: "100%", duration: DURATION.long * 1.4, ease: EASE.stroke },
+      // 1. Una mano escribe la R de un solo gesto, desde el primer trazo.
+      .add(
+        pen.tweenFromTo(0, pen.duration(), {
+          duration: WRITE,
+          // Casi parejo: la mano arranca de una (sin esperar) y frena apenas al
+          // final de la pata.
+          ease: "sine.out",
+        }),
       )
-      .set(head, undash)
-      // 2. El círculo se vuelve R: el ojo y la pata salen del círculo y el
-      //    palo baja dibujándose.
-      .to(
-        head,
-        { morphSVG: R_BOWL, duration: DURATION.long, ease: EASE.stroke },
-        "+=0.35",
-      )
-      .fromTo(
-        shoulder,
-        { drawSVG: "0%" },
-        {
-          drawSVG: "100%",
-          duration: DURATION.base,
-          ease: EASE.stroke,
-          ...undash,
-        },
-        "<0.35",
-      )
-      // Visible un instante después de arrancar: con largo cero, la punta
-      // redonda pintaría un punto suelto.
-      .set(shoulder, { autoAlpha: 1 }, "<0.05")
-      // 3. La R se vuelve el busto: el ojo de la R se infla en la cabeza, la
-      //    pata se vuelve el hombro derecho y el palo, el izquierdo.
-      .to(
-        head,
-        { morphSVG: HEAD, duration: DURATION.long * 1.2, ease: EASE.stroke },
-        "+=0.6",
-      )
+      .set([shoulder, head], { clearProps: undash })
+      // 2. La R se infla y se vuelve roki. El palo se inclina un poco antes
+      //    que el resto, y todo el dibujo toma aire y lo suelta.
+      .addLabel("morph", `+=${HOLD}`)
       .to(
         shoulder,
-        {
-          morphSVG: SHOULDER,
-          duration: DURATION.long * 1.2,
-          ease: EASE.stroke,
-        },
-        "<",
+        { morphSVG: SHOULDER, duration: MORPH * 0.9, ease: "power3.inOut" },
+        "morph",
       )
-      // 4. Se dibuja el ojo, mirando a la derecha.
+      .to(
+        head,
+        { morphSVG: HEAD, duration: MORPH, ease: "power3.inOut" },
+        "morph+=0.08",
+      )
+      .to(
+        body,
+        {
+          keyframes: [
+            { scale: 1.045, duration: MORPH * 0.55, ease: "power2.out" },
+            { scale: 1, duration: MORPH * 0.6, ease: "back.out(2.5)" },
+          ],
+        },
+        "morph+=0.1",
+      )
+      // 3. Se dibuja el ojo, mirando a la derecha, y parpadea: está vivo.
       .fromTo(
         eye,
         { drawSVG: "0%" },
         {
           drawSVG: "100%",
-          duration: DURATION.base,
-          ease: EASE.stroke,
-          ...undash,
+          duration: 0.42,
+          ease: "power2.out",
+          clearProps: undash,
         },
+        `morph+=${MORPH - 0.12}`,
       )
-      .set(eye, { autoAlpha: 1 }, "<0.05")
+      .set(eye, { autoAlpha: 1 }, "<0.03")
+      .add(blink(eye), "+=0.35")
   );
 }

@@ -10,9 +10,10 @@ Sale de estudiar agneagency.com (`project-guide/inspo/agneagency.com.md`): una
 sola pantalla, sin scroll, con una foto a sangre y los links en los bordes.
 Apuntar a un link cambia la foto: la navegación es un adelanto de adónde lleva.
 
-Al centro, sí o sí, está roki. Nace de un círculo vacío que se dibuja, se
-vuelve una R y la R se vuelve el busto; al final se dibuja el ojo, mirando a la
-derecha (`roki-morph.tsx`, con MorphSVG y DrawSVG de GSAP).
+Al centro, sí o sí, está roki. Empieza desde el primer trazo: una mano
+escribe una R de un solo gesto, con el mismo trazo de roki; la R se infla y se
+vuelve roki, se le dibuja el ojo mirando a la derecha y parpadea. Después sigue
+parpadeando cada tanto (`roki-morph.tsx`, con MorphSVG y DrawSVG de GSAP).
 
 ## Estado
 
@@ -22,17 +23,24 @@ qué es y su tamaño.
 
 ## Decisiones
 
-- **Layout A, "bordes"**: grilla de 3×3. "roahoki" arriba a la izquierda,
-  instagram arriba, laboratorios a la izquierda, roki al centro, trabajos a la
-  derecha, logbook abajo y contacto abajo a la derecha; el año abajo a la
-  izquierda.
+- **Layout A, "bordes"**: grilla de 3×3. Instagram arriba, laboratorios a la
+  izquierda, roki al centro, trabajos a la derecha, logbook abajo y contacto
+  abajo a la derecha; el año abajo a la izquierda. El nombre "roahoki" no se
+  ve: queda como título oculto para lectores de pantalla y buscadores.
 - **Contenido en `content.ts`**: links, destinos y fotos. Trabajos es la
   trayectoria (`/experience`) y contacto es el LinkedIn. "laboratorios" lleva a
   *Soy un fatalista* mientras no haya una página que los junte. La Ventanita no
   se enlaza: sigue siendo sorpresa.
-- **La R está dibujada para calzar con la figura**: su ojo y su pata siguen el
-  orden del trazo de la cabeza (la pata se vuelve el hombro derecho) y la parte
-  baja del palo se vuelve el hombro izquierdo. Con el mouse encima, se repite.
+- **La R sale del trazo de roki.** El trazo de la cabeza de roki ya es una R
+  cursiva (sube, da la vuelta, vuelve hacia adentro y sale en diagonal), así
+  que la R recorre ese mismo camino con los mismos tramos: el ojo de la R se
+  infla en la cabeza, la pata se vuelve el hombro derecho y el palo, inclinado,
+  el izquierdo. Nada se cruza al transformarse.
+- **La mano va a velocidad pareja** por los dos trazos de la R (cada uno dura
+  según su largo), así se lee como un solo gesto y no como dos animaciones.
+- **Primera versión descartada**: un círculo que se volvía una R de imprenta y
+  después roki. A Joaquín no le gustó: el círculo retrasaba el inicio y la R
+  geométrica no tenía nada que ver con el trazo de roki.
 - **Fotos**: `public/labs/portada/<id>-desktop.jpg` (horizontal, 2560×1440) y
   `<id>-mobile.jpg` (vertical, 1080×1920). Cambiar una foto es reemplazar sus
   dos archivos. Van con `<picture>` y no con `next/image` para poder dar otro

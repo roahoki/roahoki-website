@@ -63,9 +63,9 @@ export function Portada({ year }: PortadaProps) {
         ))}
       </div>
 
-      <h1 className="portada-logo">
-        <a href="/portada">roahoki</a>
-      </h1>
+      {/* El nombre no se ve: lo dice roki al centro. Queda para lectores de
+          pantalla y buscadores. */}
+      <h1 className="portada-sr-only">roahoki</h1>
 
       <RokiMorph />
 
