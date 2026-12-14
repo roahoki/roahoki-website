@@ -1,0 +1,373 @@
+/*
+ * Portada: estética propia del laboratorio. La foto es el contenido; el texto
+ * es poco, en Bricolage (la letra de roahoki) y en los bordes de la pantalla.
+ * Un solo acento para todo lo interactivo: el cursor y el hover de los links.
+ */
+
+:root {
+  --portada-text: #eeece3;
+  --portada-accent: #2bff6a;
+  --portada-edge: 24px;
+  --portada-size: clamp(18px, 1.45vw, 26px);
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html,
+body {
+  margin: 0;
+  height: 100%;
+  background: #050505;
+  overflow: hidden;
+}
+
+/* Con mouse, el punto reemplaza la flecha (lo activa `Cursor`). */
+html[data-portada-cursor] * {
+  cursor: none;
+}
+
+.portada {
+  position: relative;
+  /* Contexto propio para que las fotos (z-index -1) queden detrás del texto
+     y no detrás del fondo de la página. */
+  isolation: isolate;
+  height: 100dvh;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+  grid-template-rows: auto 1fr auto;
+  grid-template-areas:
+    ". top-center ."
+    "middle-left center middle-right"
+    ". bottom-center bottom-right";
+  padding: var(--portada-edge);
+  font-family: var(--font-bricolage), system-ui, sans-serif;
+  font-weight: 700;
+  font-size: var(--portada-size);
+  line-height: 1;
+  letter-spacing: -0.015em;
+  color: var(--portada-text);
+}
+
+/* Un velo de sombra para que el texto se lea sobre cualquier foto. Va en cada
+   texto y no en el contenedor, que también envuelve las fotos. */
+.portada-link {
+  filter: drop-shadow(0 0 18px rgb(0 0 0 / 0.35));
+}
+
+/* ── Fotos ─────────────────────────────────────────────────────────────── */
+
+.portada-shots {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+}
+
+.portada-shot {
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+}
+
+/* El cambio es seco, sin fundido: como pasar de diapositiva. */
+.portada-shot[data-visible] {
+  opacity: 1;
+}
+
+.portada-shot img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+/* ── Texto en los bordes ───────────────────────────────────────────────── */
+
+.portada-sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+/* ── roki al centro ────────────────────────────────────────────────────── */
+
+.portada-roki {
+  grid-area: center;
+  align-self: center;
+  justify-self: center;
+  padding-inline: 2vw;
+  filter: drop-shadow(0 0 24px rgb(0 0 0 / 0.35));
+}
+
+.portada-roki svg {
+  display: block;
+  /* El dibujo incluye el año debajo de roki: roki mide unos tres cuartos. */
+  height: clamp(198px, 44vh, 420px);
+  width: auto;
+}
+
+/* Arranca invisible si va a animarse: el HTML se pinta antes de que el JS
+   hidrate, y sin esto se vería el busto entero un instante antes del círculo.
+   Si el JS no llega, aparece igual a los 3 s. */
+@media (scripting: enabled) and (prefers-reduced-motion: no-preference) {
+  [data-motion="roki"] {
+    visibility: hidden;
+    animation: portada-reveal 0s 3s forwards;
+  }
+}
+
+@keyframes portada-reveal {
+  to {
+    visibility: visible;
+  }
+}
+
+.portada-nav {
+  display: contents;
+}
+
+.portada-link {
+  color: transparent;
+  text-decoration: none;
+  white-space: nowrap;
+  /* El color del hover barre el texto de izquierda a derecha. */
+  background-image: linear-gradient(
+    to right,
+    var(--portada-accent) 50%,
+    var(--portada-text) 50%
+  );
+  background-size: 200% 100%;
+  background-position: 100% 0;
+  -webkit-background-clip: text;
+  background-clip: text;
+}
+
+.portada-link[data-active] {
+  background-position: 0 0;
+}
+
+.portada-link:focus-visible {
+  outline: 2px solid var(--portada-accent);
+  outline-offset: 6px;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .portada-link {
+    transition: background-position 0.25s cubic-bezier(0, 0, 0.23, 1);
+  }
+}
+
+.portada-link[data-spot="top-center"] {
+  grid-area: top-center;
+  justify-self: center;
+  align-self: baseline;
+}
+.portada-link[data-spot="middle-left"] {
+  grid-area: middle-left;
+  justify-self: start;
+  align-self: center;
+}
+.portada-link[data-spot="middle-right"] {
+  grid-area: middle-right;
+  justify-self: end;
+  align-self: center;
+}
+.portada-link[data-spot="bottom-center"] {
+  grid-area: bottom-center;
+  justify-self: center;
+  align-self: end;
+}
+.portada-link[data-spot="bottom-right"] {
+  grid-area: bottom-right;
+  justify-self: end;
+  align-self: end;
+}
+
+/* ── Cursor ────────────────────────────────────────────────────────────── */
+
+.portada-cursor {
+  position: fixed;
+  top: 0;
+  left: 0;
+  z-index: 10;
+  pointer-events: none;
+  opacity: 0;
+}
+
+.portada-cursor[data-visible] {
+  opacity: 1;
+}
+
+.portada-cursor span {
+  display: block;
+  width: 12px;
+  height: 12px;
+  border-radius: 999px;
+  background: var(--portada-accent);
+  transform: translate(-50%, -50%);
+}
+
+.portada-cursor[data-hover] span {
+  width: 18px;
+  height: 18px;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .portada-cursor span {
+    transition:
+      width 0.15s ease,
+      height 0.15s ease;
+  }
+}
+
+/* ── Celular ───────────────────────────────────────────────────────────── */
+
+@media (max-width: 767px) {
+  :root {
+    --portada-edge: 16px;
+    --portada-size: 17px;
+  }
+
+  .trazo-button {
+    font-size: 15px;
+    padding: 7px 11px;
+  }
+
+  .portada-roki svg {
+    height: 148px;
+  }
+}
+
+/* ── Trazo: el papel para escribir a pulso (`/portada/trazo`) ─────────── */
+
+.trazo {
+  height: 100dvh;
+  display: grid;
+  grid-template-rows: auto auto 1fr auto auto;
+  gap: 12px;
+  padding: var(--portada-edge);
+  font-family: var(--font-bricolage), system-ui, sans-serif;
+  font-weight: 700;
+  color: var(--portada-text);
+  background: #111214;
+}
+
+.trazo-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.trazo-tabs {
+  display: flex;
+  gap: 8px;
+}
+
+.trazo-actions {
+  justify-content: flex-start;
+}
+
+/* copiar es la salida: va a la derecha, separada del resto. */
+.trazo-actions > :last-child {
+  margin-left: auto;
+}
+
+.trazo-button {
+  font: inherit;
+  font-size: 16px;
+  color: var(--portada-text);
+  background: none;
+  border: 2px solid currentColor;
+  border-radius: 999px;
+  padding: 8px 14px;
+  cursor: pointer;
+  white-space: nowrap;
+}
+
+.trazo-button[data-active] {
+  color: #050505;
+  background: var(--portada-accent);
+  border-color: var(--portada-accent);
+}
+
+.trazo-button:disabled {
+  opacity: 0.35;
+  cursor: default;
+}
+
+.trazo-ghost {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 16px;
+}
+
+.trazo-hint {
+  margin: 0;
+  font-size: 15px;
+  font-weight: 400;
+  opacity: 0.7;
+}
+
+.trazo-paper {
+  width: 100%;
+  height: 100%;
+  min-height: 0;
+  /* Sin esto, el dedo hace scroll o zoom en vez de dibujar. */
+  touch-action: none;
+  user-select: none;
+  -webkit-user-select: none;
+  cursor: crosshair;
+}
+
+.trazo-box {
+  fill: rgb(255 255 255 / 0.03);
+  stroke: rgb(238 236 227 / 0.25);
+  stroke-width: 2;
+  stroke-dasharray: 8 8;
+  vector-effect: non-scaling-stroke;
+}
+
+.trazo-guide {
+  fill: none;
+  stroke: var(--portada-text);
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  opacity: 0.12;
+}
+
+.trazo-ink {
+  fill: none;
+  stroke: var(--portada-text);
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.trazo-status {
+  margin: 0;
+  font-size: 15px;
+  font-weight: 400;
+}
+
+.trazo-status p {
+  margin: 0 0 8px;
+}
+
+.trazo-status textarea {
+  width: 100%;
+  font:
+    12px ui-monospace,
+    monospace;
+  color: inherit;
+  background: #050505;
+  border: 1px solid rgb(238 236 227 / 0.3);
+  border-radius: 8px;
+}
