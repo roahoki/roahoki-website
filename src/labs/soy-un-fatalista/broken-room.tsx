@@ -14,6 +14,8 @@ import {
   tracks,
 } from "./content";
 import { crackPaths } from "./cracks";
+import { PhotoPlane } from "./photo-plane";
+import { StretchedWord } from "./stretched-word";
 
 gsap.registerPlugin(useGSAP);
 
@@ -23,32 +25,65 @@ const TAP_MS = 300;
 // Un arrastre horizontal más largo que esto es un swipe.
 const SWIPE_PX = 50;
 
+const OUTRO_WORD = "S-S-SOY UN FA-FA-";
+
 type Crack = { id: number; paths: string[] };
+type Cut = { id: number; word: string };
 
 // La entrada no tiene foto: es la sala vacía, hecha con CSS.
-const photos = [...tracks, outro];
+const photos = [...tracks, outro].map(({ photo, focus }) => ({
+  src: photo,
+  focus,
+}));
+
+const motionOk = () =>
+  typeof window !== "undefined" && window.matchMedia(MOTION_OK).matches;
 
 /**
  * La sala que se rompe: el disco en historias a pantalla completa.
  *
  * Cada vez que se pasa de historia, el vidrio entre el visitante y la sala se
- * agrieta desde donde tocó, y la sala se oscurece. Las grietas no se curan al
- * volver atrás: solo "volver a entrar" las borra. Con movimiento reducido no
- * hay destello, temblor, parpadeo ni avance solo; las grietas aparecen
- * enteras.
+ * agrieta desde donde tocó, hay un destello de flash y el nombre del tema
+ * aparece estirado sobre el negativo de la foto, hasta comprimirse en el
+ * título. La foto es una hoja en WebGL que se dobla al arrastrarla. Las
+ * grietas no se curan al volver atrás: solo "volver a entrar" las borra.
+ *
+ * Con movimiento reducido no hay destello, temblor, corte, parpadeo, hoja que
+ * se dobla ni avance solo; las grietas aparecen enteras.
  */
 export function BrokenRoom() {
   const root = useRef<HTMLDivElement>(null);
+  const canvas = useRef<HTMLCanvasElement>(null);
+  const plane = useRef<PhotoPlane | null>(null);
   const audio = useRef<HTMLAudioElement>(null);
   const press = useRef<{ x: number; y: number; t: number } | null>(null);
   const damage = useRef(0);
   const nextId = useRef(0);
   const [index, setIndex] = useState(0);
   const [cracks, setCracks] = useState<Crack[]>([]);
+  const [cut, setCut] = useState<Cut | null>(null);
   const [paused, setPaused] = useState(false);
   const [muted, setMuted] = useState(false);
+  const [webgl, setWebgl] = useState(false);
 
   damage.current = index / LAST;
+
+  // La hoja en WebGL, solo con movimiento. Sin WebGL quedan las imágenes.
+  useEffect(() => {
+    if (!canvas.current || !motionOk()) return;
+    const created = PhotoPlane.create(canvas.current, photos);
+    if (!created) return;
+    plane.current = created;
+    setWebgl(true);
+    return () => {
+      created.destroy();
+      plane.current = null;
+    };
+  }, []);
+
+  useEffect(() => {
+    if (plane.current) plane.current.index = index - 1;
+  }, [index]);
 
   const { contextSafe } = useGSAP(
     () => {
@@ -82,11 +117,8 @@ export function BrokenRoom() {
     { scope: root },
   );
 
-  const motionOk = () =>
-    typeof window !== "undefined" && window.matchMedia(MOTION_OK).matches;
-
-  /** El golpe: destello de flash y temblor de la sala. */
-  const hit = contextSafe(() => {
+  /** El golpe: destello de flash, temblor y la hoja que se sacude. */
+  const hit = contextSafe((direction: number) => {
     if (!motionOk()) return;
     gsap.fromTo(
       ".suf-room__flash",
@@ -98,6 +130,13 @@ export function BrokenRoom() {
       { x: (Math.random() - 0.5) * 24, y: (Math.random() - 0.5) * 16 },
       { x: 0, y: 0, duration: 0.5, ease: "elastic.out(1, 0.3)" },
     );
+    if (plane.current) {
+      gsap.fromTo(
+        plane.current.pull,
+        { value: 0.45 * direction },
+        { value: 0, duration: 1.1, ease: "elastic.out(1, 0.35)" },
+      );
+    }
   });
 
   const addCrack = useCallback((point?: { x: number; y: number }) => {
@@ -117,7 +156,12 @@ export function BrokenRoom() {
       if (index >= LAST) return;
       if (index === 0) audio.current?.play().catch(() => {});
       addCrack(point);
-      hit();
+      hit(-1);
+      const upcoming = tracks[index];
+      setCut({
+        id: index + 1,
+        word: upcoming ? upcoming.title.toUpperCase() : OUTRO_WORD,
+      });
       setIndex(index + 1);
     },
     [index, addCrack, hit],
@@ -129,6 +173,7 @@ export function BrokenRoom() {
 
   const restart = () => {
     setCracks([]);
+    setCut(null);
     setIndex(0);
     if (audio.current) {
       audio.current.pause();
@@ -150,6 +195,30 @@ export function BrokenRoom() {
     { scope: root, dependencies: [cracks.length] },
   );
 
+  // El corte: el nombre estirado sobre el negativo de la foto nueva corre un
+  // poco y se comprime hacia abajo, donde queda el título.
+  useGSAP(
+    () => {
+      if (!cut || !motionOk()) return;
+      gsap
+        .timeline()
+        .set(".suf-cut", {
+          autoAlpha: 1,
+          scaleY: 1,
+          transformOrigin: "50% 100%",
+        })
+        .fromTo(
+          ".suf-cut__word",
+          { xPercent: 18 },
+          { xPercent: -4, duration: 0.8, ease: "power2.out" },
+          0,
+        )
+        .to(".suf-cut", { scaleY: 0, duration: 0.6, ease: "expo.inOut" }, 0.35)
+        .set(".suf-cut", { autoAlpha: 0 });
+    },
+    { scope: root, dependencies: [cut?.id] },
+  );
+
   useEffect(() => {
     const onKey = (event: KeyboardEvent) => {
       if (event.key === "ArrowRight" || event.key === " ") {
@@ -163,13 +232,35 @@ export function BrokenRoom() {
     return () => window.removeEventListener("keydown", onKey);
   }, [next, prev]);
 
-  const onPointerDown = (event: React.PointerEvent) => {
+  const onPointerDown = (event: React.PointerEvent<HTMLDivElement>) => {
+    event.currentTarget.setPointerCapture(event.pointerId);
     press.current = { x: event.clientX, y: event.clientY, t: Date.now() };
+    if (plane.current) gsap.killTweensOf(plane.current.pull);
     setPaused(true);
+  };
+
+  // Mientras se arrastra, la hoja sigue al dedo y se dobla.
+  const onPointerMove = (event: React.PointerEvent) => {
+    const start = press.current;
+    if (!start || !plane.current) return;
+    const width = root.current?.clientWidth ?? 400;
+    const pull = (event.clientX - start.x) / (width * 0.6);
+    plane.current.pull.value = Math.max(-1, Math.min(1, pull));
+  };
+
+  const release = () => {
+    if (plane.current) {
+      gsap.to(plane.current.pull, {
+        value: 0,
+        duration: 1,
+        ease: "elastic.out(1, 0.4)",
+      });
+    }
   };
 
   const onPointerUp = (event: React.PointerEvent) => {
     setPaused(false);
+    release();
     const start = press.current;
     press.current = null;
     if (!start) return;
@@ -195,6 +286,7 @@ export function BrokenRoom() {
   const onPointerCancel = () => {
     press.current = null;
     setPaused(false);
+    release();
   };
 
   const track: Track | undefined = tracks[index - 1];
@@ -204,6 +296,7 @@ export function BrokenRoom() {
       ref={root}
       className="suf-room"
       data-paused={paused || undefined}
+      data-webgl={webgl || undefined}
       style={{ "--damage": damage.current } as React.CSSProperties}
     >
       <h1 className="suf-sr-only">
@@ -220,8 +313,8 @@ export function BrokenRoom() {
         />
         {photos.map((photo, i) => (
           <Image
-            key={photo.photo}
-            src={photo.photo}
+            key={photo.src}
+            src={photo.src}
             alt=""
             fill
             sizes="100vw"
@@ -232,8 +325,12 @@ export function BrokenRoom() {
             style={{ objectPosition: photo.focus }}
           />
         ))}
+        <canvas ref={canvas} className="suf-room__plane" />
         <div className="suf-room__dark" />
         <div className="suf-room__flicker" />
+        <div className="suf-cut">
+          <StretchedWord className="suf-cut__word" text={cut?.word ?? ""} />
+        </div>
         <svg className="suf-room__cracks">
           <title>Grietas</title>
           {cracks.map((crack) => (
@@ -253,10 +350,27 @@ export function BrokenRoom() {
         className="suf-room__touch"
         aria-hidden="true"
         onPointerDown={onPointerDown}
+        onPointerMove={onPointerMove}
         onPointerUp={onPointerUp}
         onPointerCancel={onPointerCancel}
-        onPointerLeave={onPointerCancel}
       />
+
+      {/* El texto "de cromo": en difference, invierte la foto que tiene debajo. */}
+      <div className="suf-chrome" aria-hidden="true">
+        <StretchedWord className="suf-chrome__mark" text="SOY UN FATALISTA" />
+        {track && (
+          <div className="suf-chrome__track" key={track.number}>
+            <StretchedWord
+              className="suf-chrome__title"
+              text={track.title.toUpperCase()}
+            />
+            {track.quote && <p className="suf-chrome__quote">{track.quote}</p>}
+          </div>
+        )}
+        {index === LAST && (
+          <StretchedWord className="suf-chrome__outro" text={OUTRO_WORD} />
+        )}
+      </div>
 
       {index > 0 && (
         <header className="suf-room__top">
@@ -323,20 +437,15 @@ export function BrokenRoom() {
         )}
 
         {track && (
-          <section className="suf-track" key={track.number}>
-            <h2 className="suf-display suf-track__title">{track.title}</h2>
-            {track.quote && <p className="suf-track__quote">{track.quote}</p>}
+          <section className="suf-sr-only" key={track.number}>
+            <h2>{track.title}</h2>
+            {track.quote && <p>{track.quote}</p>}
           </section>
         )}
 
         {index === LAST && (
           <section className="suf-outro">
-            <h2 className="suf-display suf-outro__title">
-              <span className="suf-outro__line">S-S-Soy un</span>{" "}
-              <span className="suf-outro__line">
-                fa-fa-<span className="suf-sr-only">talista</span>
-              </span>
-            </h2>
+            <h2 className="suf-sr-only">S-S-Soy un fa-fa-fatalista</h2>
             <a className="suf-outro__listen" href={album.listenUrl}>
               escucha el disco completo
             </a>

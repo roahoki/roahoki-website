@@ -4,11 +4,15 @@ import { mockMotion } from "@/test/motion";
 import { BrokenRoom } from "./broken-room";
 import { album, tracks } from "./content";
 import { crackPaths } from "./cracks";
+import { coverCrop, parseFocus } from "./photo-plane";
 
 beforeEach(() => {
   // jsdom no reproduce audio.
   vi.spyOn(HTMLMediaElement.prototype, "play").mockResolvedValue();
   vi.spyOn(HTMLMediaElement.prototype, "pause").mockImplementation(() => {});
+  // jsdom no tiene WebGL: la sala cae a las imágenes, como en un navegador
+  // sin soporte.
+  vi.spyOn(HTMLCanvasElement.prototype, "getContext").mockReturnValue(null);
 });
 
 afterEach(() => {
@@ -73,5 +77,21 @@ describe("crackPaths", () => {
     expect(
       paths.filter((d) => d.startsWith("M100 200")).length,
     ).toBeGreaterThanOrEqual(6);
+  });
+});
+
+describe("coverCrop", () => {
+  it("en celular recorta los lados según el foco", () => {
+    const { scale, offset } = coverCrop(0.5, parseFocus("40% 25%"));
+    expect(scale).toEqual([0.5, 1]);
+    expect(offset[0]).toBeCloseTo(0.2);
+    expect(offset[1]).toBe(0);
+  });
+
+  it("en escritorio recorta arriba y abajo según el foco", () => {
+    const { scale, offset } = coverCrop(2, parseFocus("40% 25%"));
+    expect(scale).toEqual([1, 0.5]);
+    expect(offset[0]).toBe(0);
+    expect(offset[1]).toBeCloseTo(0.125);
   });
 });

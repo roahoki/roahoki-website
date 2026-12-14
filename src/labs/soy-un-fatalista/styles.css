@@ -3,8 +3,9 @@
  *
  * Sale de las fotos del disco, no de su gráfica: color frío y lavado, flash
  * directo, azulejos blancos que se rompen y un edificio abandonado que se
- * oscurece. El texto es poco y va encima de la foto: la grotesca negra y
- * angosta de soyunfatalista.net, y el rojo como único acento.
+ * oscurece. La tipografía y el texto "de cromo" vienen de sofaknows.com
+ * (project-guide/inspo/sofaknows.com.md): una grotesca extendida estirada a
+ * su caja y en `difference` sobre la foto. El rojo es el único acento.
  */
 
 :root {
@@ -13,6 +14,8 @@
   --suf-red: #e1100f;
   --suf-stamp: #ff6a2b;
   --suf-story-ms: 6s;
+  /* Alto del nombre del disco aplastado arriba, de lado a lado. */
+  --suf-mark-h: clamp(12px, 2.2vw, 26px);
 }
 
 *,
@@ -102,6 +105,43 @@ body {
   opacity: 1;
 }
 
+/* La hoja en WebGL reemplaza a las imágenes cuando el navegador la soporta. */
+.suf-room__plane {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  display: none;
+  filter: saturate(0.82) contrast(1.06);
+}
+
+.suf-room[data-webgl] .suf-room__plane {
+  display: block;
+}
+
+.suf-room[data-webgl] .suf-room__photo {
+  visibility: hidden;
+}
+
+/* El corte: blanco en difference da el negativo de la foto, y las letras
+ * negras dejan ver la foto real a través del nombre. */
+.suf-cut {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  background: #fff;
+  color: #000;
+  mix-blend-mode: difference;
+  visibility: hidden;
+  pointer-events: none;
+}
+
+.suf-cut__word {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
 /* La sala se oscurece con el daño: velo parejo y viñeta. */
 .suf-room__dark {
   position: absolute;
@@ -164,7 +204,7 @@ body {
 .suf-room__touch {
   position: absolute;
   inset: 0;
-  cursor: pointer;
+  cursor: crosshair;
 }
 
 /* Arriba: barras, número del tema y sonido ------------------------------- */
@@ -173,7 +213,8 @@ body {
   position: absolute;
   inset: 0 0 auto;
   z-index: 2;
-  padding: calc(env(safe-area-inset-top) + 0.6rem) 0.6rem 0;
+  padding: calc(env(safe-area-inset-top) + 0.45rem + var(--suf-mark-h) + 0.5rem)
+    0.6rem 0;
   pointer-events: none;
 }
 
@@ -265,13 +306,58 @@ body {
   pointer-events: auto;
 }
 
-.suf-display {
-  font-family: var(--suf-font-display), "Arial Narrow", sans-serif;
+/* La palabra estirada: llena su caja, la que sea. */
+.suf-word {
+  font-family: var(--suf-font-display), "Arial Black", sans-serif;
+  font-size: 140px;
   font-weight: 900;
-  font-variation-settings: "wdth" 62;
-  text-transform: uppercase;
-  line-height: 0.82;
-  letter-spacing: -0.01em;
+  font-variation-settings: "wdth" 125;
+  fill: currentColor;
+}
+
+/* El texto "de cromo": gris claro en difference sobre la foto. */
+.suf-chrome {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  color: #d6d6d6;
+  mix-blend-mode: difference;
+  pointer-events: none;
+}
+
+.suf-chrome__mark {
+  position: absolute;
+  top: calc(env(safe-area-inset-top) + 0.45rem);
+  left: 0.6rem;
+  width: calc(100% - 1.2rem);
+  height: var(--suf-mark-h);
+}
+
+.suf-chrome__track {
+  position: absolute;
+  inset: auto 0.6rem calc(env(safe-area-inset-bottom) + 2.8rem);
+}
+
+.suf-chrome__title {
+  display: block;
+  width: 100%;
+  height: clamp(5rem, 22vh, 15rem);
+}
+
+.suf-chrome__quote {
+  max-width: 34ch;
+  margin: 0.9rem 0 0;
+  font-size: clamp(0.9rem, 2.4vw, 1.15rem);
+  font-weight: 500;
+  line-height: 1.35;
+}
+
+.suf-chrome__outro {
+  position: absolute;
+  top: 18vh;
+  left: 0.6rem;
+  width: calc(100% - 1.2rem);
+  height: 34vh;
 }
 
 /* Entrada: la sala blanca, todavía intacta. */
@@ -317,37 +403,6 @@ body {
   opacity: 0.7;
 }
 
-/* Un tema: su nombre enorme abajo, sobre una sombra que deja leerlo. */
-.suf-track {
-  position: absolute;
-  inset: auto 0 0;
-  padding: 30vh 1rem calc(env(safe-area-inset-bottom) + 3rem);
-  background: linear-gradient(to top, rgb(0 0 0 / 0.7), transparent);
-}
-
-.suf-track__title {
-  margin: 0;
-  font-size: clamp(4rem, 19vw, 13rem);
-}
-
-.suf-track__quote {
-  max-width: 34ch;
-  margin: 1rem 0 0;
-  font-size: clamp(0.9rem, 2.4vw, 1.15rem);
-  line-height: 1.4;
-}
-
-.suf-track__quote::before {
-  content: "“";
-  margin-right: 0.15em;
-  color: var(--suf-red);
-}
-
-.suf-track__quote::after {
-  content: "”";
-  color: var(--suf-red);
-}
-
 /* Cierre: la sala a oscuras y el título que no se alcanza a decir. */
 .suf-outro {
   position: absolute;
@@ -358,15 +413,6 @@ body {
   align-items: flex-start;
   gap: 0.75rem;
   padding: 1rem 1rem calc(env(safe-area-inset-bottom) + 3rem);
-}
-
-.suf-outro__title {
-  margin: 0 0 1rem;
-  font-size: clamp(3.5rem, 15vw, 11rem);
-}
-
-.suf-outro__line {
-  white-space: nowrap;
 }
 
 .suf-outro__listen,

@@ -18,15 +18,23 @@ Las fotos oficiales ya cuentan un recorrido: una sala de azulejos blancos
 intacta, el bate, el hacha, los escombros, un edificio abandonado y la
 oscuridad. Las historias lo siguen, una por tema en el orden del disco:
 
+- **Arriba**, siempre: "SOY UN FATALISTA" aplastado en una franja delgada de
+  lado a lado.
 - **Entrada**: la sala vacía (azulejos y luz de tubo, hecha con CSS) con el
   lettering. El primer toque la agrieta y empieza a sonar Down.
-- **Los ocho temas**: la foto, el nombre enorme abajo y una cita corta.
+- **Los ocho temas**: la foto, el nombre estirado abajo y una cita corta.
 - **Cierre**: la sala a oscuras, "S-S-Soy un fa-fa-" (el título casi nunca se
   dice entero en el disco), el link para escuchar y "volver a entrar".
 
 Cada vez que se pasa de historia, el vidrio entre el visitante y la sala se
 agrieta **desde donde tocó** (con teclado o avance solo, cerca del centro),
-hay un destello de flash y la sala tiembla. Las grietas se acumulan y no se
+hay un destello de flash y la sala tiembla. Después viene **el corte**: el
+negativo de la foto nueva con el nombre del tema estirado a pantalla completa
+(las letras dejan ver la foto real), que corre y se comprime hacia abajo hasta
+quedar como título. Las grietas quedan delante del corte: están en el vidrio.
+
+La foto es **una hoja**: al arrastrarla, sus bordes se curvan hacia atrás y al
+soltarla rebota. Cada golpe también la sacude. Las grietas se acumulan y no se
 curan al volver atrás. La sala se oscurece con el daño y el tubo fluorescente
 parpadea cada vez más.
 
@@ -34,7 +42,7 @@ Cada historia dura 6 s; mantener apretado pausa. El tercio izquierdo vuelve.
 
 ## Estado
 
-v3 en `/soy-un-fatalista`, reemplaza el fanzine de Down. Escritorio y móvil.
+v4 en `/soy-un-fatalista`, reemplaza el fanzine de Down. Escritorio y móvil.
 
 ## Decisiones
 
@@ -57,16 +65,34 @@ v3 en `/soy-un-fatalista`, reemplaza el fanzine de Down. Escritorio y móvil.
   rectos, alguna rama y un anillo: más rectas que una telaraña, porque así se
   quiebra el vidrio. Se dibujan con `stroke-dashoffset` y `pathLength={1}`, sin
   el plugin DrawSVG.
-- **Tipografías**: Archivo, angosta y en su peso más negro, que es la grotesca
-  de soyunfatalista.net y de la gráfica de la gira; IBM Plex Mono para los
-  rótulos.
+- **La estética de sofaknows.com** (v4): Joaquín la trajo como referencia
+  (estudio en `project-guide/inspo/sofaknows.com.md`) y eligió llevarse
+  cuatro técnicas: el texto "de cromo", la tipografía estirada, el corte con
+  la palabra estirada y la foto que se dobla. Las fotos **mantienen el color
+  frío del disco** (Sofa es blanco y negro) y **las grietas y el flash se
+  quedan**.
+- **Texto "de cromo"**: los títulos, el rótulo y las citas van en una capa con
+  `mix-blend-mode: difference`, sin sombra debajo. Sobre azulejo blanco se ven
+  oscuros, sobre la oscuridad claros, y en los grises medios se pierden un
+  poco: es el precio del efecto.
+- **Tipografía estirada**: `stretched-word.tsx`, texto SVG con `textLength` y
+  `preserveAspectRatio="none"`, así cada palabra llena su caja sin medir nada
+  en JavaScript. Una palabra corta ("NADA") queda con letras anchas y una
+  larga ("HERIDA DE GRAVEDAD") con letras angostas. La familia es Archivo en
+  su ancho máximo (eje `wdth` en 125) y su peso más negro, la misma que antes
+  iba angosta. IBM Plex Mono para los rótulos.
+- **La hoja en WebGL**: `photo-plane.ts`, hecha a mano (sin Three.js): un plano
+  de 40×40 que se enrolla sobre un cilindro desde el 20% de cada borde, con una
+  perspectiva simple. Reproduce `object-fit: cover` con el `focus` de cada foto
+  (`coverCrop`, probado). Sin WebGL o con movimiento reducido quedan las
+  imágenes de `next/image`.
 - **Audio**: el fragmento de 30 s de Down (del segundo 55 al 85) en loop, no
   la canción entera: el repo y el sitio son públicos. Empieza con el primer
   toque, porque el navegador no deja sonar sin un gesto.
 - **Letras**: solo citas cortas. Faltan las de cinco temas (`TODO` en
   `content.ts`): las elige Joaquín.
-- **Movimiento reducido**: sin destello, temblor, parpadeo ni avance solo; las
-  grietas aparecen enteras.
+- **Movimiento reducido**: sin destello, temblor, corte, parpadeo, hoja que se
+  dobla ni avance solo; las grietas aparecen enteras.
 
 ## Lo que sigue
 
