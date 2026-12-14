@@ -1,13 +1,18 @@
 "use client";
 
-import { type MouseEvent, type PointerEvent, useRef, useState } from "react";
+import {
+  type MouseEvent,
+  type PointerEvent,
+  type ReactNode,
+  useRef,
+  useState,
+} from "react";
 import { links, type PortadaLink, restShot, type Shot } from "./content";
 import { Cursor } from "./cursor";
-import { RokiMorph } from "./roki-morph";
 
 type PortadaProps = {
-  /** Viene del servidor para que el año no dependa del reloj del visitante. */
-  year: number;
+  /** Lo que va al centro: roki, en la versión que se esté probando. */
+  center: ReactNode;
 };
 
 /**
@@ -18,7 +23,7 @@ type PortadaProps = {
  * Con mouse, la foto cambia al pasar. Con el dedo no hay hover: el primer toque
  * muestra la foto y el segundo entra.
  */
-export function Portada({ year }: PortadaProps) {
+export function Portada({ center }: PortadaProps) {
   const [active, setActive] = useState<string | null>(null);
   const [armed, setArmed] = useState<string | null>(null);
   const lastPointer = useRef<string>("mouse");
@@ -67,7 +72,7 @@ export function Portada({ year }: PortadaProps) {
           pantalla y buscadores. */}
       <h1 className="portada-sr-only">roahoki</h1>
 
-      <RokiMorph year={year} />
+      {center}
 
       <nav aria-label="Secciones" className="portada-nav">
         {links.map((link) => (
