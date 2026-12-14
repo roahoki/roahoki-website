@@ -10,6 +10,10 @@ Sale de estudiar agneagency.com (`project-guide/inspo/agneagency.com.md`): una
 sola pantalla, sin scroll, con una foto a sangre y los links en los bordes.
 Apuntar a un link cambia la foto: la navegación es un adelanto de adónde lleva.
 
+Al centro, sí o sí, está roki. Nace de un círculo vacío que se dibuja, se
+vuelve una R y la R se vuelve el busto; al final se dibuja el ojo, mirando a la
+derecha (`roki-morph.tsx`, con MorphSVG y DrawSVG de GSAP).
+
 ## Estado
 
 v1 con placeholders. Joaquín todavía no decide qué fotos van (suyas, de sus
@@ -18,11 +22,17 @@ qué es y su tamaño.
 
 ## Decisiones
 
-- **Layout A, "bordes"**: grilla de 3×3 con el centro vacío. Logo arriba a la
-  izquierda y el año abajo a la izquierda; los seis links en los otros bordes.
-- **Contenido en `content.ts`**: links, destinos y fotos. Hoy "trabajos" lleva
-  a `/projects` y "laboratorios" a *Soy un fatalista*, porque el cine todavía
-  no existe. La Ventanita no se enlaza: sigue siendo sorpresa.
+- **Layout A, "bordes"**: grilla de 3×3. "roahoki" arriba a la izquierda,
+  instagram arriba, laboratorios a la izquierda, roki al centro, trabajos a la
+  derecha, logbook abajo y contacto abajo a la derecha; el año abajo a la
+  izquierda.
+- **Contenido en `content.ts`**: links, destinos y fotos. Trabajos es la
+  trayectoria (`/experience`) y contacto es el LinkedIn. "laboratorios" lleva a
+  *Soy un fatalista* mientras no haya una página que los junte. La Ventanita no
+  se enlaza: sigue siendo sorpresa.
+- **La R está dibujada para calzar con la figura**: su ojo y su pata siguen el
+  orden del trazo de la cabeza (la pata se vuelve el hombro derecho) y la parte
+  baja del palo se vuelve el hombro izquierdo. Con el mouse encima, se repite.
 - **Fotos**: `public/labs/portada/<id>-desktop.jpg` (horizontal, 2560×1440) y
   `<id>-mobile.jpg` (vertical, 1080×1920). Cambiar una foto es reemplazar sus
   dos archivos. Van con `<picture>` y no con `next/image` para poder dar otro

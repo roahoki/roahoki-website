@@ -1,9 +1,9 @@
 "use client";
 
 import { type MouseEvent, type PointerEvent, useRef, useState } from "react";
-import { LogoMark } from "@/components/brand/logo-mark";
 import { links, type PortadaLink, restShot, type Shot } from "./content";
 import { Cursor } from "./cursor";
+import { RokiMorph } from "./roki-morph";
 
 type PortadaProps = {
   /** Viene del servidor para que el año no dependa del reloj del visitante. */
@@ -11,7 +11,8 @@ type PortadaProps = {
 };
 
 /**
- * Una sola pantalla: la foto lo llena todo y los links quedan en los bordes.
+ * Una sola pantalla: la foto lo llena todo, roki al centro y los links en los
+ * bordes.
  * Apuntar a un link muestra su foto, como un adelanto de adónde lleva.
  *
  * Con mouse, la foto cambia al pasar. Con el dedo no hay hover: el primer toque
@@ -63,11 +64,10 @@ export function Portada({ year }: PortadaProps) {
       </div>
 
       <h1 className="portada-logo">
-        <a href="/portada" aria-label="roahoki">
-          <LogoMark size={30} />
-          <span>roahoki</span>
-        </a>
+        <a href="/portada">roahoki</a>
       </h1>
+
+      <RokiMorph />
 
       <nav aria-label="Secciones" className="portada-nav">
         {links.map((link) => (
@@ -77,9 +77,7 @@ export function Portada({ year }: PortadaProps) {
             className="portada-link"
             data-spot={link.spot}
             data-active={active === link.id || undefined}
-            {...(link.external && !link.href.startsWith("mailto:")
-              ? { target: "_blank", rel: "noreferrer" }
-              : {})}
+            {...(link.external ? { target: "_blank", rel: "noreferrer" } : {})}
             onPointerEnter={(event) => handlePointerEnter(event, link.id)}
             onPointerLeave={handlePointerLeave}
             onFocus={() => setActive(link.id)}

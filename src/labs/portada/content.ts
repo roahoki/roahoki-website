@@ -9,7 +9,6 @@
 
 export type Spot =
   | "top-center"
-  | "top-right"
   | "middle-left"
   | "middle-right"
   | "bottom-center"
@@ -42,25 +41,18 @@ function shot(name: string, alt = ""): Shot {
 /** La foto que se ve cuando no se está apuntando a ningún link. */
 export const restShot = shot("reposo");
 
-// TODO: "trabajos" y "laboratorios" apuntan a lo que existe hoy; cuando esté el
-// cine, "trabajos" lleva ahí.
 export const links: readonly PortadaLink[] = [
   {
-    id: "trabajos",
-    label: "trabajos",
-    href: "/projects",
+    id: "instagram",
+    label: "instagram",
+    href: "https://www.instagram.com/roahoki/",
     spot: "top-center",
-    shot: shot("trabajos"),
-  },
-  {
-    id: "contacto",
-    label: "contacto",
-    href: "mailto:hola@roahoki.com",
-    spot: "top-right",
     external: true,
-    shot: shot("contacto"),
+    shot: shot("instagram"),
   },
   {
+    // TODO: "laboratorios" lleva a Soy un fatalista mientras no haya una
+    // página que los junte.
     id: "laboratorios",
     label: "laboratorios",
     href: "/soy-un-fatalista",
@@ -68,25 +60,26 @@ export const links: readonly PortadaLink[] = [
     shot: shot("laboratorios"),
   },
   {
+    // Trabajos es la trayectoria: hoy vive en /experience.
+    id: "trabajos",
+    label: "trabajos",
+    href: "/experience",
+    spot: "middle-right",
+    shot: shot("trabajos"),
+  },
+  {
     id: "logbook",
     label: "logbook",
     href: "/",
-    spot: "middle-right",
+    spot: "bottom-center",
     shot: shot("logbook"),
   },
   {
-    id: "instagram",
-    label: "instagram",
-    href: "https://www.instagram.com/roahoki/",
-    spot: "bottom-center",
-    external: true,
-    shot: shot("instagram"),
-  },
-  {
-    id: "sobre",
-    label: "sobre mí",
-    href: "/experience",
+    id: "contacto",
+    label: "contacto",
+    href: "https://www.linkedin.com/in/joaquin-peralta-perez/",
     spot: "bottom-right",
-    shot: shot("sobre"),
+    external: true,
+    shot: shot("contacto"),
   },
 ];
