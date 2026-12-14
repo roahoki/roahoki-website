@@ -56,3 +56,22 @@ qué es y su tamaño.
 - **Acento verde fluor** (`--portada-accent`) para el cursor y el barrido del
   hover. Es el único color propio; el resto lo ponen las fotos.
 - **Cursor**: un punto que reemplaza la flecha, solo con mouse.
+
+## Trazo a pulso (`/portada/trazo`)
+
+Un papel para que Joaquín escriba la R y el año con su mano, y reemplazar los
+que dibujó el agente. No se enlaza desde la portada.
+
+- Se dibuja con el dedo, un lápiz o el mouse, en una caja con las unidades en
+  que se va a usar: la R en las de roki (477 × 539) y el año en cuatro celdas
+  de dígito (400 × 160). El trazo se ve con el grosor final.
+- "guía" muestra a roki detrás de la R (o las celdas del año), por si sirve
+  para calzar el tamaño.
+- Registra cada punto con su tiempo y la presión: con eso la animación puede
+  escribir con su ritmo, no solo con su forma. "reproducir" lo muestra.
+- "copiar" deja un JSON en el portapapeles (`serializeTrace` en `trace.ts`)
+  para pegárselo al agente. No se guarda nada en el sitio.
+
+Para pasar un trazo a la portada, el agente ajusta curvas a los puntos. Para la
+R, además, la reparte en los dos trazos que se transforman en roki (el palo
+bajo y el resto), con los mismos tramos que la cabeza.

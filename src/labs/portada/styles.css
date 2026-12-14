@@ -234,7 +234,140 @@ html[data-portada-cursor] * {
     --portada-size: 17px;
   }
 
+  .trazo-button {
+    font-size: 15px;
+    padding: 7px 11px;
+  }
+
   .portada-roki svg {
     height: 148px;
   }
+}
+
+/* ── Trazo: el papel para escribir a pulso (`/portada/trazo`) ─────────── */
+
+.trazo {
+  height: 100dvh;
+  display: grid;
+  grid-template-rows: auto auto 1fr auto auto;
+  gap: 12px;
+  padding: var(--portada-edge);
+  font-family: var(--font-bricolage), system-ui, sans-serif;
+  font-weight: 700;
+  color: var(--portada-text);
+  background: #111214;
+}
+
+.trazo-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.trazo-tabs {
+  display: flex;
+  gap: 8px;
+}
+
+.trazo-actions {
+  justify-content: flex-start;
+}
+
+/* copiar es la salida: va a la derecha, separada del resto. */
+.trazo-actions > :last-child {
+  margin-left: auto;
+}
+
+.trazo-button {
+  font: inherit;
+  font-size: 16px;
+  color: var(--portada-text);
+  background: none;
+  border: 2px solid currentColor;
+  border-radius: 999px;
+  padding: 8px 14px;
+  cursor: pointer;
+  white-space: nowrap;
+}
+
+.trazo-button[data-active] {
+  color: #050505;
+  background: var(--portada-accent);
+  border-color: var(--portada-accent);
+}
+
+.trazo-button:disabled {
+  opacity: 0.35;
+  cursor: default;
+}
+
+.trazo-ghost {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 16px;
+}
+
+.trazo-hint {
+  margin: 0;
+  font-size: 15px;
+  font-weight: 400;
+  opacity: 0.7;
+}
+
+.trazo-paper {
+  width: 100%;
+  height: 100%;
+  min-height: 0;
+  /* Sin esto, el dedo hace scroll o zoom en vez de dibujar. */
+  touch-action: none;
+  user-select: none;
+  -webkit-user-select: none;
+  cursor: crosshair;
+}
+
+.trazo-box {
+  fill: rgb(255 255 255 / 0.03);
+  stroke: rgb(238 236 227 / 0.25);
+  stroke-width: 2;
+  stroke-dasharray: 8 8;
+  vector-effect: non-scaling-stroke;
+}
+
+.trazo-guide {
+  fill: none;
+  stroke: var(--portada-text);
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  opacity: 0.12;
+}
+
+.trazo-ink {
+  fill: none;
+  stroke: var(--portada-text);
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.trazo-status {
+  margin: 0;
+  font-size: 15px;
+  font-weight: 400;
+}
+
+.trazo-status p {
+  margin: 0 0 8px;
+}
+
+.trazo-status textarea {
+  width: 100%;
+  font:
+    12px ui-monospace,
+    monospace;
+  color: inherit;
+  background: #050505;
+  border: 1px solid rgb(238 236 227 / 0.3);
+  border-radius: 8px;
 }

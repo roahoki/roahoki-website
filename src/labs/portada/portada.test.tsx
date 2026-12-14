@@ -3,6 +3,7 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 import { mockElapsed, mockMotion } from "@/test/motion";
 import { links } from "./content";
 import { Portada } from "./portada";
+import { TracePad } from "./trace-pad";
 
 function visibleShot(container: HTMLElement) {
   const shots = container.querySelectorAll(".portada-shot[data-visible]");
@@ -48,5 +49,23 @@ describe("Portada", () => {
     mockMotion(true);
     mockElapsed(500);
     expect(() => render(<Portada year={2026} />)).not.toThrow();
+  });
+});
+
+describe("TracePad", () => {
+  it("renderiza el papel con las dos pestañas y sin nada que copiar", () => {
+    mockMotion(false);
+    render(<TracePad />);
+
+    expect(screen.getByRole("tab", { name: "R" })).toHaveAttribute(
+      "aria-selected",
+      "true",
+    );
+    fireEvent.click(screen.getByRole("tab", { name: "2026" }));
+    expect(screen.getByRole("tab", { name: "2026" })).toHaveAttribute(
+      "aria-selected",
+      "true",
+    );
+    expect(screen.getByRole("button", { name: "copiar" })).toBeDisabled();
   });
 });
