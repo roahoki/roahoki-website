@@ -12,34 +12,29 @@ import {
 } from "@/components/brand/paths";
 import { MOTION_OK, REVEAL_DEADLINE_MS } from "@/lib/motion/tokens";
 import { DIGIT_CELL, DIGIT_PATHS, HAND_JITTER } from "./digits";
+import { R_DURATION, R_MAIN, R_RHYTHM, R_STEM } from "./hand/r";
+import { rhythmEase } from "./hand/rhythm";
+import { type HandYear, YEAR_2026 } from "./hand/year-2026";
 
 gsap.registerPlugin(useGSAP, DrawSVGPlugin, MorphSVGPlugin);
 
 const [HEAD, SHOULDER, EYE] = MARK_PATHS;
 
 /*
- * La R, escrita a mano con el mismo trazo de roki (en sus unidades, 477 × 539).
- *
- * El trazo de la cabeza de roki ya es una R cursiva: sube por la izquierda,
- * da la vuelta por arriba, baja por la derecha, vuelve hacia adentro y sale en
- * diagonal hacia abajo (el hombro derecho). Esta R recorre ese mismo camino con
- * los mismos tramos (cuatro curvas, una recta y una curva), así cada parte de
- * la letra se vuelve la parte de roki que le corresponde y nada se cruza:
- *
- * - el palo sube inclinado, como el hombro izquierdo en que se convierte;
- * - el ojo de la R se infla y se vuelve la cabeza;
- * - el remate donde el ojo vuelve al palo es el "pico" del cuello de roki;
- * - la pata cae en curva, igual que el hombro derecho.
- */
-const R_STEM = "M70 528C78 470 94 390 112 322";
-const R_MAIN =
-  "M112 322C120 280 128 230 134 180C142 110 150 52 214 46C300 38 372 80 368 150C364 228 270 282 140 298L176 300C268 330 400 430 446 524";
-
-/*
  * El año va debajo de roki, dentro del mismo dibujo: así escala con él y el
- * trazo es de la misma mano. Chico y fino, como una fecha anotada al pie: la
- * línea sube un poco hacia la derecha, como cuando se firma rápido.
+ * trazo es de la misma mano. Chico y fino, como una fecha anotada al pie.
+ *
+ * Si Joaquín escribió ese año a pulso (`hand/`), se usa el suyo. Si no, se arma
+ * con los dígitos de `digits.ts`, torcidos con el pulso de `HAND_JITTER` y con
+ * la línea subiendo un poco hacia la derecha.
  */
+const HAND_YEARS: Partial<Record<number, HandYear>> = { 2026: YEAR_2026 };
+/** El año a pulso, de su caja de 400 × 160 a las unidades de roki. */
+const HAND_YEAR_SCALE = 0.5;
+/** Grosor del año a pulso en su caja: 7 en unidades de roki. */
+const HAND_YEAR_STROKE = 14;
+/** La pausa en que la mano se levanta entre un dígito y otro, en ms. */
+const PEN_LIFT = 140;
 const YEAR_SCALE = 0.38;
 const YEAR_ADVANCE = 46;
 const YEAR_TOP = 606;
@@ -49,29 +44,33 @@ const YEAR_RISE = 3;
 const MARK_CENTER_X = 238;
 const VIEWBOX = {
   ...MARK_VIEWBOX,
-  // El 1,1 deja lugar al dígito que la mano hace más grande.
+  // El 1,1 deja lugar al dígito que la mano hace más grande; alcanza también
+  // para el año a pulso.
   height: YEAR_TOP + DIGIT_CELL.height * YEAR_SCALE * 1.1 + 17 - MARK_VIEWBOX.y,
 };
 
-/** Cuánto tarda la mano en escribir la R entera, en segundos. */
-const WRITE = 1.35;
 /** Lo que se queda la R en pantalla antes de volverse roki. */
 const HOLD = 0.35;
 /** Lo que tarda la R en inflarse hasta ser roki. */
 const MORPH = 1.05;
-/** Cuánto tarda la mano en escribir el año. */
-const WRITE_YEAR = 0.8;
+/**
+ * Cuánto tarda en escribirse el año, en segundos. El de Joaquín, con mouse,
+ * tomó 5 s: se pasa a una firma de 1,8 s sin perder su ritmo.
+ */
+const WRITE_YEAR = { hand: 1.8, drawn: 0.8 } as const;
 
 /**
- * roki al centro de la portada. Empieza desde el primer trazo: una mano escribe
- * una R de un solo gesto, la R se infla y se vuelve roki, se le dibuja el ojo
- * mirando a la derecha, la mano firma el año debajo y roki parpadea. Después
+ * roki al centro de la portada. Empieza desde el primer trazo: la mano de
+ * Joaquín escribe su R de un solo gesto, la R se infla y se vuelve roki, se le
+ * dibuja el ojo mirando a la derecha, la mano firma el año debajo y roki
+ * parpadea. Después
  * sigue parpadeando cada tanto, y con el mouse encima se vuelve a escribir.
  *
  * El HTML del servidor trae a roki entero: es lo que se ve sin JS o con
  * movimiento reducido (sin parpadeo tampoco).
  */
 export function RokiMorph({ year }: { year: number }) {
+  const handYear = HAND_YEARS[year];
   const digits = String(year).split("");
   const yearWidth =
     (digits.length - 1) * YEAR_ADVANCE + DIGIT_CELL.width * YEAR_SCALE;
@@ -94,7 +93,7 @@ export function RokiMorph({ year }: { year: number }) {
 
   function start(el: HTMLElement) {
     idle.current?.kill();
-    const timeline = play(el);
+    const timeline = play(el, handYear);
     timeline?.eventCallback("onComplete", safeScheduleBlink);
     intro.current = timeline;
   }
@@ -148,28 +147,43 @@ export function RokiMorph({ year }: { year: number }) {
           <path data-part="head" d={HEAD} />
           <path data-part="eye" d={EYE} />
         </g>
-        <g data-part="year">
-          {digits.map((digit, index) => {
-            const hand = HAND_JITTER[index % HAND_JITTER.length];
-            const scale = YEAR_SCALE * hand.scale;
-            const x = yearLeft + index * YEAR_ADVANCE + hand.dx;
-            const y = YEAR_TOP + hand.dy - index * YEAR_RISE;
-            const cx = (DIGIT_CELL.width / 2) * scale;
-            const cy = (DIGIT_CELL.height / 2) * scale;
-            return (
-              <path
-                // biome-ignore lint/suspicious/noArrayIndexKey: un año repite dígitos y no cambia de orden.
-                key={index}
-                data-part="digit"
-                transform={`translate(${x} ${y}) rotate(${hand.rotate} ${cx} ${cy}) scale(${scale})`}
-                // Dividido por la escala para que quede en las unidades de
-                // roki y no se achique con el dígito.
-                strokeWidth={YEAR_STROKE / scale}
-                d={DIGIT_PATHS[digit]}
-              />
-            );
-          })}
-        </g>
+        {handYear ? (
+          <g
+            data-part="year"
+            strokeWidth={HAND_YEAR_STROKE}
+            transform={`translate(${
+              MARK_CENTER_X -
+              (handYear.bounds.x + handYear.bounds.width / 2) * HAND_YEAR_SCALE
+            } ${YEAR_TOP - handYear.bounds.y * HAND_YEAR_SCALE}) scale(${HAND_YEAR_SCALE})`}
+          >
+            {handYear.strokes.map((stroke) => (
+              <path key={stroke.d} data-part="digit" d={stroke.d} />
+            ))}
+          </g>
+        ) : (
+          <g data-part="year">
+            {digits.map((digit, index) => {
+              const hand = HAND_JITTER[index % HAND_JITTER.length];
+              const scale = YEAR_SCALE * hand.scale;
+              const x = yearLeft + index * YEAR_ADVANCE + hand.dx;
+              const y = YEAR_TOP + hand.dy - index * YEAR_RISE;
+              const cx = (DIGIT_CELL.width / 2) * scale;
+              const cy = (DIGIT_CELL.height / 2) * scale;
+              return (
+                <path
+                  // biome-ignore lint/suspicious/noArrayIndexKey: un año repite dígitos y no cambia de orden.
+                  key={index}
+                  data-part="digit"
+                  transform={`translate(${x} ${y}) rotate(${hand.rotate} ${cx} ${cy}) scale(${scale})`}
+                  // Dividido por la escala para que quede en las unidades de
+                  // roki y no se achique con el dígito.
+                  strokeWidth={YEAR_STROKE / scale}
+                  d={DIGIT_PATHS[digit]}
+                />
+              );
+            })}
+          </g>
+        )}
       </svg>
     </div>
   );
@@ -196,7 +210,7 @@ function blink(eye: Element) {
   });
 }
 
-function play(el: HTMLElement) {
+function play(el: HTMLElement, handYear: HandYear | undefined) {
   const body = el.querySelector<SVGGElement>("[data-part=body]");
   const head = el.querySelector<SVGPathElement>("[data-part=head]");
   const shoulder = el.querySelector<SVGPathElement>("[data-part=shoulder]");
@@ -219,7 +233,7 @@ function play(el: HTMLElement) {
   gsap.set(body, { scale: 1, transformOrigin: "50% 60%" });
 
   // La mano: los dos trazos de la R uno tras otro, a velocidad constante y en
-  // proporción a su largo, como un solo gesto. El ritmo se lo pone
+  // proporción a su largo, como un solo gesto. El ritmo de Joaquín se lo pone
   // `tweenFromTo` a todo el gesto, no a cada trazo.
   const stemLength = lengthOf(shoulder, 210);
   const mainLength = lengthOf(head, 1180);
@@ -231,15 +245,28 @@ function play(el: HTMLElement) {
     .set(head, { autoAlpha: 1 })
     .to(head, { drawSVG: "100%", duration: mainLength, ease: "none" });
 
-  // La firma del año, igual: cada dígito dura según su largo, y entre uno y
-  // otro la mano se levanta un instante para pasar al siguiente.
+  // La firma del año. Si es a pulso, cada dígito dura lo que tardó Joaquín y
+  // sigue su ritmo, y entre uno y otro la mano se levanta un instante. Si no,
+  // cada dígito dura según su largo, a velocidad pareja.
   const signature = gsap.timeline({ paused: true });
-  for (const digit of digits) {
-    const length = lengthOf(digit, 400);
-    signature
-      .set(digit, { autoAlpha: 1 }, "+=90")
-      .to(digit, { drawSVG: "100%", duration: length, ease: "none" });
-  }
+  digits.forEach((digit, index) => {
+    const stroke = handYear?.strokes[index];
+    signature.set(
+      digit,
+      { autoAlpha: 1 },
+      index === 0 ? 0 : `+=${stroke ? PEN_LIFT : 90}`,
+    );
+    signature.to(
+      digit,
+      stroke
+        ? {
+            drawSVG: "100%",
+            duration: stroke.duration,
+            ease: rhythmEase(stroke.rhythm),
+          }
+        : { drawSVG: "100%", duration: lengthOf(digit, 400), ease: "none" },
+    );
+  });
 
   return (
     gsap
@@ -247,10 +274,8 @@ function play(el: HTMLElement) {
       // 1. Una mano escribe la R de un solo gesto, desde el primer trazo.
       .add(
         pen.tweenFromTo(0, pen.duration(), {
-          duration: WRITE,
-          // Casi parejo: la mano arranca de una (sin esperar) y frena apenas al
-          // final de la pata.
-          ease: "sine.out",
+          duration: R_DURATION,
+          ease: rhythmEase(R_RHYTHM),
         }),
       )
       .set([shoulder, head], { clearProps: undash })
@@ -293,7 +318,7 @@ function play(el: HTMLElement) {
       // 4. La mano firma el año debajo.
       .add(
         signature.tweenFromTo(0, signature.duration(), {
-          duration: WRITE_YEAR,
+          duration: handYear ? WRITE_YEAR.hand : WRITE_YEAR.drawn,
           ease: "sine.inOut",
         }),
         "+=0.05",

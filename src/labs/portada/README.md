@@ -10,8 +10,8 @@ Sale de estudiar agneagency.com (`project-guide/inspo/agneagency.com.md`): una
 sola pantalla, sin scroll, con una foto a sangre y los links en los bordes.
 Apuntar a un link cambia la foto: la navegación es un adelanto de adónde lleva.
 
-Al centro, sí o sí, está roki. Empieza desde el primer trazo: una mano
-escribe una R de un solo gesto, con el mismo trazo de roki; la R se infla y se
+Al centro, sí o sí, está roki. Empieza desde el primer trazo: la mano de
+Joaquín escribe su R de un solo gesto, con su forma y su ritmo; la R se infla y se
 vuelve roki, se le dibuja el ojo mirando a la derecha, la mano firma el año
 debajo y roki parpadea. Después sigue parpadeando cada tanto (`roki-morph.tsx`, con MorphSVG y DrawSVG de GSAP).
 
@@ -36,16 +36,24 @@ qué es y su tamaño.
   trayectoria (`/experience`) y contacto es el LinkedIn. "laboratorios" lleva a
   *Soy un fatalista* mientras no haya una página que los junte. La Ventanita no
   se enlaza: sigue siendo sorpresa.
-- **La R sale del trazo de roki.** El trazo de la cabeza de roki ya es una R
-  cursiva (sube, da la vuelta, vuelve hacia adentro y sale en diagonal), así
-  que la R recorre ese mismo camino con los mismos tramos: el ojo de la R se
-  infla en la cabeza, la pata se vuelve el hombro derecho y el palo, inclinado,
-  el izquierdo. Nada se cruza al transformarse.
-- **La mano va a velocidad pareja** por los dos trazos de la R (cada uno dura
-  según su largo), así se lee como un solo gesto y no como dos animaciones.
-- **Primera versión descartada**: un círculo que se volvía una R de imprenta y
-  después roki. A Joaquín no le gustó: el círculo retrasaba el inicio y la R
-  geométrica no tenía nada que ver con el trazo de roki.
+- **La R y el 2026 son de Joaquín**, escritos a pulso en `/portada/trazo`.
+  Los registros originales están en `hand/*.json`; `hand/r.ts` y
+  `hand/year-2026.ts` tienen las curvas ajustadas a sus puntos y el ritmo de
+  cada trazo, que la animación usa como `ease` (`hand/rhythm.ts`): frena y
+  acelera donde frenó y aceleró su mano.
+- **La R se corta para calzar con roki.** Su R es un solo gesto que ya tiene
+  la forma del trazo de la cabeza: sube por el palo, da la vuelta, vuelve al
+  palo con un quiebre y sale en la pata. El palo bajo se vuelve el hombro
+  izquierdo; el resto, con los mismos tramos que la cabeza, se infla en ella.
+  Nada se cruza al transformarse.
+- **El año a pulso se acelera**: con mouse tardó 5 s, y se firma en 1,8 s con
+  el mismo ritmo. Va más fino que roki (7 en sus unidades) para que el 0 no se
+  cierre. Si el año en curso no está escrito a pulso, se arma con los dígitos
+  de `digits.ts`: hay que escribir el próximo en el papel.
+- **Versiones descartadas**: un círculo que se volvía una R de imprenta y
+  después roki (el círculo retrasaba el inicio y la R geométrica no tenía nada
+  que ver con el trazo de roki), y una R cursiva dibujada por el agente, que se
+  reemplazó por la de Joaquín.
 - **Fotos**: `public/labs/portada/<id>-desktop.jpg` (horizontal, 2560×1440) y
   `<id>-mobile.jpg` (vertical, 1080×1920). Cambiar una foto es reemplazar sus
   dos archivos. Van con `<picture>` y no con `next/image` para poder dar otro
@@ -72,6 +80,8 @@ que dibujó el agente. No se enlaza desde la portada.
 - "copiar" deja un JSON en el portapapeles (`serializeTrace` en `trace.ts`)
   para pegárselo al agente. No se guarda nada en el sitio.
 
-Para pasar un trazo a la portada, el agente ajusta curvas a los puntos. Para la
-R, además, la reparte en los dos trazos que se transforman en roki (el palo
-bajo y el resto), con los mismos tramos que la cabeza.
+Para pasar un trazo a la portada, el agente ajusta curvas cúbicas a los puntos
+(mínimos cuadrados, partiendo donde el error pasa de 1,4 unidades), saca el
+ritmo de los tiempos y lo guarda en `hand/`. Para la R, además, la reparte en
+los dos trazos que se transforman en roki (el palo bajo y el resto), con los
+mismos tramos que la cabeza.

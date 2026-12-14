@@ -2,7 +2,10 @@ import { fireEvent, render, screen } from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { mockElapsed, mockMotion } from "@/test/motion";
 import { links } from "./content";
+import { DIGIT_PATHS } from "./digits";
+import { YEAR_2026 } from "./hand/year-2026";
 import { Portada } from "./portada";
+import { RokiMorph } from "./roki-morph";
 import { TracePad } from "./trace-pad";
 
 function visibleShot(container: HTMLElement) {
@@ -67,5 +70,19 @@ describe("TracePad", () => {
       "true",
     );
     expect(screen.getByRole("button", { name: "copiar" })).toBeDisabled();
+  });
+});
+
+describe("RokiMorph", () => {
+  it("usa el año escrito a pulso si existe, y si no, los dígitos dibujados", () => {
+    mockMotion(false);
+    const { container, rerender } = render(<RokiMorph year={2026} />);
+    const digits = () => container.querySelectorAll("[data-part=digit]");
+    expect(digits()).toHaveLength(YEAR_2026.strokes.length);
+    expect(digits()[0].getAttribute("d")).toBe(YEAR_2026.strokes[0].d);
+
+    rerender(<RokiMorph year={2031} />);
+    expect(digits()).toHaveLength(4);
+    expect(digits()[0].getAttribute("d")).toBe(DIGIT_PATHS["2"]);
   });
 });
