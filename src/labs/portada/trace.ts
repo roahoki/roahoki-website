@@ -21,16 +21,16 @@ export const TRACE_BOX: Record<TraceMode, { width: number; height: number }> = {
 
 /**
  * Grosor del trazo en la caja, el mismo con que se va a ver: así se dibuja
- * viendo el resultado. El del año es el de `roki-morph.tsx` pasado a las
- * unidades de la celda (9 / 0,38).
+ * viendo el resultado. El del año es `HAND_YEAR_STROKE` de `roki-morph.tsx`,
+ * que usa esta misma caja.
  */
-export const TRACE_STROKE: Record<TraceMode, number> = { r: 22, year: 24 };
+export const TRACE_STROKE: Record<TraceMode, number> = { r: 22, year: 14 };
 
 /** x, y en unidades de la caja; t en ms desde el primer punto; presión 0 a 1. */
-export type TracePoint = [x: number, y: number, t: number, pressure: number];
+type TracePoint = [x: number, y: number, t: number, pressure: number];
 export type TraceStroke = TracePoint[];
 
-export type Trace = {
+type Trace = {
   kind: TraceMode;
   box: { width: number; height: number };
   /** mouse, pen o touch: con el dedo el trazo es más grueso e impreciso. */

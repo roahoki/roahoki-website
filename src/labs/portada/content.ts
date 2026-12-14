@@ -7,7 +7,7 @@
  * `-mobile` vertical.
  */
 
-export type Spot =
+type Spot =
   | "top-center"
   | "middle-left"
   | "middle-right"

@@ -9,7 +9,7 @@ import type { Rhythm } from "./rhythm";
  * Cada trazo guarda lo que tardó (en ms, sin la pausa en que el lápiz quedó
  * quieto antes de arrancar) y su ritmo.
  */
-export type HandStroke = { d: string; duration: number; rhythm: Rhythm };
+type HandStroke = { d: string; duration: number; rhythm: Rhythm };
 
 export type HandYear = {
   /** Lo que ocupa la tinta en la caja: x, y, ancho y alto. */
