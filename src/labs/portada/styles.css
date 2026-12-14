@@ -1,0 +1,229 @@
+/*
+ * Portada: estética propia del laboratorio. La foto es el contenido; el texto
+ * es poco, en Bricolage (la letra de roahoki) y en los bordes de la pantalla.
+ * Un solo acento para todo lo interactivo: el cursor y el hover de los links.
+ */
+
+:root {
+  --portada-text: #eeece3;
+  --portada-accent: #2bff6a;
+  --portada-edge: 24px;
+  --portada-size: clamp(18px, 1.45vw, 26px);
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html,
+body {
+  margin: 0;
+  height: 100%;
+  background: #050505;
+  overflow: hidden;
+}
+
+/* Con mouse, el punto reemplaza la flecha (lo activa `Cursor`). */
+html[data-portada-cursor] * {
+  cursor: none;
+}
+
+.portada {
+  position: relative;
+  /* Contexto propio para que las fotos (z-index -1) queden detrás del texto
+     y no detrás del fondo de la página. */
+  isolation: isolate;
+  height: 100dvh;
+  display: grid;
+  grid-template-columns: 1fr auto 1fr;
+  grid-template-rows: auto 1fr auto;
+  grid-template-areas:
+    "logo top-center top-right"
+    "middle-left . middle-right"
+    "year bottom-center bottom-right";
+  padding: var(--portada-edge);
+  font-family: var(--font-bricolage), system-ui, sans-serif;
+  font-weight: 700;
+  font-size: var(--portada-size);
+  line-height: 1;
+  letter-spacing: -0.015em;
+  color: var(--portada-text);
+}
+
+/* Un velo de sombra para que el texto se lea sobre cualquier foto. Va en cada
+   texto y no en el contenedor, que también envuelve las fotos. */
+.portada-logo,
+.portada-link,
+.portada-year {
+  filter: drop-shadow(0 0 18px rgb(0 0 0 / 0.35));
+}
+
+/* ── Fotos ─────────────────────────────────────────────────────────────── */
+
+.portada-shots {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+}
+
+.portada-shot {
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+}
+
+/* El cambio es seco, sin fundido: como pasar de diapositiva. */
+.portada-shot[data-visible] {
+  opacity: 1;
+}
+
+.portada-shot img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+/* ── Texto en los bordes ───────────────────────────────────────────────── */
+
+.portada-logo {
+  grid-area: logo;
+  margin: 0;
+  font: inherit;
+  /* La figura es más alta que la letra: se alinea con los links de arriba por
+     la línea base del texto, no por el borde. */
+  align-self: baseline;
+}
+
+.portada-logo a {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 0.3em;
+  color: inherit;
+  text-decoration: none;
+}
+
+.portada-logo svg {
+  height: 1.3em;
+  width: auto;
+}
+
+.portada-nav {
+  display: contents;
+}
+
+.portada-link {
+  color: transparent;
+  text-decoration: none;
+  white-space: nowrap;
+  /* El color del hover barre el texto de izquierda a derecha. */
+  background-image: linear-gradient(
+    to right,
+    var(--portada-accent) 50%,
+    var(--portada-text) 50%
+  );
+  background-size: 200% 100%;
+  background-position: 100% 0;
+  -webkit-background-clip: text;
+  background-clip: text;
+}
+
+.portada-link[data-active] {
+  background-position: 0 0;
+}
+
+.portada-link:focus-visible {
+  outline: 2px solid var(--portada-accent);
+  outline-offset: 6px;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .portada-link {
+    transition: background-position 0.25s cubic-bezier(0, 0, 0.23, 1);
+  }
+}
+
+.portada-link[data-spot="top-center"] {
+  grid-area: top-center;
+  justify-self: center;
+  align-self: baseline;
+}
+.portada-link[data-spot="top-right"] {
+  grid-area: top-right;
+  justify-self: end;
+  align-self: baseline;
+}
+.portada-link[data-spot="middle-left"] {
+  grid-area: middle-left;
+  justify-self: start;
+  align-self: center;
+}
+.portada-link[data-spot="middle-right"] {
+  grid-area: middle-right;
+  justify-self: end;
+  align-self: center;
+}
+.portada-link[data-spot="bottom-center"] {
+  grid-area: bottom-center;
+  justify-self: center;
+  align-self: end;
+}
+.portada-link[data-spot="bottom-right"] {
+  grid-area: bottom-right;
+  justify-self: end;
+  align-self: end;
+}
+
+.portada-year {
+  grid-area: year;
+  margin: 0;
+  align-self: end;
+}
+
+/* ── Cursor ────────────────────────────────────────────────────────────── */
+
+.portada-cursor {
+  position: fixed;
+  top: 0;
+  left: 0;
+  z-index: 10;
+  pointer-events: none;
+  opacity: 0;
+}
+
+.portada-cursor[data-visible] {
+  opacity: 1;
+}
+
+.portada-cursor span {
+  display: block;
+  width: 12px;
+  height: 12px;
+  border-radius: 999px;
+  background: var(--portada-accent);
+  transform: translate(-50%, -50%);
+}
+
+.portada-cursor[data-hover] span {
+  width: 18px;
+  height: 18px;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .portada-cursor span {
+    transition:
+      width 0.15s ease,
+      height 0.15s ease;
+  }
+}
+
+/* ── Celular ───────────────────────────────────────────────────────────── */
+
+@media (max-width: 767px) {
+  :root {
+    --portada-edge: 16px;
+    --portada-size: 17px;
+  }
+}
