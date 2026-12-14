@@ -1,5 +1,5 @@
-import { DownZine } from "@/labs/soy-un-fatalista/down-zine";
+import { BrokenRoom } from "@/labs/soy-un-fatalista/broken-room";
 
 export default function SoyUnFatalistaPage() {
-  return <DownZine />;
+  return <BrokenRoom />;
 }

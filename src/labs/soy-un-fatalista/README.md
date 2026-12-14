@@ -2,51 +2,73 @@
 
 Una experiencia web para *Soy un fatalista*, el disco de easykid (2026), como
 pieza de portafolio de Joaquín. Es una **propuesta no oficial**: no suplanta al
-artista ni al sello, no se indexa y el pie lo dice.
+artista ni al sello, no se indexa y el cierre lo dice.
 
 El sitio oficial (soyunfatalista.net) es una sola página con fotos y un botón
 para escuchar. La vara es cómo se vivió el concierto del 14 de noviembre de
 2026 en el Estadio Bicentenario de La Florida.
 
-## La idea
+## La idea: la sala que se rompe
 
-Dirección "el fanzine": cada tema es una página de fotocopia con recortes del
-material oficial (los videos, el retrato, el merch, la contraportada) y la letra
-en tiras pegadas, como una nota de rescate. Blanco y negro, con el rojo como
-único acento, igual que la gráfica del disco.
+El disco en historias a pantalla completa, que se pasan con un toque, un swipe
+o las flechas, como un resumen de fin de año. Lo que importa es el gesto de ir
+pasando, no los datos: no hay login ni nada del visitante.
 
-Mientras suena la canción, los recortes tiemblan con los graves (un
-`AnalyserNode` lee el audio y GSAP mueve cada recorte según su
-`data-suf-jolt`). Cuando el bombo pega fuerte, las fotos salen invertidas un
-instante, como una fotocopia que se pasa de tinta. Con movimiento reducido, la
-música suena y nada se mueve.
+Las fotos oficiales ya cuentan un recorrido: una sala de azulejos blancos
+intacta, el bate, el hacha, los escombros, un edificio abandonado y la
+oscuridad. Las historias lo siguen, una por tema en el orden del disco:
+
+- **Entrada**: la sala vacía (azulejos y luz de tubo, hecha con CSS) con el
+  lettering. El primer toque la agrieta y empieza a sonar Down.
+- **Los ocho temas**: la foto, el nombre enorme abajo y una cita corta.
+- **Cierre**: la sala a oscuras, "S-S-Soy un fa-fa-" (el título casi nunca se
+  dice entero en el disco), el link para escuchar y "volver a entrar".
+
+Cada vez que se pasa de historia, el vidrio entre el visitante y la sala se
+agrieta **desde donde tocó** (con teclado o avance solo, cerca del centro),
+hay un destello de flash y la sala tiembla. Las grietas se acumulan y no se
+curan al volver atrás. La sala se oscurece con el daño y el tubo fluorescente
+parpadea cada vez más.
+
+Cada historia dura 6 s; mantener apretado pausa. El tercio izquierdo vuelve.
 
 ## Estado
 
-v1: solo **Down** (01/08), en `/soy-un-fatalista`. Escritorio y móvil.
+v3 en `/soy-un-fatalista`, reemplaza el fanzine de Down. Escritorio y móvil.
 
 ## Decisiones
 
-- **Material**: archivo de Figma "soy un fatalista", página "moodboard". Las
-  imágenes son las originales de las secciones "oficial" y "canciones",
-  pasadas a WebP.
-- **Audio**: un fragmento de 30 s de Down (del segundo 55 al 85), no la canción
-  entera: el repo y el sitio son públicos. Se eligió el tramo más fuerte según
-  el volumen del archivo, sin escucharlo. Si Joaquín prefiere otro tramo, se
-  corta de nuevo desde `~/Documentos/roahoki/soyunfatalista/down.mp3` (fuera
-  del repo): el corte es por frames del MP3, sin recodificar, y el MP3 va a
-  48 kHz (1152 muestras por frame).
-- **Fundido**: el corte empieza y termina de golpe, así que el volumen sube en
-  0,3 s y baja en los últimos 2 s con un `GainNode`.
-- **Letras**: solo citas cortas del coro y del outro, nunca la letra entera.
-- **Tipografías**: Anton (la condensada de la gráfica de la gira) y Special
-  Elite (máquina de escribir gastada). El título mezcla además una serif del
-  sistema, para que cada letra parezca recortada de una revista distinta.
+- **El fanzine, descartado**: las versiones 1 y 2 tradujeron el disco a
+  collage de fotocopia en blanco y negro y rojo. A Joaquín no le gustó: "toma
+  0% la estética del álbum". El error fue leer la gráfica (lettering, merch,
+  banner) y no las fotos, que son el disco: color frío y lavado, flash directo,
+  lugares reales que se rompen.
+- **Por qué la sala**: de cuatro direcciones (flash directo, la sala que se
+  rompe, cine de los 90, librito de CD nu-metal), Joaquín eligió esta. Toma del
+  "flash directo" el destello y la fecha de cámara compacta (`14 11 '26`, el
+  día del concierto). Referencia: los videos de Chris Cunningham, blanco
+  clínico y violencia.
+- **Fotos**: 9 de las 18 del sitio oficial, en color y sin retocar más que un
+  poco de saturación y contraste. Son 800×800 de origen (no hay más grandes),
+  así que en escritorio se estiran: el grano lo disimula. Las originales están
+  en `~/Documentos/roahoki/soyunfatalista/sitio-oficial/`, fuera del repo.
+  `focus` en `content.ts` dice qué punto de cada foto no se corta.
+- **Grietas**: `cracks.ts` las genera (función pura, probada). Rayos casi
+  rectos, alguna rama y un anillo: más rectas que una telaraña, porque así se
+  quiebra el vidrio. Se dibujan con `stroke-dashoffset` y `pathLength={1}`, sin
+  el plugin DrawSVG.
+- **Tipografías**: Archivo, angosta y en su peso más negro, que es la grotesca
+  de soyunfatalista.net y de la gráfica de la gira; IBM Plex Mono para los
+  rótulos.
+- **Audio**: el fragmento de 30 s de Down (del segundo 55 al 85) en loop, no
+  la canción entera: el repo y el sitio son públicos. Empieza con el primer
+  toque, porque el navegador no deja sonar sin un gesto.
+- **Letras**: solo citas cortas. Faltan las de cinco temas (`TODO` en
+  `content.ts`): las elige Joaquín.
+- **Movimiento reducido**: sin destello, temblor, parpadeo ni avance solo; las
+  grietas aparecen enteras.
 
 ## Lo que sigue
 
-- Que Joaquín cuente el concierto: lo que pasó en Down en vivo puede cambiar la
-  página.
-- Los otros siete temas, cada uno su página del fanzine. Las capturas de
-  Y si peleamos, Nada, Untitled Song y Joven Promesa están en sus tarjetas del
-  Figma, pero sin confirmar cuál es cuál.
+- Las citas que faltan.
+- Que Joaquín cuente el concierto: lo que pasó en vivo puede cambiar la sala.

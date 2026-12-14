@@ -1,17 +1,18 @@
-import { Anton, Special_Elite } from "next/font/google";
+import { Archivo, IBM_Plex_Mono } from "next/font/google";
 
-// La condensada negra de la gráfica de la gira (fechas, estadio, precios).
-export const display = Anton({
+// La grotesca negra y angosta de soyunfatalista.net y de la gráfica de la
+// gira. Archivo trae el eje de ancho: se usa angosta y en su peso más negro.
+export const display = Archivo({
   subsets: ["latin"],
-  weight: "400",
+  axes: ["wdth"],
   variable: "--suf-font-display",
   display: "swap",
 });
 
-// Máquina de escribir gastada, como las letras pegadas de un fanzine.
-export const typewriter = Special_Elite({
+// Los rótulos chicos, como la fecha que imprime una cámara compacta.
+export const mono = IBM_Plex_Mono({
   subsets: ["latin"],
-  weight: "400",
-  variable: "--suf-font-typewriter",
+  weight: ["400", "500"],
+  variable: "--suf-font-mono",
   display: "swap",
 });
