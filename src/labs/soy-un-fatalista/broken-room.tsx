@@ -7,7 +7,6 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import { MOTION_OK } from "@/lib/motion/tokens";
 import {
   album,
-  fragment,
   intro,
   outro,
   outroLines,
@@ -151,10 +150,26 @@ export function BrokenRoom() {
     setCracks((current) => [...current, { id, paths: crackPaths(x, y, size) }]);
   }, []);
 
+  /**
+   * Pone a sonar el fragmento de la historia `story`, si tiene uno. Se llama
+   * dentro del toque (o del avance), no en un efecto: Safari en iOS solo deja
+   * sonar audio dentro del gesto que lo pide.
+   */
+  const playFor = useCallback((story: number) => {
+    const element = audio.current;
+    const src = tracks[story - 1]?.fragment?.src;
+    if (!element || !src) return;
+    if (element.getAttribute("src") !== src) {
+      element.src = src;
+      element.currentTime = 0;
+    }
+    element.play().catch(() => {});
+  }, []);
+
   const next = useCallback(
     (point?: { x: number; y: number }) => {
       if (index >= LAST) return;
-      if (index === 0) audio.current?.play().catch(() => {});
+      playFor(index + 1);
       addCrack(point);
       hit(-1);
       const upcoming = tracks[index];
@@ -164,12 +179,14 @@ export function BrokenRoom() {
       });
       setIndex(index + 1);
     },
-    [index, addCrack, hit],
+    [index, addCrack, hit, playFor],
   );
 
   const prev = useCallback(() => {
-    if (index > 0) setIndex(index - 1);
-  }, [index]);
+    if (index === 0) return;
+    playFor(index - 1);
+    setIndex(index - 1);
+  }, [index, playFor]);
 
   const restart = () => {
     setCracks([]);
@@ -177,7 +194,7 @@ export function BrokenRoom() {
     setIndex(0);
     if (audio.current) {
       audio.current.pause();
-      audio.current.currentTime = 0;
+      audio.current.removeAttribute("src");
     }
   };
 
@@ -304,8 +321,9 @@ export function BrokenRoom() {
         {album.title}, de {album.artist}
       </h1>
 
+      {/* Sin src: lo pone playFor según la historia. */}
       {/* biome-ignore lint/a11y/useMediaCaption: es un fragmento de música, sin palabras habladas que subtitular. */}
-      <audio ref={audio} src={fragment.src} loop preload="none" />
+      <audio ref={audio} loop preload="none" />
 
       <div className="suf-room__shake" aria-hidden="true">
         {photos.map((photo, i) => (

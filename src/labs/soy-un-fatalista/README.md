@@ -92,9 +92,17 @@ v5 en `/soy-un-fatalista`, reemplaza el fanzine de Down. Escritorio y móvil.
   perspectiva simple. Reproduce `object-fit: cover` con el `focus` de cada foto
   (`coverCrop`, probado). Sin WebGL o con movimiento reducido quedan las
   imágenes de `next/image`.
-- **Audio**: el fragmento de 30 s de Down (del segundo 55 al 85) en loop, no
-  la canción entera: el repo y el sitio son públicos. Empieza con el primer
-  toque, porque el navegador no deja sonar sin un gesto.
+- **Audio**: un fragmento de 30 s por tema, no la canción entera: el repo y el
+  sitio son públicos. Cada historia pone a sonar el suyo desde el principio, y
+  el cambio cae con el flash; un tema sin fragmento sigue con el que venía.
+  Hay tres: Down (desde el segundo 55, el tramo más fuerte), Y si peleamos
+  (desde el 46, donde sube de golpe) y Untitled Song (desde el 13, donde entra
+  la banda). Se eligieron midiendo el volumen, sin escucharlos. Las canciones
+  completas están en `~/Documentos/roahoki/soyunfatalista/` (fuera del repo);
+  no hay ffmpeg: se decodifican en Chromium para medir el volumen y se cortan
+  por frames del MP3 (48 kHz, 1152 muestras por frame) sin recodificar.
+  `playFor` cambia el audio dentro del toque y no en un efecto, porque Safari
+  en iOS solo deja sonar audio dentro del gesto.
 - **Letras**: solo citas cortas. Faltan las de cinco temas (`TODO` en
   `content.ts`): las elige Joaquín.
 - **Movimiento reducido**: sin destello, temblor, corte, parpadeo, hoja que se
@@ -103,4 +111,5 @@ v5 en `/soy-un-fatalista`, reemplaza el fanzine de Down. Escritorio y móvil.
 ## Lo que sigue
 
 - Las citas que faltan.
+- Fragmentos de los otros cinco temas, cuando estén las canciones.
 - Que Joaquín cuente el concierto: lo que pasó en vivo puede cambiar la sala.

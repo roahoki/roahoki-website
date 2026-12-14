@@ -57,6 +57,24 @@ describe("BrokenRoom", () => {
     expect(container.querySelectorAll("[data-crack]")).toHaveLength(0);
   });
 
+  it("cada tema suena con su fragmento, y sin fragmento sigue el anterior", () => {
+    mockMotion(false);
+    const { container } = render(<BrokenRoom />);
+    const audio = container.querySelector("audio");
+    const playing = () => audio?.getAttribute("src");
+
+    const lastWithFragment = tracks.reduce<string | undefined>(
+      (current, track, i) => {
+        fireEvent.click(nextButton());
+        const expected = track.fragment?.src ?? current;
+        expect(playing(), `historia ${i + 1}`).toBe(expected);
+        return expected;
+      },
+      undefined,
+    );
+    expect(lastWithFragment).toBeDefined();
+  });
+
   it("también se renderiza y avanza con movimiento", () => {
     mockMotion(true);
     render(<BrokenRoom />);

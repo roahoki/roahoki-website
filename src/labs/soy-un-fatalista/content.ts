@@ -9,19 +9,27 @@ export const album = {
   listenUrl: "https://link.fans/easykid-suf",
 } as const;
 
-export const fragment = {
-  src: "/labs/soy-un-fatalista/down-fragment.mp3",
-  // Del segundo 55 al 85 de Down: el tramo más fuerte según el volumen del
-  // archivo. Se cortó por frames del MP3, sin recodificar.
-  from: 55,
-  seconds: 30,
-} as const;
+/**
+ * Fragmentos de 30 s, nunca la canción entera: el repo y el sitio son
+ * públicos. Se cortan por frames del MP3, sin recodificar, desde las
+ * canciones completas que están fuera del repo
+ * (`~/Documentos/roahoki/soyunfatalista/`). `from` es el segundo de la canción
+ * donde empieza el fragmento.
+ */
+export type Fragment = { src: string; from: number };
+
+const fragment = (name: string, from: number): Fragment => ({
+  src: `/labs/soy-un-fatalista/${name}-fragment.mp3`,
+  from,
+});
 
 export type Track = {
   number: string;
   title: string;
   /** Una línea corta de la letra; null mientras Joaquín no elija una. */
   quote: string | null;
+  /** Lo que suena en su historia; sin fragmento, sigue el que venía. */
+  fragment: Fragment | null;
   photo: string;
   /**
    * Punto de la foto que no se puede cortar. Las fotos son cuadradas: en
@@ -42,6 +50,8 @@ export const tracks: Track[] = [
   {
     number: "01",
     title: "Down",
+    // El tramo más fuerte según el volumen del archivo.
+    fragment: fragment("down", 55),
     quote: "no sé tú, pero yo me siento down",
     photo: photo("down"),
     focus: "45% 25%",
@@ -49,6 +59,8 @@ export const tracks: Track[] = [
   {
     number: "02",
     title: "Y si peleamos",
+    // Donde la canción sube de golpe (el volumen pasa de ~0,25 a ~0,4).
+    fragment: fragment("y-si-peleamos", 46),
     // TODO: elegir la cita.
     quote: null,
     photo: photo("y-si-peleamos"),
@@ -57,6 +69,8 @@ export const tracks: Track[] = [
   {
     number: "03",
     title: "Untitled Song",
+    // Donde entra la banda, después de la intro.
+    fragment: fragment("untitled-song", 13),
     // TODO: elegir la cita.
     quote: null,
     photo: photo("untitled-song"),
@@ -65,6 +79,7 @@ export const tracks: Track[] = [
   {
     number: "04",
     title: "Carnaval",
+    fragment: null,
     quote: "soy mi peor enemigo",
     photo: photo("carnaval"),
     focus: "62% 45%",
@@ -72,6 +87,7 @@ export const tracks: Track[] = [
   {
     number: "05",
     title: "Nada",
+    fragment: null,
     quote: "egoísta, fatalista, patán",
     photo: photo("nada"),
     focus: "50% 30%",
@@ -79,6 +95,7 @@ export const tracks: Track[] = [
   {
     number: "06",
     title: "Bluyineo",
+    fragment: null,
     // TODO: elegir la cita.
     quote: null,
     photo: photo("bluyineo"),
@@ -87,6 +104,7 @@ export const tracks: Track[] = [
   {
     number: "07",
     title: "Herida de Gravedad",
+    fragment: null,
     // TODO: elegir la cita.
     quote: null,
     photo: photo("herida-de-gravedad"),
@@ -95,6 +113,7 @@ export const tracks: Track[] = [
   {
     number: "08",
     title: "Joven Promesa",
+    fragment: null,
     // TODO: elegir la cita.
     quote: null,
     photo: photo("joven-promesa"),
