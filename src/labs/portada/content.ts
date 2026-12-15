@@ -2,9 +2,9 @@
  * Contenido de la portada, separado del diseño: cambiar un link o una foto es
  * tocar solo este archivo.
  *
- * Las fotos son placeholders en HD (`public/labs/portada/`). Para cambiar una,
- * se reemplazan sus dos archivos con el mismo nombre: `-desktop` horizontal y
- * `-mobile` vertical.
+ * Las fotos son capturas de adónde lleva cada link (`public/labs/portada/`,
+ * 2560 × 1440). Solo se ven en escritorio: en el celular un toque entra
+ * directo. Para cambiar una, se reemplaza su archivo.
  */
 
 type Spot =
@@ -15,9 +15,8 @@ type Spot =
   | "bottom-right";
 
 export type Shot = {
-  desktop: string;
-  mobile: string;
-  /** Vacío mientras sea placeholder: no describe nada que valga leer. */
+  src: string;
+  /** Vacío: es un adelanto decorativo de la página a la que lleva el link. */
   alt: string;
 };
 
@@ -27,19 +26,13 @@ export type PortadaLink = {
   href: string;
   spot: Spot;
   external?: boolean;
-  shot: Shot;
+  /** Sin foto, apuntar al link deja el fondo liso. */
+  shot?: Shot;
 };
 
 function shot(name: string, alt = ""): Shot {
-  return {
-    desktop: `/labs/portada/${name}-desktop.jpg`,
-    mobile: `/labs/portada/${name}-mobile.jpg`,
-    alt,
-  };
+  return { src: `/labs/portada/${name}.jpg`, alt };
 }
-
-/** La foto que se ve cuando no se está apuntando a ningún link. */
-export const restShot = shot("reposo");
 
 export const links: readonly PortadaLink[] = [
   {
@@ -79,7 +72,7 @@ export const links: readonly PortadaLink[] = [
     label: "contacto",
     href: "https://www.linkedin.com/in/joaquin-peralta-perez/",
     spot: "bottom-right",
+    // LinkedIn no deja ver nada sin sesión: no hay qué capturar.
     external: true,
-    shot: shot("contacto"),
   },
 ];

@@ -8,10 +8,12 @@ import { Portada } from "./portada";
 import { RokiMorph } from "./roki-morph";
 import { TracePad } from "./trace-pad";
 
-function visibleShot(container: HTMLElement) {
-  const shots = container.querySelectorAll(".portada-shot[data-visible]");
-  expect(shots).toHaveLength(1);
-  return shots[0].querySelector("img")?.getAttribute("src");
+function visibleShots(container: HTMLElement) {
+  return Array.from(
+    container.querySelectorAll(".portada-shot[data-visible] img"),
+    // next/image lo sirve por `/_next/image?url=…`.
+    (img) => decodeURIComponent(img.getAttribute("src") ?? ""),
+  );
 }
 
 afterEach(() => {
@@ -35,19 +37,37 @@ describe("Portada", () => {
     }
   });
 
-  it("apuntar a un link muestra su foto y salir vuelve a la de reposo", () => {
+  it("con mouse, apuntar a un link muestra su captura y salir la quita", () => {
     mockMotion(false);
     const { container } = render(
       <Portada center={<RokiMorph year={2026} />} />,
     );
-    const [first] = links;
+    const first = links.find((link) => link.shot);
+    if (!first?.shot) throw new Error("ningún link tiene captura");
     const anchor = screen.getByRole("link", { name: first.label });
 
-    expect(visibleShot(container)).toContain("reposo");
-    fireEvent.focus(anchor);
-    expect(visibleShot(container)).toBe(first.shot.desktop);
-    fireEvent.blur(anchor);
-    expect(visibleShot(container)).toContain("reposo");
+    expect(visibleShots(container)).toEqual([]);
+    fireEvent.pointerEnter(anchor, { pointerType: "mouse" });
+    const shown = visibleShots(container);
+    expect(shown).toHaveLength(1);
+    expect(shown[0]).toContain(first.shot.src);
+    fireEvent.pointerLeave(anchor, { pointerType: "mouse" });
+    expect(visibleShots(container)).toEqual([]);
+  });
+
+  it("con el dedo no adelanta nada: el toque entra directo", () => {
+    mockMotion(false);
+    const { container } = render(
+      <Portada center={<RokiMorph year={2026} />} />,
+    );
+    const first = links.find((link) => link.shot);
+    if (!first) throw new Error("ningún link tiene captura");
+    const anchor = screen.getByRole("link", { name: first.label });
+
+    fireEvent.pointerEnter(anchor, { pointerType: "touch" });
+    expect(visibleShots(container)).toEqual([]);
+    // El click no se cancela: el navegador sigue el link.
+    expect(fireEvent.click(anchor)).toBe(true);
   });
 
   it("también se renderiza con movimiento", () => {

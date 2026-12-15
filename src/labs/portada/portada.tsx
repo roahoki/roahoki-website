@@ -1,13 +1,13 @@
 "use client";
 
+import Image from "next/image";
 import {
-  type MouseEvent,
+  type FocusEvent,
   type PointerEvent,
   type ReactNode,
-  useRef,
   useState,
 } from "react";
-import { links, type PortadaLink, restShot, type Shot } from "./content";
+import { links, type Shot } from "./content";
 import { Cursor } from "./cursor";
 
 type PortadaProps = {
@@ -16,22 +16,14 @@ type PortadaProps = {
 };
 
 /**
- * Una sola pantalla: la foto lo llena todo, roki al centro y los links en los
- * bordes.
- * Apuntar a un link muestra su foto, como un adelanto de adónde lleva.
+ * Una sola pantalla: roki al centro y los links en los bordes, sobre negro.
+ * Apuntar a un link muestra una captura de adónde lleva, como un adelanto.
  *
- * Con mouse, la foto cambia al pasar. Con el dedo no hay hover: el primer toque
- * muestra la foto y el segundo entra.
+ * El adelanto es solo con mouse (o con el foco del teclado). Con el dedo no hay
+ * hover que adelantar: un toque entra directo.
  */
 export function Portada({ center }: PortadaProps) {
   const [active, setActive] = useState<string | null>(null);
-  const [armed, setArmed] = useState<string | null>(null);
-  const lastPointer = useRef<string>("mouse");
-
-  function reset() {
-    setActive(null);
-    setArmed(null);
-  }
 
   function handlePointerEnter(event: PointerEvent, id: string) {
     if (event.pointerType === "mouse") setActive(id);
@@ -41,31 +33,24 @@ export function Portada({ center }: PortadaProps) {
     if (event.pointerType === "mouse") setActive(null);
   }
 
-  function handleClick(event: MouseEvent, link: PortadaLink) {
-    if (lastPointer.current !== "touch" || armed === link.id) return;
-    event.preventDefault();
-    setActive(link.id);
-    setArmed(link.id);
+  // Un toque también enfoca el link: solo el foco del teclado adelanta.
+  function handleFocus(event: FocusEvent, id: string) {
+    if (event.currentTarget.matches(":focus-visible")) setActive(id);
   }
 
   return (
-    <main
-      className="portada"
-      onPointerDown={(event) => {
-        lastPointer.current = event.pointerType;
-        // Tocar la foto (fuera de un link) vuelve a la de reposo.
-        if (!(event.target as Element).closest("a")) reset();
-      }}
-    >
+    <main className="portada">
       <div className="portada-shots" aria-hidden="true">
-        <ShotImage shot={restShot} visible={active === null} priority />
-        {links.map((link) => (
-          <ShotImage
-            key={link.id}
-            shot={link.shot}
-            visible={active === link.id}
-          />
-        ))}
+        {links.map(
+          (link) =>
+            link.shot && (
+              <ShotImage
+                key={link.id}
+                shot={link.shot}
+                visible={active === link.id}
+              />
+            ),
+        )}
       </div>
 
       {/* El nombre no se ve: lo dice roki al centro. Queda para lectores de
@@ -85,9 +70,8 @@ export function Portada({ center }: PortadaProps) {
             {...(link.external ? { target: "_blank", rel: "noreferrer" } : {})}
             onPointerEnter={(event) => handlePointerEnter(event, link.id)}
             onPointerLeave={handlePointerLeave}
-            onFocus={() => setActive(link.id)}
+            onFocus={(event) => handleFocus(event, link.id)}
             onBlur={() => setActive(null)}
-            onClick={(event) => handleClick(event, link)}
           >
             {link.label}
           </a>
@@ -99,27 +83,11 @@ export function Portada({ center }: PortadaProps) {
   );
 }
 
-function ShotImage({
-  shot,
-  visible,
-  priority = false,
-}: {
-  shot: Shot;
-  visible: boolean;
-  priority?: boolean;
-}) {
+function ShotImage({ shot, visible }: { shot: Shot; visible: boolean }) {
   return (
-    <picture className="portada-shot" data-visible={visible || undefined}>
-      <source media="(max-width: 767px)" srcSet={shot.mobile} />
-      {/* Sin next/image: `<picture>` deja dar otro encuadre (vertical) al
-          celular, y las fotos se cambian a mano en `public/labs/portada/`. */}
-      <img
-        src={shot.desktop}
-        alt={shot.alt}
-        decoding="async"
-        loading={priority ? "eager" : "lazy"}
-        fetchPriority={priority ? "high" : "low"}
-      />
-    </picture>
+    <div className="portada-shot" data-visible={visible || undefined}>
+      {/* Lazy: en el celular el contenedor está oculto y no se cargan. */}
+      <Image src={shot.src} alt={shot.alt} fill sizes="100vw" />
+    </div>
   );
 }

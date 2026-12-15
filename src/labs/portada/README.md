@@ -7,19 +7,21 @@ pasa a `/` y el logbook se muda a `/logbook`.
 ## La idea
 
 Sale de estudiar agneagency.com (`project-guide/inspo/agneagency.com.md`): una
-sola pantalla, sin scroll, con una foto a sangre y los links en los bordes.
-Apuntar a un link cambia la foto: la navegación es un adelanto de adónde lleva.
+sola pantalla, sin scroll, sobre negro y con los links en los bordes. Apuntar a
+un link muestra a sangre una captura de adónde lleva: la navegación es un
+adelanto.
 
 Al centro, sí o sí, está roki. Empieza desde el primer trazo: la mano de
 Joaquín escribe su R de un solo gesto, con su forma y su ritmo; la R se infla y se
 vuelve roki, se le dibuja el ojo mirando a la derecha, la mano firma el año
-debajo y roki parpadea. Después sigue parpadeando cada tanto (`roki-morph.tsx`, con MorphSVG y DrawSVG de GSAP).
+debajo y roki parpadea, todo en unos 2,5 s. Después sigue parpadeando cada
+tanto y, con mouse, el ojo mira al cursor (`roki-morph.tsx`, con MorphSVG y
+DrawSVG de GSAP).
 
 ## Estado
 
-v1 con placeholders. Joaquín todavía no decide qué fotos van (suyas, de sus
-trabajos o video), así que cada link tiene un degradé con grano en HD que dice
-qué es y su tamaño.
+v2, lista para pasar a `/`. Las fotos son capturas de las páginas a las que
+lleva cada link; se pueden cambiar por fotos de Joaquín cuando las tenga.
 
 ## Decisiones
 
@@ -54,15 +56,27 @@ qué es y su tamaño.
   después roki (el círculo retrasaba el inicio y la R geométrica no tenía nada
   que ver con el trazo de roki), y una R cursiva dibujada por el agente, que se
   reemplazó por la de Joaquín.
-- **Fotos**: `public/labs/portada/<id>-desktop.jpg` (horizontal, 2560×1440) y
-  `<id>-mobile.jpg` (vertical, 1080×1920). Cambiar una foto es reemplazar sus
-  dos archivos. Van con `<picture>` y no con `next/image` para poder dar otro
-  encuadre al celular.
+- **Fotos: capturas de adónde lleva cada link** (v2), en
+  `public/labs/portada/<id>.jpg` (2560×1440). Laboratorios es la primera
+  historia de *Soy un fatalista*, ya quebrada; trabajos, `/experience`;
+  logbook, el inicio de hoy; instagram, un mosaico con sus tres últimas fotos
+  (sin la interfaz de Instagram, que tapa el perfil con un modal). Contacto no
+  tiene: LinkedIn no muestra nada sin sesión. Van apagadas (`brightness`) para
+  que roki y los links se lean encima. Reemplazan a los degradés de la v1.
+- **Reposo sobre negro**: sin link apuntado no hay foto; roki es lo que se ve.
 - **El cambio de foto es seco**, sin fundido, como pasar de diapositiva.
-- **Celular**: los links siguen en los bordes. Como no hay hover, el primer
-  toque muestra la foto y el segundo entra; tocar la foto vuelve al reposo.
-- **Acento verde fluor** (`--portada-accent`) para el cursor y el barrido del
-  hover. Es el único color propio; el resto lo ponen las fotos.
+- **Celular: un toque entra.** Sin hover no hay adelanto, así que las capturas
+  ni se cargan. roki baja de la fila del medio y toma el ancho de la pantalla;
+  los links quedan en los bordes de arriba y de abajo. (La v1 usaba doble
+  toque: el primero mostraba la foto.)
+- **Acento: el verde de la marca** en su versión sobre oscuro (`--brand` de
+  `globals.css`), para el cursor y el barrido del hover. La v1 usaba un verde
+  flúor elegido por el agente.
+- **roki grande**: 62% del alto en escritorio.
+- **Intro corto y una sola vez**: 2,5 s en vez de 4,4 s, todo acelerado
+  parejo con el ritmo de la mano intacto. Ya no se reescribe al pasarle el
+  mouse; en cambio el ojo sigue al cursor (`followCursor`), con más recorrido
+  hacia la izquierda que hacia la derecha, donde mira en reposo.
 - **Cursor**: un punto que reemplaza la flecha, solo con mouse.
 
 ## Trazo a pulso (`/portada/trazo`)

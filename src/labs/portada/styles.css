@@ -1,12 +1,13 @@
 /*
- * Portada: estética propia del laboratorio. La foto es el contenido; el texto
+ * Portada: estética propia del laboratorio. roki es el contenido; el texto
  * es poco, en Bricolage (la letra de roahoki) y en los bordes de la pantalla.
- * Un solo acento para todo lo interactivo: el cursor y el hover de los links.
+ * Un solo acento para todo lo interactivo, el cursor y el hover de los links:
+ * el verde de la marca en su versión sobre oscuro (`--brand` de globals.css).
  */
 
 :root {
   --portada-text: #eeece3;
-  --portada-accent: #2bff6a;
+  --portada-accent: oklch(0.63 0.18 145);
   --portada-edge: 24px;
   --portada-size: clamp(18px, 1.45vw, 26px);
 }
@@ -77,11 +78,19 @@ html[data-portada-cursor] * {
   opacity: 1;
 }
 
+/* Sin hover no hay adelanto: tampoco se cargan las capturas. */
+@media (hover: none) {
+  .portada-shots {
+    display: none;
+  }
+}
+
+/* La captura es un adelanto, no el contenido: va apagada para que roki y los
+   links se lean encima, también sobre una página clara. */
 .portada-shot img {
-  display: block;
-  width: 100%;
-  height: 100%;
   object-fit: cover;
+  object-position: top center;
+  filter: brightness(0.42) saturate(0.85);
 }
 
 /* ── Texto en los bordes ───────────────────────────────────────────────── */
@@ -108,7 +117,7 @@ html[data-portada-cursor] * {
 .portada-roki svg {
   display: block;
   /* El dibujo incluye el año debajo de roki: roki mide unos tres cuartos. */
-  height: clamp(198px, 44vh, 420px);
+  height: clamp(240px, 62vh, 680px);
   width: auto;
 }
 
@@ -239,8 +248,29 @@ html[data-portada-cursor] * {
     padding: 7px 11px;
   }
 
+  /* En el celular roki baja de la fila del medio y se queda con todo el
+     ancho: al lado de laboratorios y trabajos no cabría grande. */
+  .portada {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    grid-template-rows: auto 1fr auto auto;
+    grid-template-areas:
+      "top-center top-center"
+      "center center"
+      "middle-left middle-right"
+      "bottom-center bottom-right";
+    row-gap: 18px;
+  }
+
+  .portada-roki {
+    padding-inline: 0;
+  }
+
   .portada-roki svg {
-    height: 148px;
+    height: min(58dvh, 125vw);
+  }
+
+  .portada-link[data-spot="bottom-center"] {
+    justify-self: start;
   }
 }
 
