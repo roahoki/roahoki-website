@@ -101,6 +101,12 @@ h1 {
   align-items: center;
 }
 
+/* La función es una sola pantalla: el haz que cruza la sala no la alarga. */
+.cine-projection {
+  height: 100dvh;
+  overflow: hidden;
+}
+
 /* ── La pantalla ───────────────────────────────────────────────────────── */
 
 .cine-screen {
