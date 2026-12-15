@@ -7,21 +7,18 @@ pasa a `/` y el logbook se muda a `/logbook`.
 ## La idea
 
 Sale de estudiar agneagency.com (`project-guide/inspo/agneagency.com.md`): una
-sola pantalla, sin scroll, sobre negro y con los links en los bordes. Apuntar a
-un link muestra a sangre una captura de adónde lleva: la navegación es un
-adelanto.
+sola pantalla, sin scroll, sobre negro y con los links en los bordes.
 
 Al centro, sí o sí, está roki. Empieza desde el primer trazo: la mano de
 Joaquín escribe su R de un solo gesto, con su forma y su ritmo; la R se infla y se
 vuelve roki, se le dibuja el ojo mirando a la derecha, la mano firma el año
-debajo y roki parpadea, todo en unos 2,5 s. Después sigue parpadeando cada
+debajo y roki parpadea, todo en unos 1,2 s. Después sigue parpadeando cada
 tanto y, con mouse, el ojo mira al cursor (`roki-morph.tsx`, con MorphSVG y
 DrawSVG de GSAP).
 
 ## Estado
 
-v2, lista para pasar a `/`. Las fotos son capturas de las páginas a las que
-lleva cada link; se pueden cambiar por fotos de Joaquín cuando las tenga.
+v3, para pasar a `/`: blanco sobre negro, sin fotos ni color.
 
 ## Decisiones
 
@@ -34,7 +31,7 @@ lleva cada link; se pueden cambiar por fotos de Joaquín cuando las tenga.
   dígitos (`digits.ts`) están escritos torcidos a propósito, y cada posición
   tiene su propio giro, tamaño y altura, con la línea subiendo un poco: así no
   se lee como una fuente. El año se arma solo cuando cambie.
-- **Contenido en `content.ts`**: links, destinos y fotos. Trabajos es la
+- **Contenido en `content.ts`**: links y destinos. Trabajos es la
   trayectoria (`/experience`) y contacto es el LinkedIn. "laboratorios" lleva a
   *Soy un fatalista* mientras no haya una página que los junte. La Ventanita no
   se enlaza: sigue siendo sorpresa.
@@ -56,28 +53,24 @@ lleva cada link; se pueden cambiar por fotos de Joaquín cuando las tenga.
   después roki (el círculo retrasaba el inicio y la R geométrica no tenía nada
   que ver con el trazo de roki), y una R cursiva dibujada por el agente, que se
   reemplazó por la de Joaquín.
-- **Fotos: capturas de adónde lleva cada link** (v2), en
-  `public/labs/portada/<id>.jpg` (2560×1440). Laboratorios es la primera
-  historia de *Soy un fatalista*, ya quebrada; trabajos, `/experience`;
-  logbook, el inicio de hoy; instagram, un mosaico con sus tres últimas fotos
-  (sin la interfaz de Instagram, que tapa el perfil con un modal). Contacto no
-  tiene: LinkedIn no muestra nada sin sesión. Van apagadas (`brightness`) para
-  que roki y los links se lean encima. Reemplazan a los degradés de la v1.
-- **Reposo sobre negro**: sin link apuntado no hay foto; roki es lo que se ve.
-- **El cambio de foto es seco**, sin fundido, como pasar de diapositiva.
-- **Celular: un toque entra.** Sin hover no hay adelanto, así que las capturas
-  ni se cargan. roki baja de la fila del medio y toma el ancho de la pantalla;
-  los links quedan en los bordes de arriba y de abajo. (La v1 usaba doble
-  toque: el primero mostraba la foto.)
-- **Acento: el verde de la marca** en su versión sobre oscuro (`--brand` de
-  `globals.css`), para el cursor y el barrido del hover. La v1 usaba un verde
-  flúor elegido por el agente.
+- **Sin fotos ni color** (v3). La v1 tenía degradés de placeholder y la v2
+  capturas de adónde lleva cada link, apagadas detrás de roki: a Joaquín no le
+  gustó ver imágenes en el hover. Tampoco quiso acento (ni el verde flúor de la
+  v1 ni el verde de la marca de la v2): todo es blanco sobre negro.
+- **Hover**: al apuntar un link, los demás se apagan. Es CSS puro (`:has`), así
+  que `Portada` no lleva estado; solo con hover real, para que en el celular no
+  quede nada apagado al volver atrás.
+- **Celular: un toque entra.** roki baja de la fila del medio y toma el ancho
+  de la pantalla; los links quedan en los bordes de arriba y de abajo. (La v1
+  usaba doble toque: el primero mostraba la foto.)
 - **roki grande**: 62% del alto en escritorio.
-- **Intro corto y una sola vez**: 2,5 s en vez de 4,4 s, todo acelerado
-  parejo con el ritmo de la mano intacto. Ya no se reescribe al pasarle el
-  mouse; en cambio el ojo sigue al cursor (`followCursor`), con más recorrido
-  hacia la izquierda que hacia la derecha, donde mira en reposo.
-- **Cursor**: un punto que reemplaza la flecha, solo con mouse.
+- **Intro de 1,2 s, una sola vez**: a Joaquín 4,4 s (v1) y 2,5 s (v2) le
+  parecieron lentos. Todo se acelera parejo y la R conserva el ritmo de su
+  mano. No se reescribe al pasarle el mouse; en cambio el ojo sigue al cursor
+  (`followCursor`), con más recorrido hacia la izquierda que hacia la derecha,
+  donde mira en reposo.
+- **Cursor**: un punto blanco que reemplaza la flecha, solo con mouse. Va con
+  `mix-blend-mode: difference` para no tapar el link que pisa.
 
 ## Trazo a pulso (`/portada/trazo`)
 

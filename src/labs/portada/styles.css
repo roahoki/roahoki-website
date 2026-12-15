@@ -1,13 +1,11 @@
 /*
  * Portada: estética propia del laboratorio. roki es el contenido; el texto
  * es poco, en Bricolage (la letra de roahoki) y en los bordes de la pantalla.
- * Un solo acento para todo lo interactivo, el cursor y el hover de los links:
- * el verde de la marca en su versión sobre oscuro (`--brand` de globals.css).
+ * Sin color: blanco sobre negro. Apuntar a un link apaga los demás.
  */
 
 :root {
   --portada-text: #eeece3;
-  --portada-accent: oklch(0.63 0.18 145);
   --portada-edge: 24px;
   --portada-size: clamp(18px, 1.45vw, 26px);
 }
@@ -32,10 +30,6 @@ html[data-portada-cursor] * {
 }
 
 .portada {
-  position: relative;
-  /* Contexto propio para que las fotos (z-index -1) queden detrás del texto
-     y no detrás del fondo de la página. */
-  isolation: isolate;
   height: 100dvh;
   display: grid;
   grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
@@ -51,46 +45,6 @@ html[data-portada-cursor] * {
   line-height: 1;
   letter-spacing: -0.015em;
   color: var(--portada-text);
-}
-
-/* Un velo de sombra para que el texto se lea sobre cualquier foto. Va en cada
-   texto y no en el contenedor, que también envuelve las fotos. */
-.portada-link {
-  filter: drop-shadow(0 0 18px rgb(0 0 0 / 0.35));
-}
-
-/* ── Fotos ─────────────────────────────────────────────────────────────── */
-
-.portada-shots {
-  position: absolute;
-  inset: 0;
-  z-index: -1;
-}
-
-.portada-shot {
-  position: absolute;
-  inset: 0;
-  opacity: 0;
-}
-
-/* El cambio es seco, sin fundido: como pasar de diapositiva. */
-.portada-shot[data-visible] {
-  opacity: 1;
-}
-
-/* Sin hover no hay adelanto: tampoco se cargan las capturas. */
-@media (hover: none) {
-  .portada-shots {
-    display: none;
-  }
-}
-
-/* La captura es un adelanto, no el contenido: va apagada para que roki y los
-   links se lean encima, también sobre una página clara. */
-.portada-shot img {
-  object-fit: cover;
-  object-position: top center;
-  filter: brightness(0.42) saturate(0.85);
 }
 
 /* ── Texto en los bordes ───────────────────────────────────────────────── */
@@ -111,7 +65,6 @@ html[data-portada-cursor] * {
   align-self: center;
   justify-self: center;
   padding-inline: 2vw;
-  filter: drop-shadow(0 0 24px rgb(0 0 0 / 0.35));
 }
 
 .portada-roki svg {
@@ -142,33 +95,32 @@ html[data-portada-cursor] * {
 }
 
 .portada-link {
-  color: transparent;
+  color: var(--portada-text);
   text-decoration: none;
   white-space: nowrap;
-  /* El color del hover barre el texto de izquierda a derecha. */
-  background-image: linear-gradient(
-    to right,
-    var(--portada-accent) 50%,
-    var(--portada-text) 50%
-  );
-  background-size: 200% 100%;
-  background-position: 100% 0;
-  -webkit-background-clip: text;
-  background-clip: text;
 }
 
-.portada-link[data-active] {
-  background-position: 0 0;
+/* Al apuntar uno, los demás se apagan. Solo con hover real: en el celular el
+   toque entra directo y no debe dejar nada apagado al volver atrás. */
+@media (hover: hover) {
+  .portada-nav:has(.portada-link:hover) .portada-link:not(:hover) {
+    opacity: 0.28;
+  }
+}
+
+.portada-nav:has(.portada-link:focus-visible)
+  .portada-link:not(:focus-visible) {
+  opacity: 0.28;
 }
 
 .portada-link:focus-visible {
-  outline: 2px solid var(--portada-accent);
+  outline: 2px solid var(--portada-text);
   outline-offset: 6px;
 }
 
 @media (prefers-reduced-motion: no-preference) {
   .portada-link {
-    transition: background-position 0.25s cubic-bezier(0, 0, 0.23, 1);
+    transition: opacity 0.18s cubic-bezier(0, 0, 0.23, 1);
   }
 }
 
@@ -207,6 +159,8 @@ html[data-portada-cursor] * {
   z-index: 10;
   pointer-events: none;
   opacity: 0;
+  /* Blanco sobre blanco no se vería: invierte lo que pisa. */
+  mix-blend-mode: difference;
 }
 
 .portada-cursor[data-visible] {
@@ -218,7 +172,7 @@ html[data-portada-cursor] * {
   width: 12px;
   height: 12px;
   border-radius: 999px;
-  background: var(--portada-accent);
+  background: var(--portada-text);
   transform: translate(-50%, -50%);
 }
 
@@ -324,8 +278,8 @@ html[data-portada-cursor] * {
 
 .trazo-button[data-active] {
   color: #050505;
-  background: var(--portada-accent);
-  border-color: var(--portada-accent);
+  background: var(--portada-text);
+  border-color: var(--portada-text);
 }
 
 .trazo-button:disabled {

@@ -50,20 +50,22 @@ const VIEWBOX = {
 };
 
 /*
- * El intro entero dura unos 2,5 s: quien entra seguido no tiene que esperar.
- * Todo se acelera parejo, sin perder el ritmo de la mano de Joaquín.
+ * El intro entero dura unos 1,2 s: un gesto rápido, no una espera. Todo se
+ * acelera parejo, sin perder el ritmo de la mano de Joaquín.
  */
-/** Cuánto tarda la mano en escribir la R: un poco más rápido que la suya. */
-const WRITE_R = R_DURATION * 0.75;
+/** Cuánto tarda la mano en escribir la R: casi tres veces más rápido. */
+const WRITE_R = R_DURATION * 0.4;
 /** Lo que se queda la R en pantalla antes de volverse roki. */
-const HOLD = 0.12;
+const HOLD = 0.04;
 /** Lo que tarda la R en inflarse hasta ser roki. */
-const MORPH = 0.7;
+const MORPH = 0.4;
+/** Lo que tarda en dibujarse el ojo. */
+const DRAW_EYE = 0.18;
 /**
  * Cuánto tarda en escribirse el año, en segundos. El de Joaquín, con mouse,
- * tomó 5 s: se pasa a una firma de 0,9 s sin perder su ritmo.
+ * tomó 5 s: se pasa a una firma de 0,4 s sin perder su ritmo.
  */
-const WRITE_YEAR = { hand: 0.9, drawn: 0.6 } as const;
+const WRITE_YEAR = { hand: 0.4, drawn: 0.35 } as const;
 
 /*
  * El ojo sigue al cursor. Se mueve dentro de la cabeza: hacia la izquierda
@@ -365,11 +367,11 @@ function play(el: HTMLElement, handYear: HandYear | undefined) {
         { drawSVG: "0%" },
         {
           drawSVG: "100%",
-          duration: 0.3,
+          duration: DRAW_EYE,
           ease: "power2.out",
           clearProps: undash,
         },
-        `morph+=${MORPH - 0.1}`,
+        `morph+=${MORPH - 0.08}`,
       )
       .set(eye, { autoAlpha: 1 }, "<0.03")
       // 4. La mano firma el año debajo, mientras se termina de dibujar el ojo.
@@ -378,10 +380,10 @@ function play(el: HTMLElement, handYear: HandYear | undefined) {
           duration: handYear ? WRITE_YEAR.hand : WRITE_YEAR.drawn,
           ease: "sine.inOut",
         }),
-        "<0.1",
+        "<0.05",
       )
       .set(digits, { clearProps: undash })
       // 5. roki parpadea: está vivo.
-      .add(blink(eye), "+=0.12")
+      .add(blink(eye), "+=0.08")
   );
 }
