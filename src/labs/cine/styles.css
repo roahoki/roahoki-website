@@ -1,0 +1,781 @@
+/*
+ * Cine: la estética propia del laboratorio. Una sala a oscuras y la luz del
+ * proyector, cálida, como único color. Títulos en Instrument Serif, rótulos y
+ * créditos en IBM Plex Mono.
+ *
+ * La pantalla es un contenedor (`container-type: size`): todo lo que se
+ * proyecta se mide en `cqi`/`cqh`, así escala con la pantalla y no con la
+ * ventana.
+ */
+
+:root {
+  --cine-black: #070707;
+  --cine-screen: #0c0b0a;
+  --cine-light: #efe9dc;
+  --cine-soft: #cfc8b9;
+  --cine-dim: #8b867c;
+  --cine-line: rgb(239 233 220 / 0.09);
+  --cine-serif: var(--cine-font-serif), Georgia, serif;
+  --cine-mono: var(--cine-font-mono), ui-monospace, monospace;
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html,
+body {
+  margin: 0;
+  background: var(--cine-black);
+  color: var(--cine-light);
+  font-family: var(--cine-mono);
+}
+
+a {
+  color: inherit;
+}
+
+p,
+h1 {
+  margin: 0;
+  font-weight: 400;
+}
+
+/* ── La sala ───────────────────────────────────────────────────────────── */
+
+.cine-lobby,
+.cine-projection {
+  min-height: 100dvh;
+  display: flex;
+  flex-direction: column;
+  overflow-x: clip;
+}
+
+.cine-marquee {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 20px 28px;
+  font-size: 11px;
+  text-transform: uppercase;
+  letter-spacing: 0.18em;
+  color: var(--cine-dim);
+}
+
+.cine-marquee a {
+  text-decoration: none;
+}
+
+.cine-marquee a:hover {
+  color: var(--cine-light);
+}
+
+.cine-house-links {
+  display: flex;
+  gap: 18px;
+}
+
+.cine-now {
+  color: var(--cine-soft);
+  text-align: center;
+}
+
+.cine-timecode {
+  font-variant-numeric: tabular-nums;
+}
+
+.cine-hall {
+  --screen-w: min(88vw, calc(52dvh * 2.39));
+  position: relative;
+  display: flex;
+  justify-content: center;
+  padding: 1vh 4vw 0;
+}
+
+.cine-projection .cine-hall {
+  --screen-w: min(94vw, calc((100dvh - 150px) * 2.39));
+  flex: 1;
+  align-items: center;
+}
+
+/* ── La pantalla ───────────────────────────────────────────────────────── */
+
+.cine-screen {
+  position: relative;
+  z-index: 1;
+  container-type: size;
+  width: var(--screen-w);
+  aspect-ratio: 2.39 / 1;
+  overflow: hidden;
+  background: var(--cine-screen);
+  border-radius: 2px;
+  /* La luz que se derrama de la pantalla hacia la sala. */
+  box-shadow:
+    0 0 0 1px rgb(239 233 220 / 0.05),
+    0 40px 180px -30px rgb(239 233 220 / 0.14);
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+.cine-projection .cine-screen {
+  cursor: pointer;
+}
+
+/* Viñeta: las esquinas de la proyección siempre caen un poco. */
+.cine-screen::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  pointer-events: none;
+  background: radial-gradient(
+    ellipse at center,
+    transparent 58%,
+    rgb(0 0 0 / 0.5)
+  );
+}
+
+.cine-screen-content {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  display: grid;
+  place-items: center;
+}
+
+/* El haz del proyector, desde atrás de la sala hasta la pantalla. */
+.cine-beam {
+  position: absolute;
+  top: 100%;
+  left: 50%;
+  width: var(--screen-w);
+  height: 70vh;
+  transform: translateX(-50%);
+  pointer-events: none;
+  clip-path: polygon(0 0, 100% 0, 51% 100%, 49% 100%);
+  background: linear-gradient(
+    to top,
+    rgb(239 233 220 / 0.07),
+    rgb(239 233 220 / 0.012)
+  );
+}
+
+.cine-projection .cine-beam {
+  top: auto;
+  bottom: -40vh;
+  height: 40vh;
+  clip-path: polygon(49% 100%, 51% 100%, 100% 0, 0 0);
+}
+
+/* ── Grano y parpadeo ──────────────────────────────────────────────────── */
+
+.cine-grain {
+  position: absolute;
+  inset: -50%;
+  z-index: 3;
+  pointer-events: none;
+  opacity: 0.08;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='220'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 1 0 0 0 0 1 0 0 0 0 1 0 0 0 .7 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+}
+
+.cine-grain::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: var(--cine-light);
+  opacity: 0;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .cine-grain {
+    animation: cine-grain 0.42s steps(5) infinite;
+  }
+
+  .cine-grain::after {
+    animation: cine-flicker 3.7s steps(1) infinite;
+  }
+
+  /* El cuadro no queda quieto del todo en la ventanilla del proyector. */
+  .cine-screen-content {
+    animation: cine-weave 0.3s steps(2) infinite;
+  }
+
+  /* Cada corte de escena: un empalme que destella un cuadro. */
+  .cine-cut {
+    animation:
+      cine-cut 0.2s ease-out,
+      cine-weave 0.3s steps(2) infinite;
+  }
+}
+
+@keyframes cine-grain {
+  0% {
+    transform: translate(0, 0);
+  }
+  20% {
+    transform: translate(-7%, 4%);
+  }
+  40% {
+    transform: translate(5%, -6%);
+  }
+  60% {
+    transform: translate(-3%, -8%);
+  }
+  80% {
+    transform: translate(8%, 3%);
+  }
+}
+
+@keyframes cine-flicker {
+  0%,
+  100% {
+    opacity: 0;
+  }
+  7% {
+    opacity: 0.25;
+  }
+  8% {
+    opacity: 0;
+  }
+  41% {
+    opacity: 0.12;
+  }
+  42% {
+    opacity: 0;
+  }
+  77% {
+    opacity: 0.3;
+  }
+  78% {
+    opacity: 0;
+  }
+}
+
+@keyframes cine-weave {
+  50% {
+    transform: translate(0.35px, -0.45px);
+  }
+}
+
+@keyframes cine-cut {
+  from {
+    filter: brightness(2.4) contrast(0.7);
+  }
+  to {
+    filter: none;
+  }
+}
+
+/* ── Lo que se proyecta ────────────────────────────────────────────────── */
+
+.cine-title-card {
+  padding: 0 7cqi;
+  text-align: center;
+}
+
+.cine-eyebrow {
+  font-size: max(10px, 1.05cqi);
+  text-transform: uppercase;
+  letter-spacing: 0.32em;
+  color: var(--cine-dim);
+}
+
+.cine-eyebrow--foot {
+  margin-top: 4cqh;
+}
+
+.cine-title {
+  margin: 0.12em 0 0.18em;
+  font-family: var(--cine-serif);
+  font-size: 11cqi;
+  line-height: 0.92;
+  letter-spacing: -0.02em;
+}
+
+.cine-title--house {
+  font-size: 15cqi;
+  font-style: italic;
+}
+
+.cine-logline {
+  max-width: 62cqi;
+  margin: 0 auto;
+  font-family: var(--cine-serif);
+  font-style: italic;
+  font-size: max(15px, 2.2cqi);
+  line-height: 1.25;
+  color: var(--cine-soft);
+}
+
+.cine-frame {
+  object-fit: cover;
+}
+
+.cine-frame[data-fit="contain"] {
+  object-fit: contain;
+}
+
+.cine-frame--poster {
+  filter: brightness(0.55) saturate(0.8);
+}
+
+.cine-subtitle {
+  position: absolute;
+  left: 50%;
+  bottom: 7cqh;
+  z-index: 1;
+  width: max-content;
+  max-width: 84cqi;
+  transform: translateX(-50%);
+  text-align: center;
+  font-family: var(--cine-serif);
+  font-style: italic;
+  font-size: max(16px, 2.5cqi);
+  line-height: 1.2;
+  color: #f6f1e6;
+  text-shadow:
+    0 1px 2px #000,
+    0 0 22px rgb(0 0 0 / 0.85);
+}
+
+.cine-roki {
+  height: 64cqh;
+  color: var(--cine-light);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .cine-roki path {
+    stroke-dasharray: 1;
+    stroke-dashoffset: 1;
+    animation: cine-draw 0.5s cubic-bezier(0.6, 0, 0.3, 1) forwards;
+  }
+
+  .cine-roki [data-part="head"] {
+    animation-duration: 0.85s;
+    animation-delay: 0.3s;
+  }
+
+  .cine-roki [data-part="eye"] {
+    animation:
+      cine-draw 0.3s ease-out 1.1s forwards,
+      cine-blink 4.2s ease-in 2s infinite;
+    transform-box: fill-box;
+    transform-origin: 50% 55%;
+  }
+}
+
+@keyframes cine-draw {
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+
+@keyframes cine-blink {
+  0%,
+  94%,
+  100% {
+    transform: scaleY(1);
+  }
+  97% {
+    transform: scaleY(0.08);
+  }
+}
+
+.cine-video {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  border: 0;
+}
+
+.cine-play,
+.cine-controls button {
+  font: inherit;
+  color: var(--cine-light);
+  background: rgb(0 0 0 / 0.35);
+  border: 1px solid rgb(239 233 220 / 0.35);
+  border-radius: 999px;
+  cursor: pointer;
+}
+
+.cine-play {
+  position: relative;
+  z-index: 1;
+  padding: 0.9em 1.6em;
+  font-size: max(11px, 1.1cqi);
+  text-transform: uppercase;
+  letter-spacing: 0.24em;
+}
+
+.cine-play:hover {
+  background: var(--cine-light);
+  color: var(--cine-black);
+}
+
+/* Intertítulo, como en el cine mudo: un marco doble y la frase al centro. */
+.cine-intertitle {
+  position: absolute;
+  inset: 7cqh 6cqi;
+  display: grid;
+  place-items: center;
+  border: 3px double rgb(239 233 220 / 0.35);
+}
+
+.cine-intertitle p {
+  max-width: 64cqi;
+  padding: 0 4cqi;
+  text-align: center;
+  font-family: var(--cine-serif);
+  font-style: italic;
+  font-size: max(20px, 4.2cqi);
+  line-height: 1.15;
+}
+
+/* Los créditos suben y se asientan al centro de la pantalla. */
+.cine-credits {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  mask-image: linear-gradient(transparent, #000 12%, #000 88%, transparent);
+}
+
+.cine-credits-roll {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 100%;
+  display: flex;
+  flex-direction: column;
+  gap: 4.5cqh;
+  text-align: center;
+  transform: translateY(calc(-50% - 50cqh));
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .cine-credits-roll {
+    animation: cine-roll var(--roll, 8s) linear both;
+  }
+}
+
+@keyframes cine-roll {
+  from {
+    transform: translateY(0);
+  }
+  to {
+    transform: translateY(calc(-50% - 50cqh));
+  }
+}
+
+.cine-credit-role {
+  margin-bottom: 0.6em;
+  font-size: max(10px, 1cqi);
+  text-transform: uppercase;
+  letter-spacing: 0.3em;
+  color: var(--cine-dim);
+}
+
+.cine-credit-name {
+  font-family: var(--cine-serif);
+  font-size: max(17px, 2.7cqi);
+  line-height: 1.2;
+}
+
+.cine-fin {
+  display: grid;
+  justify-items: center;
+  gap: 4cqh;
+}
+
+.cine-fin-word {
+  font-family: var(--cine-serif);
+  font-style: italic;
+  font-size: 15cqi;
+  line-height: 0.9;
+}
+
+.cine-fin-links {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 1.2em 2.4em;
+  padding: 0 4cqi;
+  font-size: max(11px, 1.1cqi);
+  text-transform: uppercase;
+  letter-spacing: 0.2em;
+}
+
+.cine-fin-links a {
+  text-underline-offset: 0.4em;
+  text-decoration-color: rgb(239 233 220 / 0.35);
+}
+
+.cine-fin-links a:first-child {
+  text-decoration-color: var(--cine-light);
+}
+
+/* ── La cuenta regresiva ───────────────────────────────────────────────── */
+
+.cine-leader {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  display: grid;
+  place-items: center;
+  padding: 0;
+  font: inherit;
+  color: var(--cine-light);
+  background: #1a1917;
+  border: 0;
+  cursor: pointer;
+}
+
+.cine-leader-cross::before,
+.cine-leader-cross::after {
+  content: "";
+  position: absolute;
+  background: rgb(239 233 220 / 0.3);
+}
+
+.cine-leader-cross::before {
+  left: 0;
+  right: 0;
+  top: 50%;
+  height: 1px;
+}
+
+.cine-leader-cross::after {
+  top: 0;
+  bottom: 0;
+  left: 50%;
+  width: 1px;
+}
+
+.cine-leader-ring {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: 70cqh;
+  aspect-ratio: 1;
+  transform: translate(-50%, -50%);
+  border: 2px solid rgb(239 233 220 / 0.7);
+  border-radius: 50%;
+  box-shadow:
+    0 0 0 2.5cqh #1a1917,
+    0 0 0 calc(2.5cqh + 1.5px) rgb(239 233 220 / 0.4);
+}
+
+.cine-leader-sweep {
+  position: absolute;
+  left: 50%;
+  top: 0;
+  width: 2px;
+  height: 50%;
+  margin-left: -1px;
+  background: var(--cine-light);
+  transform-origin: 50% 100%;
+  animation: cine-sweep 0.34s linear forwards;
+}
+
+@keyframes cine-sweep {
+  from {
+    transform: rotate(0deg);
+  }
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+.cine-leader-number {
+  position: relative;
+  font-family: var(--cine-serif);
+  font-size: 46cqh;
+  line-height: 1;
+  /* Los números de la serif bajan de la línea: se suben al centro del aro. */
+  transform: translateY(-0.2em);
+}
+
+/* ── La cartelera ──────────────────────────────────────────────────────── */
+
+.cine-bill {
+  position: relative;
+  z-index: 1;
+  width: min(880px, 100%);
+  margin: 5vh auto 0;
+  padding: 0 24px;
+  list-style: none;
+}
+
+.cine-bill-row {
+  display: grid;
+  grid-template-columns: 3ch 1fr auto;
+  align-items: baseline;
+  gap: 20px;
+  padding: 14px 0;
+  border-bottom: 1px solid var(--cine-line);
+  text-decoration: none;
+}
+
+.cine-bill-number,
+.cine-bill-meta {
+  font-size: 11px;
+  text-transform: uppercase;
+  letter-spacing: 0.18em;
+  color: var(--cine-dim);
+}
+
+.cine-bill-title {
+  font-family: var(--cine-serif);
+  font-size: clamp(26px, 3.4vw, 40px);
+  line-height: 1;
+}
+
+@media (hover: hover) {
+  .cine-bill:has(.cine-bill-row:hover) .cine-bill-row:not(:hover) {
+    opacity: 0.3;
+  }
+}
+
+.cine-bill:has(.cine-bill-row:focus-visible)
+  .cine-bill-row:not(:focus-visible) {
+  opacity: 0.3;
+}
+
+.cine-bill-row:focus-visible {
+  outline: none;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .cine-bill-row {
+    transition: opacity 0.18s ease-out;
+  }
+}
+
+/* ── Las butacas y las luces ───────────────────────────────────────────── */
+
+.cine-seats {
+  position: relative;
+  height: 15vh;
+  min-height: 90px;
+  margin-top: auto;
+  padding-top: 4vh;
+  pointer-events: none;
+}
+
+.cine-seat-row {
+  position: absolute;
+  left: 0;
+  bottom: 0;
+  width: 100%;
+  height: 72%;
+  fill: #0f0e0d;
+}
+
+.cine-seat-row[data-row="1"] {
+  height: 100%;
+  bottom: -18%;
+  left: -2.5%;
+  width: 105%;
+  fill: #151412;
+  stroke: rgb(239 233 220 / 0.05);
+  stroke-width: 1;
+}
+
+.cine-lights {
+  position: fixed;
+  inset: 0;
+  z-index: 10;
+  pointer-events: none;
+  background: var(--cine-black);
+  opacity: 0;
+  transition: opacity 0.38s ease-in;
+}
+
+.cine-lights[data-down] {
+  opacity: 1;
+}
+
+/* ── Controles de la función ───────────────────────────────────────────── */
+
+.cine-controls {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 24px;
+  padding: 16px;
+  font-size: 11px;
+  text-transform: uppercase;
+  letter-spacing: 0.18em;
+  color: var(--cine-dim);
+}
+
+.cine-controls button {
+  width: 44px;
+  height: 32px;
+  font-size: 14px;
+}
+
+.cine-controls button:disabled {
+  opacity: 0.25;
+  cursor: default;
+}
+
+/* ── Celular: una pantalla vertical ────────────────────────────────────── */
+
+@media (max-aspect-ratio: 1 / 1) {
+  .cine-marquee {
+    padding: 16px;
+    font-size: 10px;
+  }
+
+  .cine-house-links {
+    gap: 12px;
+  }
+
+  .cine-hall {
+    --screen-w: calc(100vw - 32px);
+    padding: 0 16px;
+  }
+
+  .cine-screen--lobby {
+    aspect-ratio: 16 / 10;
+  }
+
+  .cine-projection .cine-hall {
+    --screen-w: min(calc(100vw - 32px), calc((100dvh - 150px) * 0.75));
+  }
+
+  .cine-projection .cine-screen {
+    aspect-ratio: 3 / 4;
+  }
+
+  .cine-title {
+    font-size: 15cqi;
+  }
+
+  .cine-logline {
+    max-width: none;
+  }
+
+  .cine-bill {
+    padding: 0 16px;
+  }
+
+  .cine-bill-row {
+    grid-template-columns: 3ch 1fr;
+    gap: 4px 14px;
+  }
+
+  .cine-bill-meta {
+    grid-column: 2;
+  }
+
+  .cine-now {
+    display: none;
+  }
+}
