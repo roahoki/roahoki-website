@@ -49,22 +49,41 @@ const VIEWBOX = {
   height: YEAR_TOP + DIGIT_CELL.height * YEAR_SCALE * 1.1 + 17 - MARK_VIEWBOX.y,
 };
 
+/*
+ * El intro entero dura unos 1,2 s: un gesto rápido, no una espera. Todo se
+ * acelera parejo, sin perder el ritmo de la mano de Joaquín.
+ */
+/** Cuánto tarda la mano en escribir la R: casi tres veces más rápido. */
+const WRITE_R = R_DURATION * 0.4;
 /** Lo que se queda la R en pantalla antes de volverse roki. */
-const HOLD = 0.35;
+const HOLD = 0.04;
 /** Lo que tarda la R en inflarse hasta ser roki. */
-const MORPH = 1.05;
+const MORPH = 0.4;
+/** Lo que tarda en dibujarse el ojo. */
+const DRAW_EYE = 0.18;
 /**
  * Cuánto tarda en escribirse el año, en segundos. El de Joaquín, con mouse,
- * tomó 5 s: se pasa a una firma de 1,8 s sin perder su ritmo.
+ * tomó 5 s: se pasa a una firma de 0,4 s sin perder su ritmo.
  */
-const WRITE_YEAR = { hand: 1.8, drawn: 0.8 } as const;
+const WRITE_YEAR = { hand: 0.4, drawn: 0.35 } as const;
+
+/*
+ * El ojo sigue al cursor. Se mueve dentro de la cabeza: hacia la izquierda
+ * tiene más lugar que hacia la derecha, donde ya está mirando en reposo.
+ */
+const FINE_POINTER = "(hover: hover) and (pointer: fine)";
+/** El centro del ojo en reposo, en unidades de roki. */
+const EYE_CENTER = { x: 303, y: 168 };
+/** Cuánto se corre el ojo hacia cada lado, en unidades de roki. */
+const EYE_REACH = { left: 58, right: 20, up: 40, down: 42 };
+/** A cuántos píxeles del ojo el cursor ya lo lleva al borde. */
+const EYE_FULL_AT = 320;
 
 /**
  * roki al centro de la portada. Empieza desde el primer trazo: la mano de
  * Joaquín escribe su R de un solo gesto, la R se infla y se vuelve roki, se le
  * dibuja el ojo mirando a la derecha, la mano firma el año debajo y roki
- * parpadea. Después
- * sigue parpadeando cada tanto, y con el mouse encima se vuelve a escribir.
+ * parpadea. Después sigue parpadeando cada tanto y, con mouse, mira al cursor.
  *
  * El HTML del servidor trae a roki entero: es lo que se ve sin JS o con
  * movimiento reducido (sin parpadeo tampoco).
@@ -77,8 +96,9 @@ export function RokiMorph({ year }: { year: number }) {
   const yearLeft = MARK_CENTER_X - yearWidth / 2;
 
   const root = useRef<HTMLDivElement>(null);
-  const intro = useRef<gsap.core.Timeline | null>(null);
   const idle = useRef<gsap.core.Tween | null>(null);
+  // El ojo sigue al cursor recién cuando terminó de dibujarse.
+  const following = useRef(false);
 
   // Versiones simples, para llamar desde dentro del contexto de useGSAP.
   // Desde un callback de GSAP o un evento se usan las `safe`: llamar una
@@ -91,11 +111,9 @@ export function RokiMorph({ year }: { year: number }) {
     });
   }
 
-  function start(el: HTMLElement) {
-    idle.current?.kill();
-    const timeline = play(el, handYear);
-    timeline?.eventCallback("onComplete", safeScheduleBlink);
-    intro.current = timeline;
+  function settle() {
+    following.current = true;
+    scheduleBlink();
   }
 
   const { contextSafe } = useGSAP(
@@ -105,9 +123,18 @@ export function RokiMorph({ year }: { year: number }) {
         const el = root.current;
         if (!el) return;
         gsap.set(el, { visibility: "visible" });
-        if (performance.now() > REVEAL_DEADLINE_MS) scheduleBlink();
-        else start(el);
-        return () => idle.current?.kill();
+        if (performance.now() > REVEAL_DEADLINE_MS) settle();
+        else play(el, handYear)?.eventCallback("onComplete", safeSettle);
+        // Después del intro: `play` mata los tweens del ojo, y con ellos los
+        // de la mirada si ya existieran.
+        const stopFollowing = window.matchMedia(FINE_POINTER).matches
+          ? followCursor(el, following)
+          : undefined;
+        return () => {
+          idle.current?.kill();
+          stopFollowing?.();
+          following.current = false;
+        };
       });
     },
     { scope: root },
@@ -116,21 +143,10 @@ export function RokiMorph({ year }: { year: number }) {
   // El parpadeo se reprograma desde callbacks de GSAP, fuera del contexto:
   // `contextSafe` lo mete adentro para que se limpie al desmontar.
   const safeScheduleBlink = contextSafe(scheduleBlink);
-
-  const replay = contextSafe((event: React.PointerEvent) => {
-    if (event.pointerType !== "mouse") return;
-    if (!window.matchMedia(MOTION_OK).matches) return;
-    if (!root.current || intro.current?.isActive()) return;
-    start(root.current);
-  });
+  const safeSettle = contextSafe(settle);
 
   return (
-    <div
-      ref={root}
-      className="portada-roki"
-      data-motion="roki"
-      onPointerEnter={replay}
-    >
+    <div ref={root} className="portada-roki" data-motion="roki">
       <svg
         xmlns="http://www.w3.org/2000/svg"
         viewBox={viewBoxAttr(VIEWBOX)}
@@ -199,6 +215,49 @@ function lengthOf(path: SVGPathElement, fallback: number) {
   }
 }
 
+/**
+ * El ojo mira hacia el cursor: se corre dentro de la cabeza en su dirección,
+ * más cuanto más lejos esté, hasta su borde. Si el cursor sale de la ventana,
+ * vuelve a mirar a la derecha. Devuelve con qué dejar de seguirlo.
+ */
+function followCursor(
+  el: HTMLElement,
+  following: { current: boolean },
+): () => void {
+  const svg = el.querySelector("svg");
+  const eye = el.querySelector("[data-part=eye]");
+  if (!svg || !eye) return () => {};
+
+  const toX = gsap.quickTo(eye, "x", { duration: 0.45, ease: "power3.out" });
+  const toY = gsap.quickTo(eye, "y", { duration: 0.45, ease: "power3.out" });
+
+  function look(event: PointerEvent) {
+    if (!following.current || !svg || event.pointerType !== "mouse") return;
+    // Dónde queda el ojo en reposo en la pantalla, sin contar su corrimiento.
+    const box = svg.getBoundingClientRect();
+    const scale = box.height / VIEWBOX.height;
+    const dx = event.clientX - (box.left + (EYE_CENTER.x - VIEWBOX.x) * scale);
+    const dy = event.clientY - (box.top + (EYE_CENTER.y - VIEWBOX.y) * scale);
+    const distance = Math.hypot(dx, dy) || 1;
+    const pull = Math.min(1, distance / EYE_FULL_AT);
+    const nx = (dx / distance) * pull;
+    const ny = (dy / distance) * pull;
+    toX(nx * (nx < 0 ? EYE_REACH.left : EYE_REACH.right));
+    toY(ny * (ny < 0 ? EYE_REACH.up : EYE_REACH.down));
+  }
+  function rest() {
+    toX(0);
+    toY(0);
+  }
+
+  window.addEventListener("pointermove", look);
+  document.documentElement.addEventListener("pointerleave", rest);
+  return () => {
+    window.removeEventListener("pointermove", look);
+    document.documentElement.removeEventListener("pointerleave", rest);
+  };
+}
+
 function blink(eye: Element) {
   return gsap.to(eye, {
     scaleY: 0.08,
@@ -228,7 +287,7 @@ function play(el: HTMLElement, handYear: HandYear | undefined) {
   gsap.set(shoulder, { morphSVG: R_STEM, autoAlpha: 1 });
   gsap.set(head, { morphSVG: R_MAIN, autoAlpha: 0 });
   gsap.set([shoulder, head], { drawSVG: "0%" });
-  gsap.set(eye, { autoAlpha: 0, scaleY: 1 });
+  gsap.set(eye, { autoAlpha: 0, scaleY: 1, x: 0, y: 0 });
   gsap.set(digits, { autoAlpha: 0, drawSVG: "0%" });
   gsap.set(body, { scale: 1, transformOrigin: "50% 60%" });
 
@@ -274,7 +333,7 @@ function play(el: HTMLElement, handYear: HandYear | undefined) {
       // 1. Una mano escribe la R de un solo gesto, desde el primer trazo.
       .add(
         pen.tweenFromTo(0, pen.duration(), {
-          duration: R_DURATION,
+          duration: WRITE_R,
           ease: rhythmEase(R_RHYTHM),
         }),
       )
@@ -308,23 +367,23 @@ function play(el: HTMLElement, handYear: HandYear | undefined) {
         { drawSVG: "0%" },
         {
           drawSVG: "100%",
-          duration: 0.42,
+          duration: DRAW_EYE,
           ease: "power2.out",
           clearProps: undash,
         },
-        `morph+=${MORPH - 0.12}`,
+        `morph+=${MORPH - 0.08}`,
       )
       .set(eye, { autoAlpha: 1 }, "<0.03")
-      // 4. La mano firma el año debajo.
+      // 4. La mano firma el año debajo, mientras se termina de dibujar el ojo.
       .add(
         signature.tweenFromTo(0, signature.duration(), {
           duration: handYear ? WRITE_YEAR.hand : WRITE_YEAR.drawn,
           ease: "sine.inOut",
         }),
-        "+=0.05",
+        "<0.05",
       )
       .set(digits, { clearProps: undash })
       // 5. roki parpadea: está vivo.
-      .add(blink(eye), "+=0.25")
+      .add(blink(eye), "+=0.08")
   );
 }

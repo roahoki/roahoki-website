@@ -8,12 +8,6 @@ import { Portada } from "./portada";
 import { RokiMorph } from "./roki-morph";
 import { TracePad } from "./trace-pad";
 
-function visibleShot(container: HTMLElement) {
-  const shots = container.querySelectorAll(".portada-shot[data-visible]");
-  expect(shots).toHaveLength(1);
-  return shots[0].querySelector("img")?.getAttribute("src");
-}
-
 afterEach(() => {
   vi.restoreAllMocks();
 });
@@ -35,19 +29,17 @@ describe("Portada", () => {
     }
   });
 
-  it("apuntar a un link muestra su foto y salir vuelve a la de reposo", () => {
+  it("no muestra imágenes y un link entra directo", () => {
     mockMotion(false);
     const { container } = render(
       <Portada center={<RokiMorph year={2026} />} />,
     );
+    expect(container.querySelector("img")).toBeNull();
+
     const [first] = links;
     const anchor = screen.getByRole("link", { name: first.label });
-
-    expect(visibleShot(container)).toContain("reposo");
-    fireEvent.focus(anchor);
-    expect(visibleShot(container)).toBe(first.shot.desktop);
-    fireEvent.blur(anchor);
-    expect(visibleShot(container)).toContain("reposo");
+    // El click no se cancela: el navegador sigue el link.
+    expect(fireEvent.click(anchor)).toBe(true);
   });
 
   it("también se renderiza con movimiento", () => {
