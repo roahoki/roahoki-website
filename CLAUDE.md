@@ -26,7 +26,7 @@ Este archivo son **las reglas**. El *por qué* vive en `project-guide/`:
 
 | | Núcleo | Laboratorios |
 | --- | --- | --- |
-| Qué es | Notas, panel `/admin`, datos, autenticación, `/cumple`, `/stats` y las páginas de `(site)` | Experimentos artísticos: el portafolio como cine, *Soy un fatalista* y los que vengan |
+| Qué es | Notas, panel `/admin`, datos, autenticación, `/cumple`, `/stats` y las páginas de `(site)` | Experimentos artísticos: la portada, *Soy un fatalista* y los que vengan |
 | Estética | La marca de roahoki (brand book) | Libre: cada laboratorio decide la suya |
 | Revisión | Joaquín revisa cada PR | Se mergea sola con la CI en verde |
 | Tests | Toda PR con código lleva sus tests | Basta un test que renderice la página sin romperse |
@@ -228,7 +228,7 @@ títulos, commits ni documentación. Se usan dos puntos, comas o paréntesis.
 ## Rutas
 
 - **El sitio es solo en español y sin prefijo de idioma.** Las rutas son
-  literales (`/projects`, `/cine`). No se reintroduce i18n.
+  literales (`/projects`, `/portada`). No se reintroduce i18n.
 - **Cada raíz del árbol trae su propio layout.** No hay `src/app/layout.tsx`
   porque cada raíz resuelve su tema por su cuenta:
   - `(brand)`: el home (que hoy es el logbook) y `/logbook/[slug]`, con la
@@ -236,7 +236,7 @@ títulos, commits ni documentación. Se usan dos puntos, comas o paréntesis.
   - `admin`: el panel, igual que `(brand)`: se ve como el sitio porque se
     escribe sobre el mismo papel en que se lee.
   - `(site)`: las páginas anteriores (`/experience`, `/projects`, `/teaching`),
-    sin links y con el tema del visitante, hasta que el cine las reemplace.
+    sin links y con el tema del visitante, hasta que algo las reemplace.
   - `stats` y `cumple`: lo suyo.
   - `(labs)/<slug>`: un layout raíz por laboratorio.
 - `/logbook` redirige a `/`.
