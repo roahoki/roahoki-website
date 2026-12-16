@@ -29,11 +29,11 @@ El porqué está en `FRAMEWORK.md`. Una PR por fila, en este orden.
 | 6 ✅ | `chore/auto-merge-labs` | Un workflow que clasifica la PR por sus carpetas y activa el mergeo automático si es de laboratorio |
 | 7 ✅ | `chore/podar-deps` | Sacar los `@radix-ui/*` sin uso, `components.json` y `tailwind.config.ts` |
 
-- [ ] Configurar GitHub para el mergeo automático: permitirlo en el repo y
+- [x] Configurar GitHub para el mergeo automático: permitirlo en el repo y
       exigir el check `check` en `main`. Los comandos están en la PR #94.
 
 ## Después del framework
 
-- [ ] `lab/soy-un-fatalista`: la experiencia del álbum de easykid.
-- [ ] `lab/cine`: el portafolio que se siente como ir al cine. La experiencia
-      todavía no está definida; se descubre construyendo.
+- [x] `lab/soy-un-fatalista`: la experiencia del álbum de easykid (PR #101).
+- ~~`lab/cine`: el portafolio que se siente como ir al cine.~~ Se probó en la
+  PR #103 y se descartó: el portafolio no va por ahí.
