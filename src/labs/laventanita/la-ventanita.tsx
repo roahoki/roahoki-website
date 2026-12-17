@@ -55,9 +55,6 @@ export function LaVentanita() {
                   priority
                   sizes="(max-width: 480px) 100vw, 480px"
                 />
-                <span className="lv-cover__caption lv-mono">
-                  {coverPhoto.caption}
-                </span>
               </span>
               <span className="lv-cover__logo" data-lv-cover-logo>
                 <Logo />

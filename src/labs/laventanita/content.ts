@@ -58,11 +58,10 @@ export type Store = {
 
 /** La foto de portada: su helado de chirimoya, en HD. */
 export const coverPhoto = {
-  src: "/labs/laventanita/portada-chirimoya.jpg",
+  src: "/labs/laventanita/portada-helado.jpg",
   alt: "Un vaso de helado de chirimoya alegre volcado sobre su barquillo, en fondo azul",
-  caption: "chirimoya alegre",
-  width: 1122,
-  height: 800,
+  width: 1402,
+  height: 1040,
 };
 
 export const slogan = "every season is La Ventanita season";
