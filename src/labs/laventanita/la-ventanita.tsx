@@ -92,7 +92,7 @@ export function LaVentanita() {
               </div>
               <span className="lv-spoon__star" aria-hidden="true">
                 <Star color="var(--lv-accent)" />
-                <span>con cuchara</span>
+                <span>tibio y frío</span>
               </span>
             </div>
             <p className="lv-phrase" data-lv-rise>

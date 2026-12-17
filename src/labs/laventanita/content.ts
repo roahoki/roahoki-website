@@ -164,7 +164,7 @@ export const moreFlavors: Flavor[] = [
 /** El postre de la casa: el destacado de la página. */
 export const cuchareable = {
   name: "cuchareable",
-  body: "Galleta tibia, una bola de helado y manjar encima. Se come con cuchara.",
+  body: "Galleta tibia, una bola de helado y manjar encima.",
   video: "/labs/laventanita/cuchareable.mp4",
   poster: "/labs/laventanita/cuchareable-poster.jpg",
 };
