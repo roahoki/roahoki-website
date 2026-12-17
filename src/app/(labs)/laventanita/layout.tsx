@@ -1,5 +1,5 @@
 import type { Metadata, Viewport } from "next";
-import { hand, logo, sans } from "@/labs/laventanita/fonts";
+import { mono, sans, serif } from "@/labs/laventanita/fonts";
 import { siteUrl } from "@/lib/site";
 import "@/labs/laventanita/styles.css";
 
@@ -21,7 +21,7 @@ export const viewport: Viewport = {
   width: "device-width",
   initialScale: 1,
   colorScheme: "light",
-  themeColor: "#1a2aa6",
+  themeColor: "#0a2368",
 };
 
 export default function LaVentanitaLayout({
@@ -32,7 +32,7 @@ export default function LaVentanitaLayout({
   return (
     <html
       lang="es"
-      className={`${sans.variable} ${logo.variable} ${hand.variable}`}
+      className={`${sans.variable} ${serif.variable} ${mono.variable}`}
     >
       <body>{children}</body>
     </html>

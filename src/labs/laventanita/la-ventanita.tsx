@@ -1,241 +1,252 @@
 import Image from "next/image";
-import type { CSSProperties, ReactNode } from "react";
+import { InstagramIcon, Logo, Star } from "./brand";
 import {
-  extras,
-  flavors,
+  cookies,
+  coverPhoto,
+  cuchareable,
   instagram,
-  type Store,
-  slogan,
-  stampCard,
-  starFlavor,
   stores,
-  tagline,
+  team,
+  vote,
 } from "./content";
-import { LaVentanitaMotion } from "./motion";
-
-// Cada sabor queda escrito un poco chueco, como a mano sobre el vidrio. Fijo y
-// no al azar: el servidor y el cliente tienen que dibujar lo mismo.
-const TILTS = [-4, 2.5, -1.5, 3, -3, 1.5];
+import { CoverStatus } from "./cover-status";
+import { Flavors } from "./flavors";
+import { LoopVideo } from "./loop-video";
+import { PageMotion } from "./motion";
+import { Stamps } from "./stamps";
+import { StickyBar } from "./sticky-bar";
+import { StoreProvider } from "./store-context";
+import { groupWeek } from "./time";
+import { Vote } from "./vote";
 
 function mapsUrl(query: string) {
   return `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(query)}`;
 }
 
 /**
- * Un marco de ventana sobre azulejos, con dos hojas que se abren al llegar.
- * Las hojas arrancan abiertas en el CSS: sin JS o con movimiento reducido, la
- * foto se ve entera.
+ * La página entera. Quien entra viene con antojo y una pregunta: ¿está abierto
+ * y qué hay hoy? La portada responde lo primero y la barra de abajo lo tiene
+ * siempre a mano, y el botón de la portada lleva a los sabores del día.
+ * Después vienen el cuchareable, la votación, los sabores del día con las
+ * cookies (van juntos: es lo que se pide), los dos locales, la tarjeta de
+ * timbres y el equipo.
+ *
+ * La estética adapta técnicas de heist.co a su marca: tres voces de letra, el
+ * producto montado sobre la frase, afiches de color y un botón fijo abajo.
  */
-function WindowFrame({ children }: { children: ReactNode }) {
-  return (
-    <div className="lv-window" data-lv-window>
-      <div className="lv-window__opening">
-        {children}
-        <div className="lv-shutter lv-shutter--left" data-lv-shutter="left" />
-        <div className="lv-shutter lv-shutter--right" data-lv-shutter="right" />
-      </div>
-    </div>
-  );
-}
-
-function ConeIcon() {
-  return (
-    <svg viewBox="0 0 24 24" aria-hidden="true" className="lv-cone">
-      <path d="M6.5 11.5a3.6 3.6 0 0 1 1.6-6.6 4.4 4.4 0 0 1 7.8 0 3.6 3.6 0 0 1 1.6 6.6Z" />
-      <path d="m7.2 11.5 4.8 10 4.8-10M9.6 14.5l3.6 3.4M11.2 12l3.2 3" />
-    </svg>
-  );
-}
-
-function StoreCard({ store }: { store: Store }) {
-  return (
-    <article className="lv-store">
-      <WindowFrame>
-        <Image
-          src={store.photo.src}
-          alt={store.photo.alt}
-          width={store.photo.width}
-          height={store.photo.height}
-          sizes="(max-width: 480px) 90vw, 432px"
-          className="lv-window__photo"
-        />
-      </WindowFrame>
-      <h3 className="lv-store__name">{store.name}</h3>
-      <p className="lv-store__address">{store.address}</p>
-      <p className="lv-store__how">{store.howTo}</p>
-      <dl className="lv-hours">
-        {store.hours.map((h) => (
-          <div key={h.days} className="lv-hours__row">
-            <dt>{h.days}</dt>
-            <dd>{h.time}</dd>
-          </div>
-        ))}
-      </dl>
-      <a
-        className="lv-button"
-        href={mapsUrl(store.mapsQuery)}
-        target="_blank"
-        rel="noreferrer"
-      >
-        cómo llegar
-      </a>
-    </article>
-  );
-}
-
 export function LaVentanita() {
   return (
-    <LaVentanitaMotion>
-      <main className="lv-page">
-        <section className="lv-hero" data-lv-hero>
-          <div className="lv-hero__media" data-lv-hero-media>
-            <Image
-              src="/labs/laventanita/ventana.jpg"
-              alt="La ventanita de Barrio Italia abierta, con su marco azul y los azulejos alrededor"
-              fill
-              priority
-              sizes="(max-width: 480px) 100vw, 480px"
-              className="lv-hero__photo"
-            />
-          </div>
-          <div className="lv-hero__shade" />
-          <p className="lv-hero__tagline" data-lv-hero-brand>
-            {tagline}
-          </p>
-          <div className="lv-hero__brand" data-lv-hero-brand>
-            <h1 className="lv-wordmark">LaVentanita</h1>
-            <p className="lv-hero__slogan">{slogan}</p>
-          </div>
-          <p className="lv-hero__hint" data-lv-hero-brand>
-            asómate
-          </p>
-          <div className="lv-hero__enter" data-lv-hero-enter />
-        </section>
+    <StoreProvider>
+      <PageMotion>
+        <main className="lv-page">
+          <section className="lv-cover lv-grain" aria-label="portada">
+            <p className="lv-cover__top lv-mono">
+              <span>heladería artesanal al paso</span>
+              <span>providencia</span>
+            </p>
+            <h1 className="lv-cover__title">
+              <span className="lv-cover__line" data-lv-cover-line>
+                every season is
+              </span>
+              <span className="lv-cover__photo" data-lv-cover-photo>
+                <Image
+                  src={coverPhoto.src}
+                  alt={coverPhoto.alt}
+                  width={coverPhoto.width}
+                  height={coverPhoto.height}
+                  priority
+                  sizes="(max-width: 480px) 100vw, 480px"
+                />
+              </span>
+              <span className="lv-cover__logo" data-lv-cover-logo>
+                <Logo />
+              </span>
+              <span
+                className="lv-cover__line lv-cover__line--end"
+                data-lv-cover-line
+              >
+                season.
+              </span>
+            </h1>
+            <CoverStatus />
+            <a className="lv-cover__cta" href="#sabores">
+              ver los sabores de hoy <span aria-hidden="true">↓</span>
+            </a>
+          </section>
 
-        <section className="lv-intro">
-          <p className="lv-eyebrow">pasa por la ventana</p>
-          <h2 className="lv-title">
-            un helado, una ventana y un rato para ti.
-          </h2>
-          <p className="lv-body">
-            Helado artesanal que se pide por la ventana. Dos locales en
-            Providencia, para llevártelo caminando o para quedarte un rato al
-            sol.
-          </p>
-          <Image
-            src="/labs/laventanita/mesas.jpg"
-            alt="Dos sillas azules y una mesita de madera frente a la ventana de pedidos de General Holley"
-            width={613}
-            height={680}
-            sizes="(max-width: 480px) 100vw, 480px"
-            className="lv-intro__photo"
-          />
-        </section>
+          <section className="lv-spoon lv-grain" aria-labelledby="lv-spoon">
+            <p className="lv-mono" data-lv-rise>
+              el favorito de la casa
+            </p>
+            <h2 id="lv-spoon" className="lv-shout" data-lv-rise>
+              {cuchareable.name}
+            </h2>
+            <div className="lv-spoon__media" data-lv-rise>
+              <div className="lv-arch">
+                <LoopVideo
+                  src={cuchareable.video}
+                  poster={cuchareable.poster}
+                  label="Una galleta tibia en un pocillo, con una bola de helado y manjar encima"
+                  className="lv-spoon__video"
+                />
+              </div>
+              <span className="lv-spoon__star" aria-hidden="true">
+                <Star color="var(--lv-accent)" />
+                <span>tibio y frío</span>
+              </span>
+            </div>
+            <p className="lv-phrase" data-lv-rise>
+              {cuchareable.body}
+            </p>
+          </section>
 
-        <section className="lv-vitrina">
-          <div className="lv-vitrina__glass">
+          <section className="lv-vote lv-grain" aria-labelledby="lv-vote">
+            <h2 id="lv-vote" className="lv-phrase lv-phrase--big" data-lv-rise>
+              vota por tu <em>favorito</em>
+            </h2>
+            <p className="lv-mono lv-vote__prize" data-lv-rise>
+              {vote.prize}
+            </p>
+            <Vote />
+          </section>
+
+          <section id="sabores" className="lv-today" aria-labelledby="lv-today">
+            <h2 id="lv-today" className="lv-shout lv-shout--ink" data-lv-rise>
+              sabores de hoy
+            </h2>
+            <Flavors />
+          </section>
+
+          <section className="lv-cookies" aria-labelledby="lv-cookies">
             <Image
-              src="/labs/laventanita/vitrina.jpg"
-              alt=""
-              fill
+              src="/labs/laventanita/cookies.jpg"
+              alt="Cookies partidas y apiladas: chocolate, choco chips y white choco chips"
+              width={1080}
+              height={1413}
               sizes="(max-width: 480px) 100vw, 480px"
-              className="lv-vitrina__bg"
+              className="lv-cookies__photo"
             />
-          </div>
-          <div className="lv-vitrina__content">
-            <p className="lv-eyebrow lv-eyebrow--light">hoy en la vitrina</p>
-            <ul className="lv-flavors">
-              {flavors.map((flavor, i) => (
-                <li
-                  key={flavor.name}
-                  data-lv-write
-                  style={
-                    {
-                      "--tilt": `${TILTS[i % TILTS.length]}deg`,
-                    } as CSSProperties
+            <div className="lv-cookies__text">
+              <h2
+                id="lv-cookies"
+                className="lv-shout lv-shout--ink"
+                data-lv-rise
+              >
+                cookies
+              </h2>
+              <ul className="lv-mono lv-cookies__kinds">
+                {cookies.kinds.map((kind) => (
+                  <li key={kind}>{kind}</li>
+                ))}
+              </ul>
+              <p className="lv-phrase lv-phrase--ink">{cookies.affogato}</p>
+            </div>
+          </section>
+
+          <section className="lv-stores lv-grain" aria-labelledby="lv-stores">
+            <p className="lv-mono">dos ventanas</p>
+            <h2 id="lv-stores" className="lv-phrase lv-phrase--big">
+              pide por la <em>ventana</em>
+            </h2>
+            {stores.map((store) => (
+              <article key={store.slug} className="lv-store" data-lv-rise>
+                <div
+                  className={
+                    store.photo.height > store.photo.width
+                      ? "lv-arch lv-store__photo"
+                      : "lv-store__photo lv-store__photo--wide"
                   }
                 >
-                  {flavor.name}
-                </li>
-              ))}
-            </ul>
-            <p className="lv-vitrina__note">
-              Los sabores van rotando. Estos son algunos.
-            </p>
-          </div>
-          <figure className="lv-star">
-            <Image
-              src="/labs/laventanita/pie-de-limon.jpg"
-              alt="Helado de pie de limón en vaso, con merengue tostado y un barquillo encima"
-              width={640}
-              height={810}
-              sizes="(max-width: 480px) 100vw, 480px"
-              className="lv-star__photo"
-            />
-            <figcaption>
-              <span className="lv-star__label">la estrella</span>
-              {starFlavor.name}, {starFlavor.note}.
-            </figcaption>
-          </figure>
-        </section>
-
-        <section className="lv-stores">
-          <p className="lv-eyebrow">dos ventanas</p>
-          <h2 className="lv-title">dónde encontrarnos</h2>
-          {stores.map((store) => (
-            <StoreCard key={store.slug} store={store} />
-          ))}
-        </section>
-
-        <section className="lv-extras">
-          <p className="lv-eyebrow">además</p>
-          <Image
-            src="/labs/laventanita/cookies.jpg"
-            alt="Tres cookies sobre una tabla de madera ondulada: triple chocolate, choco chips y white choco chips"
-            width={563}
-            height={820}
-            sizes="(max-width: 480px) 100vw, 480px"
-            className="lv-extras__photo"
-          />
-          {extras.map((extra) => (
-            <div key={extra.title} className="lv-extra">
-              <h3 className="lv-extra__title">{extra.title}</h3>
-              <p className="lv-body">{extra.body}</p>
-            </div>
-          ))}
-          <div className="lv-stamps">
-            <p className="lv-stamps__brand">LaVentanita</p>
-            <ol className="lv-stamps__grid" aria-label="tarjeta de timbres">
-              {Array.from({ length: stampCard.total }, (_, i) => (
-                <li
-                  // biome-ignore lint/suspicious/noArrayIndexKey: los timbres no tienen identidad propia
-                  key={i}
-                  className={i < stampCard.filled ? "is-filled" : undefined}
+                  <Image
+                    src={store.photo.src}
+                    alt={store.photo.alt}
+                    width={store.photo.width}
+                    height={store.photo.height}
+                    sizes="(max-width: 480px) 90vw, 432px"
+                  />
+                </div>
+                <h3 className="lv-store__name">{store.name}</h3>
+                <p className="lv-store__aside lv-mono">{store.aside}</p>
+                <p className="lv-store__how">{store.howTo}</p>
+                <dl className="lv-hours lv-hours--light">
+                  {groupWeek(store.week).map((row) => (
+                    <div key={row.days}>
+                      <dt>{row.days}</dt>
+                      <dd>{row.time}</dd>
+                    </div>
+                  ))}
+                </dl>
+                <p className="lv-store__address lv-mono">{store.address}</p>
+                <a
+                  className="lv-cta"
+                  href={mapsUrl(store.mapsQuery)}
+                  target="_blank"
+                  rel="noreferrer"
                 >
-                  {i < stampCard.filled ? <ConeIcon /> : null}
-                </li>
-              ))}
-            </ol>
-            <p className="lv-stamps__body">{stampCard.body}</p>
-          </div>
-        </section>
+                  cómo llegar →
+                </a>
+              </article>
+            ))}
+          </section>
 
-        <footer className="lv-footer">
-          <p className="lv-wordmark lv-wordmark--footer">LaVentanita</p>
-          <p className="lv-footer__slogan">{slogan}</p>
-          <a
-            className="lv-footer__ig"
-            href={instagram}
-            target="_blank"
-            rel="noreferrer"
-          >
-            @laventanitacl
-          </a>
-          <p className="lv-footer__credit">
-            Propuesta no oficial, hecha por <a href="/">roahoki</a>.
-          </p>
-        </footer>
-      </main>
-    </LaVentanitaMotion>
+          <section className="lv-stamps lv-grain" aria-labelledby="lv-stamps">
+            <p className="lv-mono" data-lv-rise>
+              tarjeta de timbres
+            </p>
+            <h2
+              id="lv-stamps"
+              className="lv-phrase lv-phrase--big"
+              data-lv-rise
+            >
+              junta 10 y el helado va <em>por la casa</em>
+            </h2>
+            <Stamps />
+          </section>
+
+          <section className="lv-team" aria-labelledby="lv-team">
+            <Image
+              src={team.photo.src}
+              alt={team.photo.alt}
+              width={team.photo.width}
+              height={team.photo.height}
+              sizes="(max-width: 480px) 100vw, 480px"
+              className="lv-team__photo"
+            />
+            <div className="lv-team__text">
+              <p className="lv-mono">parte del equipo &lt;3</p>
+              <h2 id="lv-team" className="lv-shout lv-shout--ink" data-lv-rise>
+                los de la ventana
+              </h2>
+              <p className="lv-phrase lv-phrase--ink" data-lv-rise>
+                Somos los que te pasamos el helado por la ventanita, en los dos
+                locales.
+              </p>
+            </div>
+          </section>
+
+          <footer className="lv-footer lv-grain">
+            <Logo className="lv-footer__logo" />
+            <p className="lv-phrase">every season is La Ventanita season.</p>
+            <a
+              className="lv-footer__ig"
+              href={instagram}
+              target="_blank"
+              rel="noreferrer"
+            >
+              <InstagramIcon className="lv-footer__ig-icon" />
+              <span>
+                <span className="lv-mono">síguenos en instagram</span>
+                <span className="lv-footer__ig-handle">@laventanitacl</span>
+              </span>
+              <span aria-hidden="true">↗</span>
+            </a>
+            <p className="lv-mono lv-footer__credit">
+              Propuesta no oficial, hecha por <a href="/">roahoki</a>.
+            </p>
+          </footer>
+        </main>
+        <StickyBar />
+      </PageMotion>
+    </StoreProvider>
   );
 }
