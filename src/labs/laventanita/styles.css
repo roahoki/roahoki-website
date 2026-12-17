@@ -715,6 +715,9 @@ body {
 }
 
 .lv-extras__photo {
+  display: block;
+  width: 100%;
+  height: auto;
   margin-bottom: 24px;
 }
 
