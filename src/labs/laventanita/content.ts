@@ -14,7 +14,8 @@ export type Photo = { src: string; thumb: string; alt: string };
 
 // Las fotos de cada sabor, por nombre: salen de las texturas de sus posts.
 // Solo los que tienen foto se abren al tocarlos; el resto llega cuando ella
-// comparta las suyas.
+// comparta las suyas. La del lotus se sacó: su post tiene el texto encima del
+// vaso y el recorte quedaba cortado.
 export const flavorPhotos: Record<string, Photo> = {
   pistacella: {
     src: "/labs/laventanita/sabor-pistacella.jpg",
@@ -30,11 +31,6 @@ export const flavorPhotos: Record<string, Photo> = {
     src: "/labs/laventanita/sabor-limon-menta-jengibre.jpg",
     thumb: "/labs/laventanita/sabor-limon-menta-jengibre-mini.jpg",
     alt: "Limón menta jengibre de cerca: helado claro con hojitas de menta",
-  },
-  "lotus cookie": {
-    src: "/labs/laventanita/sabor-lotus-cookie.jpg",
-    thumb: "/labs/laventanita/sabor-lotus-cookie-mini.jpg",
-    alt: "Una bola de lotus cookie con migas de galleta, en su vaso, sobre fondo azul",
   },
 };
 
@@ -154,6 +150,15 @@ export const stores: Store[] = [
       height: 765,
     },
   },
+];
+
+/**
+ * Sabores que tienen pero que no salían en las historias de hoy: el panel los
+ * muestra apagados, listos para prender el día que estén.
+ */
+export const moreFlavors: Flavor[] = [
+  { name: "chocolate brownie" },
+  { name: "chirimoya alegre" },
 ];
 
 /** El postre de la casa: el destacado de la página. */

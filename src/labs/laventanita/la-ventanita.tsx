@@ -26,8 +26,10 @@ function mapsUrl(query: string) {
 /**
  * La página entera. Quien entra viene con antojo y una pregunta: ¿está abierto
  * y qué hay hoy? La portada responde lo primero y la barra de abajo lo tiene
- * siempre a mano; después vienen el cuchareable, la votación, los sabores del
- * día, los dos locales, las cookies, la tarjeta de timbres y el equipo.
+ * siempre a mano, y el botón de la portada lleva a los sabores del día.
+ * Después vienen el cuchareable, la votación, los sabores del día con las
+ * cookies (van juntos: es lo que se pide), los dos locales, la tarjeta de
+ * timbres y el equipo.
  *
  * La estética adapta técnicas de heist.co a su marca: tres voces de letra, el
  * producto montado sobre la frase, afiches de color y un botón fijo abajo.
@@ -67,6 +69,9 @@ export function LaVentanita() {
               </span>
             </h1>
             <CoverStatus />
+            <a className="lv-cover__cta" href="#sabores">
+              ver los sabores de hoy <span aria-hidden="true">↓</span>
+            </a>
           </section>
 
           <section className="lv-spoon lv-grain" aria-labelledby="lv-spoon">
@@ -105,11 +110,37 @@ export function LaVentanita() {
             <Vote />
           </section>
 
-          <section className="lv-today" aria-labelledby="lv-today">
+          <section id="sabores" className="lv-today" aria-labelledby="lv-today">
             <h2 id="lv-today" className="lv-shout lv-shout--ink" data-lv-rise>
               sabores de hoy
             </h2>
             <Flavors />
+          </section>
+
+          <section className="lv-cookies" aria-labelledby="lv-cookies">
+            <Image
+              src="/labs/laventanita/cookies.jpg"
+              alt="Cookies partidas y apiladas: chocolate, choco chips y white choco chips"
+              width={1080}
+              height={1413}
+              sizes="(max-width: 480px) 100vw, 480px"
+              className="lv-cookies__photo"
+            />
+            <div className="lv-cookies__text">
+              <h2
+                id="lv-cookies"
+                className="lv-shout lv-shout--ink"
+                data-lv-rise
+              >
+                cookies
+              </h2>
+              <ul className="lv-mono lv-cookies__kinds">
+                {cookies.kinds.map((kind) => (
+                  <li key={kind}>{kind}</li>
+                ))}
+              </ul>
+              <p className="lv-phrase lv-phrase--ink">{cookies.affogato}</p>
+            </div>
           </section>
 
           <section className="lv-stores lv-grain" aria-labelledby="lv-stores">
@@ -156,32 +187,6 @@ export function LaVentanita() {
                 </a>
               </article>
             ))}
-          </section>
-
-          <section className="lv-cookies" aria-labelledby="lv-cookies">
-            <Image
-              src="/labs/laventanita/cookies.jpg"
-              alt="Cookies partidas y apiladas: chocolate, choco chips y white choco chips"
-              width={1080}
-              height={1413}
-              sizes="(max-width: 480px) 100vw, 480px"
-              className="lv-cookies__photo"
-            />
-            <div className="lv-cookies__text">
-              <h2
-                id="lv-cookies"
-                className="lv-shout lv-shout--ink"
-                data-lv-rise
-              >
-                cookies
-              </h2>
-              <ul className="lv-mono lv-cookies__kinds">
-                {cookies.kinds.map((kind) => (
-                  <li key={kind}>{kind}</li>
-                ))}
-              </ul>
-              <p className="lv-phrase lv-phrase--ink">{cookies.affogato}</p>
-            </div>
           </section>
 
           <section className="lv-stamps lv-grain" aria-labelledby="lv-stamps">

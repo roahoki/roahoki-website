@@ -93,13 +93,33 @@ describe("LaVentanita", () => {
     render(<LaVentanita />);
     const photo = flavorPhotos.pistacella;
 
-    const row = screen.getByRole("button", { name: "pistacella" });
-    expect(row).toHaveAttribute("aria-expanded", "false");
     act(() => {
-      fireEvent.click(row);
+      fireEvent.click(screen.getByRole("button", { name: "pistacella" }));
     });
-    expect(row).toHaveAttribute("aria-expanded", "true");
+    expect(screen.getByRole("dialog", { name: "pistacella" })).toBeVisible();
     expect(screen.getByAltText(photo.alt)).toBeInTheDocument();
+
+    act(() => {
+      fireEvent.click(screen.getByRole("button", { name: "cerrar" }));
+    });
+    expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
+  });
+
+  it("muestra los sabores que publicó la Javi", () => {
+    mockMotion(false);
+    window.localStorage.setItem(
+      "laventanita:sabores",
+      JSON.stringify({
+        "barrio-italia": {
+          names: ["chirimoya alegre", "pistacella"],
+          at: "2026-12-17T18:42:00Z",
+        },
+      }),
+    );
+    render(<LaVentanita />);
+    expect(screen.getByText(/2 sabores hoy/)).toBeInTheDocument();
+    expect(screen.getByText("chirimoya alegre")).toBeInTheDocument();
+    expect(screen.getByText("actualizado hoy a las 15:42")).toBeInTheDocument();
   });
 
   it("la tarjeta suma timbres hasta el helado gratis", () => {

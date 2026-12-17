@@ -59,13 +59,25 @@ const line = {
   strokeLinejoin: "round",
 } as const;
 
+/** Los trazos de los íconos (en 24 × 24), compartidos con la imagen de la historia. */
+export const ICON_PATHS = {
+  vegan: ["M5 19c0-8.5 5.5-13.5 14-14 0 8.5-5 14-13 14", "M5 19 13.5 10.5"],
+  sugarFree: [
+    "M12 3.5 19.5 7.7v8.6L12 20.5l-7.5-4.2V7.7Z",
+    "M4.5 7.7 12 12l7.5-4.3M12 12v8.5",
+    "M3.5 20.5 20.5 3.5",
+  ],
+  check: ["M5 12.5 10 17.5 19.5 7"],
+} as const;
+
 /** Vegano: una hoja. */
 export function VeganIcon({ className }: IconProps) {
   return (
     <svg viewBox="0 0 24 24" className={className} role="img">
       <title>vegano</title>
-      <path {...line} d="M5 19c0-8.5 5.5-13.5 14-14 0 8.5-5 14-13 14" />
-      <path {...line} d="M5 19 13.5 10.5" />
+      {ICON_PATHS.vegan.map((d) => (
+        <path key={d} {...line} d={d} />
+      ))}
     </svg>
   );
 }
@@ -75,9 +87,9 @@ export function SugarFreeIcon({ className }: IconProps) {
   return (
     <svg viewBox="0 0 24 24" className={className} role="img">
       <title>sin azúcar</title>
-      <path {...line} d="M12 3.5 19.5 7.7v8.6L12 20.5l-7.5-4.2V7.7Z" />
-      <path {...line} d="M4.5 7.7 12 12l7.5-4.3M12 12v8.5" />
-      <path {...line} d="M3.5 20.5 20.5 3.5" />
+      {ICON_PATHS.sugarFree.map((d) => (
+        <path key={d} {...line} d={d} />
+      ))}
     </svg>
   );
 }
@@ -100,6 +112,14 @@ export function InstagramIcon({ className }: IconProps) {
       <rect {...line} x="3.5" y="3.5" width="17" height="17" rx="5" />
       <circle {...line} cx="12" cy="12" r="4" />
       <circle cx="17.2" cy="6.8" r="1.1" fill="currentColor" />
+    </svg>
+  );
+}
+
+export function CheckIcon({ className }: IconProps) {
+  return (
+    <svg viewBox="0 0 24 24" className={className} aria-hidden="true">
+      <path {...line} strokeWidth={2.6} d={ICON_PATHS.check[0]} />
     </svg>
   );
 }
