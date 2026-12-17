@@ -1,17 +1,29 @@
 import { act, fireEvent, render, screen } from "@testing-library/react";
-import { afterEach, describe, expect, it, vi } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { mockMotion } from "@/test/motion";
-import { stores } from "./content";
+import { stores, vote } from "./content";
 import { LaVentanita } from "./la-ventanita";
+
+beforeEach(() => {
+  // jsdom no trae IntersectionObserver; el video lo usa para correr solo cuando se ve.
+  vi.stubGlobal(
+    "IntersectionObserver",
+    class {
+      observe() {}
+      disconnect() {}
+    },
+  );
+});
 
 afterEach(() => {
   vi.useRealTimers();
+  vi.unstubAllGlobals();
   vi.restoreAllMocks();
-  window.history.replaceState(null, "", "/");
+  window.localStorage.clear();
 });
 
 describe("LaVentanita", () => {
-  it("muestra las dos ventanas con su estado según la hora en Santiago", () => {
+  it("dice qué local está abierto según la hora en Santiago", () => {
     mockMotion(false);
     // Miércoles 16 de diciembre de 2026, 13:00 en Santiago: Holley abierto,
     // Barrio Italia todavía no.
@@ -20,29 +32,54 @@ describe("LaVentanita", () => {
     render(<LaVentanita />);
 
     expect(
-      screen.getByRole("heading", { level: 1, name: "LaVentanita" }),
+      screen.getByRole("heading", { level: 1, name: /every season is/ }),
     ).toBeInTheDocument();
-    expect(screen.getByText("abierta hasta las 21:00")).toBeInTheDocument();
-    expect(screen.getByText("abre hoy a las 14:00")).toBeInTheDocument();
+    expect(
+      screen.getAllByText(/abierta hasta las 21:00/).length,
+    ).toBeGreaterThan(0);
+    expect(
+      screen.getByText(/cerrada abre hoy a las 14:00/),
+    ).toBeInTheDocument();
   });
 
-  it("al asomarse a una ventana se ven los sabores de ese local", () => {
+  it("cambiar de local cambia la lista de sabores", () => {
     mockMotion(false);
     render(<LaVentanita />);
+    const [barrioItalia, holley] = stores;
 
-    const [barrioItalia] = stores;
     act(() => {
-      fireEvent.click(screen.getByRole("button", { name: /barrio italia/ }));
+      fireEvent.click(screen.getByRole("tab", { name: holley.name }));
     });
+    expect(screen.getByRole("tab", { name: holley.name })).toHaveAttribute(
+      "aria-selected",
+      "true",
+    );
+    expect(screen.getByText("chocolate dubai")).toBeInTheDocument();
 
-    const dialog = screen.getByRole("dialog", { name: /barrio italia/ });
-    expect(dialog).toBeInTheDocument();
-    for (const flavor of barrioItalia.flavors) {
-      expect(screen.getByText(flavor.name)).toBeInTheDocument();
-    }
+    act(() => {
+      fireEvent.click(screen.getByRole("tab", { name: barrioItalia.name }));
+    });
+    expect(screen.queryByText("chocolate dubai")).not.toBeInTheDocument();
+  });
+
+  it("votar marca el sabor y lo recuerda", () => {
+    mockMotion(false);
+    render(<LaVentanita />);
+    const [first] = vote.options;
+
+    act(() => {
+      fireEvent.click(
+        screen.getByRole("button", {
+          name: new RegExp(`votar por ${first.name}`),
+        }),
+      );
+    });
     expect(
-      screen.getByRole("link", { name: "cómo llegar" }).getAttribute("href"),
-    ).toContain(encodeURIComponent("Av. Italia 1484"));
+      screen.getByText(
+        `Votaste por ${first.name}. Puedes cambiarlo cuando quieras.`,
+      ),
+    ).toBeInTheDocument();
+    expect(window.localStorage.getItem("laventanita:voto")).toBe(first.slug);
   });
 
   it("también se renderiza con movimiento", () => {

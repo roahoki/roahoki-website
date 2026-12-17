@@ -21,37 +21,43 @@ día y que eso genere también la imagen de la historia.
 
 ## La idea
 
-v2, "el muro con dos ventanas": la ventana es la información.
+v3, después del feedback de la v2 ("se ve de juguete", "layouts genéricos de
+IA", azulejos falsos, no se entendía que la ventana se tocaba). Se adaptan
+técnicas de heist.co (`project-guide/inspo/heist.co.md`) a su marca, con su
+propio material de Instagram:
 
-- **La cortina**: cada local es una ventana en el muro de azulejos. Si está
-  cerrado, la cortina metálica está abajo, pintada con el logo y "volvemos a
-  las 14:00". El servidor no sabe la hora, así que todas llegan cerradas y se
-  suben las de los locales abiertos (hora de Santiago, no la del celular).
-- **La luz según la hora**: mañana, tarde, atardecer y noche tiñen el muro y
-  el cuarto de adentro. De noche, la ventana abierta se derrama sobre los
-  azulejos.
-- **Asomarse**: tocar una ventana la agranda hasta llenar la pantalla, que se
-  vuelve el vidrio de la vitrina con los sabores del día escritos a plumón,
-  filtros vegan y sin azúcar, horario y cómo llegar. Deja `#<local>` en la URL:
-  el gesto de volver la cierra y el link sirve para mandar a un local.
-- **🪟**: el emoji que usan en sus historias de horario marca cada local.
+- **Portada como afiche**: "every season is", el vaso de pie de limón
+  montado encima y su logo real gigante, "season." Abajo, si cada local está
+  abierto.
+- **El cuchareable** (galleta tibia, helado y manjar) como producto estrella,
+  en video dentro del arco de su ícono.
+- **Vota por tu favorito**: sus cuatro posts del concurso como el afiche de la
+  ventana. En la maqueta el voto queda guardado en el celular.
+- **Sabores de hoy** por local, en letra grande como la lista de sus historias.
+- **Los dos locales** con su foto, horario y "cómo llegar".
+- **Barra fija abajo**: el local que uno mira, si está abierto y "cómo llegar".
 
-Para revisar las luces y las cortinas a cualquier hora hay un control de
-desarrollo (abajo a la derecha). Se ve en local y, en producción, con `?dev`.
+Tres voces de letra: Instrument Serif para las frases, Inter Tight gruesa en
+minúscula para los nombres y DM Mono para los datos. Azul profundo (el del
+fondo de sus fotos), crema y rosa de acento.
+
+Para revisarla a otra hora: `?hora=22:30&dia=vie`.
 
 ## Estado
 
-v2 solo móvil. En pantallas anchas la página es una columna de 480 px sobre el
-muro de azulejos.
+v3 solo móvil, para mostrársela en su celular.
 
 ## Decisiones
 
-- **Contenido** en `content.ts`, separado del diseño: sabores por local con sus
-  etiquetas y horario por día, sacados de sus historias del 16 de diciembre de
-  2026. Lo que no se sabía (precios, delivery, venta por kilo) quedó fuera.
-- **El cuarto de adentro está dibujado**, no fotografiado: así la luz de cada
-  hora lo tiñe entero, y no depende de fotos en baja resolución.
-- **El logo es un sustituto** (Leckerli One). El real se ve claro en sus
-  historias; redibujarlo en SVG es lo que más subiría la calidad.
-- **Sin panel** todavía. Si ella dice que sí, el sitio se va a su propio repo
-  y dominio.
+- **Material**: fotos y videos de su Instagram, bajados por Joaquín. Al vaso
+  de la portada se le borró el texto del post; el video del cuchareable se
+  recorta para no mostrar el título que trae encima.
+- **El logo es el real**, recortado de una historia como máscara en alta
+  resolución (`logo.png`). Queda pendiente el SVG original.
+- **Contenido** en `content.ts`: sabores por local con sus etiquetas y horario
+  por día, de sus historias del 16 de diciembre de 2026. Lo que no se sabía
+  (precios, delivery, venta por kilo) quedó fuera.
+- **La votación no se cuenta de verdad**: necesitaría base de datos, y eso es
+  núcleo. Si ella dice que sí, el sitio se va a su propio repo y dominio.
+- **Sin panel** todavía: el panel de sabores que genera la historia es la PR
+  siguiente.

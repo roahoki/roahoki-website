@@ -1,27 +1,29 @@
-import { Gochi_Hand, Inter_Tight, Leckerli_One } from "next/font/google";
+import { DM_Mono, Instrument_Serif, Inter_Tight } from "next/font/google";
 
-// Inter Tight en negrita y minúscula: es el tono de sus posts ("pie de limón",
-// "Ubicación"), una grotesca apretada que se lee a la moda.
+// Tres voces que conviven, como en heist.co (ver project-guide/inspo):
+
+// La grotesca gruesa en minúscula es la de sus historias ("sabores del día",
+// la lista de sabores): la voz descarada y la de los nombres.
 export const sans = Inter_Tight({
   subsets: ["latin"],
-  weight: ["400", "500", "800"],
+  weight: ["400", "500", "800", "900"],
   variable: "--lv-font-sans",
   display: "swap",
 });
 
-// TODO: reemplazar por el logo real en SVG. Leckerli One es un sustituto que
-// se parece en el rebote de las letras, no el dibujo de su marca.
-export const logo = Leckerli_One({
+// Una serif angosta para las frases: la voz elegante, la de la moda.
+export const serif = Instrument_Serif({
   subsets: ["latin"],
   weight: "400",
-  variable: "--lv-font-logo",
+  style: ["normal", "italic"],
+  variable: "--lv-font-serif",
   display: "swap",
 });
 
-// La letra de plumón con que escriben los sabores en el vidrio de la vitrina.
-export const hand = Gochi_Hand({
+// Una mono chica para los datos: horario, etiquetas, direcciones.
+export const mono = DM_Mono({
   subsets: ["latin"],
-  weight: "400",
-  variable: "--lv-font-hand",
+  weight: ["400", "500"],
+  variable: "--lv-font-mono",
   display: "swap",
 });

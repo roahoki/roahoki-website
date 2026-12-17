@@ -22,8 +22,9 @@ export type Store = {
   week: [Opening, Opening, Opening, Opening, Opening, Opening, Opening];
   flavors: Flavor[];
   mapsQuery: string;
-  /** La forma de su ventana: la de Barrio Italia es alta, la de Holley ancha. */
-  shape: "tall" | "wide";
+  /** Lo que se dice en voz chica, con humor, como en sus historias. */
+  aside: string;
+  photo: { src: string; alt: string; width: number; height: number };
 };
 
 export const slogan = "every season is La Ventanita season";
@@ -40,7 +41,7 @@ export const stores: Store[] = [
     slug: "barrio-italia",
     name: "barrio italia",
     address: "Av. Italia 1484, Providencia",
-    howTo: "la ventanita original: pides por la ventana y sigues caminando.",
+    howTo: "La ventanita original. Pides por la ventana y sigues caminando.",
     week: [
       { open: "13:00", close: "21:00" },
       BI_WEEKDAY,
@@ -65,13 +66,19 @@ export const stores: Store[] = [
       { name: "lotus cookie" },
     ],
     mapsQuery: "La Ventanita, Av. Italia 1484, Providencia",
-    shape: "tall",
+    aside: "*no tenemos mesas",
+    photo: {
+      src: "/labs/laventanita/barrio-italia.jpg",
+      alt: "Una clienta con su helado en la ventanita abierta de Barrio Italia, con los marcos azules",
+      width: 1080,
+      height: 1440,
+    },
   },
   {
     slug: "general-holley",
     name: "general holley",
     address: "General Holley 2355, Providencia",
-    howTo: "vitrina larga, mesas afuera y sillas adentro.",
+    howTo: "Vitrina larga, ventana para pedir y una banca azul afuera.",
     week: [
       HOLLEY_DAY,
       HOLLEY_DAY,
@@ -102,23 +109,65 @@ export const stores: Store[] = [
       { name: "pistacho" },
     ],
     mapsQuery: "La Ventanita, General Holley 2355, Providencia",
-    shape: "wide",
+    aside: "banquita para poder sentarse",
+    photo: {
+      src: "/labs/laventanita/general-holley.jpg",
+      alt: "Una vendedora saluda desde la ventana de General Holley, con PIDE AQUÍ escrito en el vidrio",
+      width: 1080,
+      height: 765,
+    },
   },
 ];
 
-export const extras = [
-  {
-    title: "cookies",
-    body: "Triple chocolate, choco chips y white choco chips.",
-  },
-  {
-    title: "affogato ventanita",
-    body: "Helado y café, para cuando hace frío (o no).",
-  },
-];
+/** El postre de la casa: el destacado de la página. */
+export const cuchareable = {
+  name: "cuchareable",
+  body: "Galleta tibia, una bola de helado y manjar encima. Se come con cuchara.",
+  video: "/labs/laventanita/cuchareable.mp4",
+  poster: "/labs/laventanita/cuchareable-poster.jpg",
+};
 
-export const stampCard = {
-  total: 10,
-  filled: 9,
-  body: "Junta timbres en la tarjeta del celular y el décimo helado va por la casa.",
+export type VoteOption = {
+  slug: string;
+  name: string;
+  image: string;
+  alt: string;
+};
+
+// El concurso de su post "vota por tu favorito". Cada imagen es su propio post:
+// la textura del sabor con el nombre sobre una estrella.
+export const vote = {
+  prize: "El más votado tiene 20% de descuento lunes y martes.",
+  options: [
+    {
+      slug: "pistacella",
+      name: "pistacella",
+      image: "/labs/laventanita/vota-pistacella.jpg",
+      alt: "Textura de pistacella con trozos rojos y crema de pistacho",
+    },
+    {
+      slug: "pie-de-limon",
+      name: "pie de limón",
+      image: "/labs/laventanita/vota-pie-de-limon-textura.jpg",
+      alt: "Textura de pie de limón con merengue y migas de galleta",
+    },
+    {
+      slug: "chocolate-brownie",
+      name: "chocolate brownie",
+      image: "/labs/laventanita/vota-chocolate-brownie.jpg",
+      alt: "Textura de chocolate con trozos de brownie",
+    },
+    {
+      slug: "limon-menta-jengibre",
+      name: "limón menta jengibre",
+      image: "/labs/laventanita/vota-limon-menta-jengibre.jpg",
+      alt: "Textura de limón con hojitas de menta",
+    },
+  ] satisfies VoteOption[],
+};
+
+export const cookies = {
+  kinds: ["triple chocolate", "choco chips", "white choco chips"],
+  affogato: "Y affogato: helado con café, para cuando hace frío (o no).",
+  stamps: "Junta 10 timbres en tu celular y el helado va por la casa.",
 };

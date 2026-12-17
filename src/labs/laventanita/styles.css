@@ -1,24 +1,27 @@
 /*
  * La Ventanita: estética propia del laboratorio, sin los tokens de roahoki.
- * Los colores salen del local y de sus historias: el azul cobalto de los
- * azulejos y del fondo de sus posts, el azul más claro de los marcos pintados
- * y el blanco.
  *
- * La página es una columna de celular (480 px como máximo). En pantallas
- * anchas, lo que queda a los lados es el muro de azulejos.
+ * Adapta técnicas de heist.co a su marca: el azul profundo del fondo de sus
+ * fotos de producto, crema en vez de blanco, un solo acento (el rosa de sus
+ * estrellas), grano de foto análoga y tres voces de letra: serif angosta para
+ * las frases, grotesca gruesa en minúscula para los nombres (la de sus
+ * historias) y mono chica para los datos.
+ *
+ * La página es una columna de celular (480 px como máximo).
  */
 
 :root {
-  --lv-cobalt: #1a2aa6;
-  --lv-cobalt-deep: #101a6e;
-  --lv-story: #1307a8;
-  --lv-frame: #2f63e0;
-  --lv-wall: #f5f2eb;
-  --lv-ink: #0e1547;
-  --lv-ink-soft: #4a5078;
-  --lv-grout: rgba(236, 240, 255, 0.85);
-  --lv-glass: #0a0f2e;
-  --lv-tile: 44px;
+  /* El azul del fondo de sus fotos de producto: la foto se funde con la página. */
+  --lv-navy: #0a2368;
+  --lv-navy-deep: #061647;
+  --lv-cobalt: #1b2bb0;
+  --lv-cream: #efe8da;
+  --lv-ink: #0c1a4f;
+  --lv-accent: #ff5fa2;
+  --lv-rule-light: rgba(239, 232, 218, 0.22);
+  --lv-rule-ink: rgba(12, 26, 79, 0.18);
+  --lv-bar-h: 70px;
+  --lv-pad: 18px;
 }
 
 * {
@@ -31,806 +34,663 @@ html {
 
 body {
   margin: 0;
+  background: var(--lv-navy-deep);
+  color: var(--lv-cream);
   font-family: var(--lv-font-sans), system-ui, sans-serif;
-  color: var(--lv-ink);
   -webkit-font-smoothing: antialiased;
 }
 
-/* El muro: azulejos cuadrados con su brillo y la junta blanca. */
-.lv-wall,
-.lv-footer::before,
-body {
-  background:
-    linear-gradient(90deg, var(--lv-grout) 2px, transparent 2px) 0 0 /
-    var(--lv-tile) var(--lv-tile),
-    linear-gradient(0deg, var(--lv-grout) 2px, transparent 2px) 0 0 /
-    var(--lv-tile) var(--lv-tile),
-    radial-gradient(
-      circle at 28% 22%,
-      rgba(255, 255, 255, 0.22),
-      transparent 48%
-    )
-    0 0 / var(--lv-tile) var(--lv-tile),
-    var(--lv-cobalt);
-}
-
 .lv-page {
-  position: relative;
   max-width: 480px;
   margin: 0 auto;
-  background: var(--lv-wall);
   overflow-x: clip;
-  box-shadow: 0 0 0 10px var(--lv-frame);
 }
 
-.lv-visually-hidden {
-  position: absolute;
-  width: 1px;
-  height: 1px;
-  overflow: hidden;
-  clip-path: inset(50%);
-  white-space: nowrap;
+a {
+  color: inherit;
 }
 
-.lv-eyebrow {
-  margin: 0 0 12px;
-  font-size: 12px;
-  font-weight: 500;
-  letter-spacing: 0.14em;
-  text-transform: uppercase;
-  color: var(--lv-frame);
-}
-
-.lv-body {
-  margin: 0;
-  font-size: 17px;
-  line-height: 1.5;
-  color: var(--lv-ink-soft);
-}
-
-.lv-wordmark {
-  margin: 0;
-  font-family: var(--lv-font-logo), cursive;
-  font-weight: 400;
-  font-size: clamp(54px, 17vw, 76px);
-  line-height: 1;
-  letter-spacing: -0.01em;
-}
-
-/* Cabecera: como sus historias, azul liso con el logo en blanco. */
-
-.lv-head {
-  padding: 28px 22px 22px;
-  background: var(--lv-story);
-  color: #fff;
-  text-align: center;
-}
-
-.lv-head__eyebrow,
-.lv-head__sub {
-  margin: 0;
-  font-size: 15px;
-  font-weight: 800;
-  letter-spacing: -0.02em;
-}
-
-.lv-head .lv-wordmark {
-  margin: 4px 0 2px;
-  font-size: clamp(50px, 15vw, 66px);
-}
-
-/* El muro y sus luces */
-
-.lv-wall {
-  position: relative;
-  isolation: isolate;
-  padding: 26px 16px 22px;
-  /* Lo que cambia con la hora: el cuarto de adentro y lo oscuro del marco. */
-  --lv-room-wall: #f6f1e7;
-  --lv-room-grout: rgba(14, 21, 71, 0.12);
-  --lv-room-glow: 0.25;
-  --lv-bulb: #fff1cf;
-  --lv-dim: 1;
-  --lv-frame-now: var(--lv-frame);
-  --lv-sill-now: #e9edf8;
-}
-
-.lv-wall[data-light="morning"] {
-  --lv-room-wall: #eef2f8;
-  --lv-room-glow: 0.15;
-}
-
-.lv-wall[data-light="dusk"] {
-  --lv-room-wall: #f6dcbc;
-  --lv-room-glow: 0.6;
-  --lv-bulb: #ffd796;
-  --lv-dim: 0.82;
-  --lv-frame-now: #2a50b4;
-  --lv-sill-now: #d2c6c8;
-}
-
-.lv-wall[data-light="night"] {
-  --lv-room-wall: #ffe0ad;
-  --lv-room-grout: rgba(120, 70, 20, 0.16);
-  --lv-room-glow: 1;
-  --lv-bulb: #ffcf7a;
-  --lv-dim: 0.55;
-  --lv-frame-now: #1b3580;
-  --lv-sill-now: #7d8298;
-}
-
-/* Cada luz es una capa sobre los azulejos; se funden de una a otra. */
-.lv-light {
-  position: absolute;
-  inset: 0;
-  z-index: -1;
-  opacity: 0;
-  pointer-events: none;
-}
-
-.lv-light--morning {
-  background:
-    linear-gradient(200deg, rgba(255, 255, 255, 0.32), transparent 60%),
-    rgba(200, 220, 255, 0.08);
-}
-
-/* El sol de la tarde entra en diagonal, en dos franjas. */
-.lv-light--afternoon {
-  background:
-    linear-gradient(
-      118deg,
-      transparent 14%,
-      rgba(255, 222, 150, 0.34) 26%,
-      transparent 40%,
-      transparent 54%,
-      rgba(255, 222, 150, 0.24) 64%,
-      transparent 76%
-    ),
-    rgba(255, 200, 120, 0.06);
-}
-
-.lv-light--dusk {
-  background: linear-gradient(
-    180deg,
-    rgba(255, 140, 70, 0.42),
-    rgba(150, 50, 120, 0.46)
-  );
-}
-
-.lv-light--night {
-  background: rgba(4, 6, 26, 0.66);
-}
-
-/* Antes de saber la hora, la tarde: el momento típico del antojo. */
-.lv-wall[data-light="afternoon"] .lv-light--afternoon {
-  opacity: 1;
-}
-
-.lv-facade {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 14px;
-  align-items: end;
-}
-
-/* Cada local: la ventana y su placa son un solo botón. */
-.lv-store {
-  display: flex;
-  flex-direction: column;
-  gap: 10px;
-  padding: 0;
-  border: 0;
-  background: none;
+button {
   font: inherit;
   color: inherit;
-  text-align: left;
   cursor: pointer;
   -webkit-tap-highlight-color: transparent;
 }
 
-.lv-store:focus-visible {
-  outline: 3px solid #fff;
-  outline-offset: 4px;
-  border-radius: 6px;
+:is(a, button):focus-visible {
+  outline: 3px solid var(--lv-accent);
+  outline-offset: 3px;
 }
 
-.lv-window {
+/* Grano de foto análoga sobre los fondos de color. */
+.lv-grain {
   position: relative;
-  display: block;
-  padding: 8px;
-  background: var(--lv-frame-now);
-  border-radius: 3px;
-  box-shadow: 0 6px 0 rgba(0, 0, 0, 0.18);
+  isolation: isolate;
 }
 
-/* La caja donde se enrolla la cortina, arriba de la ventana. */
-.lv-window__box {
-  display: block;
-  height: 12px;
-  margin: -8px -8px 8px;
-  background: var(--lv-cobalt-deep);
-  border-radius: 3px 3px 0 0;
+.lv-grain::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 3;
+  pointer-events: none;
+  background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='180' height='180'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='3' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 1 0 0 0 0 1 0 0 0 0 1 0 0 0 .6 0'/></filter><rect width='100%' height='100%' filter='url(%23n)'/></svg>");
+  opacity: 0.16;
+  mix-blend-mode: overlay;
 }
 
-.lv-window__opening {
-  position: relative;
+/* Las tres voces */
+
+.lv-mono {
+  margin: 0;
+  font-family: var(--lv-font-mono), ui-monospace, monospace;
+  font-size: 11.5px;
+  font-weight: 400;
+  letter-spacing: 0.06em;
+  line-height: 1.5;
+  text-transform: uppercase;
+}
+
+.lv-phrase {
+  margin: 0;
+  font-family: var(--lv-font-serif), serif;
+  font-weight: 400;
+  font-size: clamp(28px, 8.2vw, 36px);
+  line-height: 1.02;
+  letter-spacing: -0.01em;
+}
+
+.lv-phrase--big {
+  font-size: clamp(48px, 14vw, 66px);
+  line-height: 0.92;
+}
+
+.lv-phrase--ink {
+  color: var(--lv-ink);
+}
+
+.lv-phrase em {
+  font-style: italic;
+}
+
+.lv-shout {
+  margin: 0;
+  font-weight: 900;
+  font-size: clamp(50px, 15.6vw, 80px);
+  line-height: 0.84;
+  letter-spacing: -0.065em;
+  text-transform: lowercase;
+}
+
+.lv-shout--ink {
+  color: var(--lv-cobalt);
+}
+
+/* Su logo, como máscara del color del texto. */
+.lv-logo {
   display: block;
+  width: 100%;
+  aspect-ratio: 1970 / 495;
+  background: currentColor;
+  -webkit-mask: url("/labs/laventanita/logo.png") center / contain no-repeat;
+  mask: url("/labs/laventanita/logo.png") center / contain no-repeat;
+}
+
+.lv-arch {
   overflow: hidden;
-  background: var(--lv-room-wall);
+  border-radius: 999px 999px 0 0;
+  aspect-ratio: 3 / 4;
 }
 
-.lv-store--tall .lv-window__opening {
-  aspect-ratio: 3 / 4.2;
-}
-
-.lv-store--wide .lv-window__opening {
-  aspect-ratio: 1 / 1;
-}
-
-.lv-interior {
+.lv-arch :is(img, video) {
   display: block;
   width: 100%;
   height: 100%;
+  object-fit: cover;
 }
 
-/* De noche, la luz de adentro se derrama sobre los azulejos. */
-.lv-wall[data-light="night"] .lv-window__opening.is-lit,
-.lv-wall[data-light="dusk"] .lv-window__opening.is-lit {
-  box-shadow: 0 0 46px 14px rgba(255, 186, 104, 0.4);
-}
-
-.lv-window__sill {
-  display: block;
-  height: 10px;
-  margin: 8px -14px -8px;
-  background: var(--lv-sill-now);
-  border-radius: 2px;
-  box-shadow: 0 4px 0 rgba(0, 0, 0, 0.2);
-}
-
-/* La cortina metálica, pintada con el logo. Arranca abajo: el servidor no
-   sabe la hora, así que todas las ventanas llegan cerradas y se abren las
-   que corresponden. */
-.lv-shutter {
-  position: absolute;
-  inset: 0;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  gap: 8px;
-  padding: 8px;
-  background: repeating-linear-gradient(
-    180deg,
-    #d6dbe9 0 8px,
-    #b3bbd2 8px 10px,
-    #eef1f8 10px 11px
-  );
-  color: var(--lv-cobalt);
-  text-align: center;
-  box-shadow: inset 0 -6px 0 #8f98b4;
-  /* La cortina es de afuera: de noche se oscurece con el muro. */
-  filter: brightness(var(--lv-dim));
-}
-
-.lv-shutter__logo {
-  font-family: var(--lv-font-logo), cursive;
-  font-size: clamp(20px, 6.4vw, 30px);
-  line-height: 1;
-  transform: rotate(-4deg);
-}
-
-.lv-shutter__note {
-  font-family: var(--lv-font-hand), cursive;
-  font-size: clamp(14px, 4.2vw, 18px);
-  line-height: 1.15;
-  text-transform: uppercase;
-  color: var(--lv-cobalt-deep);
-}
-
-/* La placa: blanca, para que el texto no quede sobre las juntas. */
-.lv-plate {
-  display: flex;
-  flex-direction: column;
-  gap: 4px;
-  padding: 12px 12px 12px;
-  border-radius: 10px;
-  background: #fff;
-  color: var(--lv-ink);
-  box-shadow: 0 4px 0 rgba(0, 0, 0, 0.16);
-}
-
-.lv-plate__name {
-  font-size: 19px;
-  font-weight: 800;
-  letter-spacing: -0.03em;
-  line-height: 1.1;
-}
-
-.lv-status {
-  display: inline-flex;
-  align-items: baseline;
-  gap: 6px;
-  font-size: 14px;
-  font-weight: 500;
-  line-height: 1.25;
-}
-
-.lv-status::before {
-  content: "";
+.lv-dot {
   flex: none;
   width: 8px;
   height: 8px;
   border-radius: 50%;
-  border: 2px solid currentColor;
-  transform: translateY(-1px);
+  border: 1.5px solid currentColor;
 }
 
-.lv-status.is-open {
-  color: var(--lv-cobalt);
+.lv-dot.is-open {
+  border-color: var(--lv-accent);
+  background: var(--lv-accent);
+  box-shadow: 0 0 0 3px rgba(255, 95, 162, 0.25);
 }
 
-.lv-status.is-open::before {
-  background: currentColor;
-}
+/* Portada: frase, vaso y logo montados como un afiche. */
 
-.lv-status.is-closed,
-.lv-status.is-unknown {
-  color: var(--lv-ink-soft);
-}
-
-.lv-plate__status {
+.lv-cover {
   display: flex;
   flex-direction: column;
-  gap: 1px;
+  min-height: calc(100svh - var(--lv-bar-h));
+  padding: 16px var(--lv-pad) 18px;
+  background: radial-gradient(
+    120% 70% at 50% 58%,
+    #12308a 0%,
+    var(--lv-navy) 55%,
+    var(--lv-navy-deep) 100%
+  );
 }
 
-.lv-plate .lv-status {
-  font-size: 15px;
-  font-weight: 800;
+.lv-cover__top {
+  display: flex;
+  justify-content: space-between;
+  opacity: 0.8;
 }
 
-.lv-plate__detail {
-  padding-left: 14px;
-  font-size: 14px;
-  color: var(--lv-ink-soft);
-}
-
-.lv-plate__count {
-  margin-top: 4px;
-  font-size: 13px;
-  color: var(--lv-ink-soft);
-}
-
-.lv-plate__cta {
-  margin-top: 4px;
-  font-size: 14px;
-  font-weight: 800;
-  color: var(--lv-cobalt);
-}
-
-.lv-wall__hint {
-  margin: 18px 0 0;
-  font-size: 13px;
-  font-weight: 500;
+.lv-cover__title {
+  display: flex;
+  flex-direction: column;
+  margin: auto 0;
+  padding-top: 8px;
+  font-weight: 400;
   text-align: center;
-  color: #fff;
-  text-shadow: 0 1px 2px rgba(0, 0, 0, 0.4);
 }
 
-/* Asomarse: la pantalla entera es el vidrio de la vitrina. */
-
-.lv-peek {
-  position: fixed;
-  inset: 0;
-  z-index: 50;
-  overflow-y: auto;
-  overscroll-behavior: contain;
-  padding: 0 22px 40px;
-  background:
-    linear-gradient(
-      125deg,
-      transparent 30%,
-      rgba(255, 255, 255, 0.07) 38%,
-      transparent 46%
-    ),
-    radial-gradient(
-      120% 80% at 50% 0%,
-      rgba(47, 99, 224, 0.35),
-      transparent 70%
-    ),
-    var(--lv-glass);
-  color: #fff;
+.lv-cover__line {
+  position: relative;
+  z-index: 2;
+  font-family: var(--lv-font-serif), serif;
+  font-size: clamp(58px, 18.6vw, 88px);
+  line-height: 0.86;
+  letter-spacing: -0.02em;
 }
 
-@media (min-width: 520px) {
-  .lv-peek {
-    padding-inline: max(22px, calc(50vw - 240px + 22px));
-  }
+.lv-cover__line--end {
+  margin-top: 2px;
+  font-style: italic;
+  text-align: right;
 }
 
-.lv-peek__bar {
-  position: sticky;
-  top: 0;
+.lv-cover__photo {
+  position: relative;
   z-index: 1;
+  display: block;
+  width: 98%;
+  margin: -12% auto -26%;
+  /* El borde de la foto se disuelve en el azul de la página. */
+  -webkit-mask-image: radial-gradient(closest-side, #000 70%, transparent);
+  mask-image: radial-gradient(closest-side, #000 70%, transparent);
+}
+
+.lv-cover__photo img {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+.lv-cover__logo {
+  position: relative;
+  z-index: 2;
+  display: block;
+  color: var(--lv-cream);
+  filter: drop-shadow(0 6px 18px rgba(3, 10, 40, 0.45));
+}
+
+.lv-cover__status {
+  margin: 22px 0 0;
+  padding: 0;
+  list-style: none;
+  font-family: var(--lv-font-mono), monospace;
+  font-size: 11.5px;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+}
+
+.lv-cover__status li {
   display: flex;
   align-items: center;
-  justify-content: space-between;
-  gap: 12px;
-  margin: 0 -22px;
-  padding: 14px 22px;
-  background: linear-gradient(var(--lv-glass) 70%, rgba(10, 15, 46, 0));
-}
-
-.lv-peek__back {
-  padding: 10px 16px;
-  border: 0;
-  border-radius: 999px;
-  background: #fff;
-  color: var(--lv-cobalt);
-  font: inherit;
-  font-size: 15px;
-  font-weight: 800;
-  cursor: pointer;
-}
-
-.lv-peek .lv-status,
-.lv-peek .lv-status.is-open {
-  color: #fff;
-}
-
-.lv-peek .lv-status.is-closed {
-  color: rgba(255, 255, 255, 0.7);
-}
-
-.lv-peek__head {
-  margin: 8px 0 18px;
-}
-
-.lv-peek__eyebrow {
-  margin: 0;
-  font-size: 15px;
-  font-weight: 800;
-  color: rgba(255, 255, 255, 0.75);
-}
-
-.lv-peek__title {
-  display: flex;
-  gap: 10px;
-  align-items: baseline;
-  margin: 2px 0 0;
-  font-size: clamp(36px, 11vw, 48px);
-  font-weight: 800;
-  letter-spacing: -0.04em;
-  line-height: 1;
-}
-
-.lv-peek__title span {
-  font-size: 0.7em;
-}
-
-.lv-chips {
-  display: flex;
   gap: 8px;
-  margin: 0 0 22px;
-  padding: 0;
-  border: 0;
+  padding: 9px 0;
+  border-top: 1px solid var(--lv-rule-light);
 }
 
-.lv-chips button {
-  padding: 8px 14px;
-  border: 1.5px solid rgba(255, 255, 255, 0.6);
-  border-radius: 999px;
-  background: transparent;
-  color: #fff;
-  font: inherit;
-  font-size: 14px;
+.lv-cover__store {
+  flex: none;
+  width: 128px;
   font-weight: 500;
-  cursor: pointer;
 }
 
-.lv-chips button[aria-pressed="true"] {
-  border-color: #fff;
-  background: #fff;
+/* El cuchareable: el producto estrella, sobre crema. */
+
+.lv-spoon {
+  padding: 64px var(--lv-pad) 72px;
+  background: var(--lv-cream);
+  color: var(--lv-ink);
+}
+
+.lv-spoon .lv-mono {
+  opacity: 0.7;
+}
+
+.lv-spoon .lv-shout {
+  margin: 10px 0 22px;
   color: var(--lv-cobalt);
 }
 
-.lv-chips__count {
-  opacity: 0.6;
+.lv-spoon__media {
+  position: relative;
+  margin: 0 8px 26px;
 }
 
-/* Los sabores escritos a plumón en el vidrio, como en la vitrina del local. */
-.lv-glass {
-  margin: 0 0 36px;
+/* El video trae su título escrito arriba (hasta un tercio de la altura): se
+   muestra solo la parte de abajo, con un poco de zoom anclado abajo. */
+.lv-spoon .lv-arch {
+  aspect-ratio: 4 / 5;
+}
+
+.lv-spoon__video {
+  object-position: 50% 100%;
+  transform: scale(1.1);
+  transform-origin: 50% 100%;
+}
+
+.lv-spoon__star {
+  position: absolute;
+  top: 12%;
+  right: -14px;
+  z-index: 4;
+  display: grid;
+  place-items: center;
+  width: 108px;
+  transform: rotate(12deg);
+}
+
+.lv-spoon__star svg,
+.lv-vote__sticker svg {
+  grid-area: 1 / 1;
+  width: 100%;
+  height: auto;
+}
+
+.lv-spoon__star span,
+.lv-vote__sticker span {
+  grid-area: 1 / 1;
+  padding-top: 8%;
+  font-weight: 900;
+  font-size: 14px;
+  letter-spacing: -0.03em;
+  color: var(--lv-ink);
+  text-align: center;
+  line-height: 0.95;
+}
+
+/* Votación: los cuatro posts como el afiche de la ventana. */
+
+.lv-vote {
+  padding: 64px var(--lv-pad) 56px;
+  background: linear-gradient(180deg, var(--lv-cobalt), #0f1d86);
+}
+
+.lv-vote__prize {
+  margin: 14px 0 24px;
+  opacity: 0.85;
+}
+
+.lv-vote__grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+  margin: 0;
   padding: 0;
   list-style: none;
 }
 
-.lv-glass li {
-  display: flex;
-  flex-direction: column;
-  gap: 2px;
-  margin-bottom: 12px;
-  transform: rotate(var(--tilt));
-  transform-origin: left center;
+.lv-vote__option {
+  position: relative;
+  display: block;
+  width: 100%;
+  padding: 0;
+  border: 0;
+  background: none;
+  text-align: left;
 }
 
-.lv-glass li:nth-child(even) {
-  padding-left: 12px;
+.lv-vote__photo {
+  display: block;
+  width: 100%;
+  height: auto;
+  transition: none;
 }
 
-.lv-glass li.is-dim {
-  opacity: 0.2;
+.lv-vote__option[aria-pressed="true"] {
+  outline: 3px solid var(--lv-accent);
+  outline-offset: -3px;
 }
 
-.lv-glass__name {
-  font-family: var(--lv-font-hand), cursive;
-  font-size: clamp(26px, 7.6vw, 34px);
-  line-height: 1.05;
+.lv-vote__cta {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  padding: 8px 10px;
+  background: rgba(239, 232, 218, 0.94);
+  color: var(--lv-ink);
+  font-family: var(--lv-font-mono), monospace;
+  font-size: 10.5px;
+  letter-spacing: 0.05em;
+  line-height: 1.3;
   text-transform: uppercase;
-  text-shadow: 0 0 1px rgba(255, 255, 255, 0.5);
 }
 
-.lv-glass__tags {
-  padding-left: 2px;
-  font-size: 12px;
+.lv-vote__option[aria-pressed="true"] .lv-vote__cta {
+  background: var(--lv-accent);
   font-weight: 500;
-  color: rgba(255, 255, 255, 0.75);
 }
 
-.lv-peek__info {
-  padding: 22px 18px 24px;
-  border-radius: 16px;
-  background: var(--lv-wall);
+.lv-vote__sticker {
+  position: absolute;
+  top: 6px;
+  right: 6px;
+  display: grid;
+  place-items: center;
+  width: 76px;
+  transform: rotate(-12deg);
+}
+
+.lv-vote__sticker span {
+  font-size: 11px;
+}
+
+.lv-vote__result {
+  margin: 16px 0 0;
+  font-family: var(--lv-font-mono), monospace;
+  font-size: 11.5px;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  opacity: 0.85;
+}
+
+/* Sabores de hoy, como la lista de sus historias. */
+
+.lv-today {
+  padding: 64px var(--lv-pad) 64px;
+  background: var(--lv-cream);
   color: var(--lv-ink);
 }
 
-.lv-peek__how {
-  margin: 0 0 14px;
-  font-size: 17px;
-  font-weight: 800;
-  letter-spacing: -0.02em;
-  line-height: 1.3;
+.lv-switch {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  margin: 26px 0 0;
+  border-bottom: 1px solid var(--lv-rule-ink);
 }
 
-.lv-peek__address {
-  margin: 0 0 14px;
-  font-size: 15px;
-  color: var(--lv-ink-soft);
+.lv-switch button {
+  padding: 12px 0 10px;
+  border: 0;
+  border-bottom: 3px solid transparent;
+  margin-bottom: -1px;
+  background: none;
+  font-weight: 800;
+  font-size: 19px;
+  letter-spacing: -0.03em;
+  text-align: left;
+  color: rgba(12, 26, 79, 0.4);
+}
+
+.lv-switch button[aria-selected="true"] {
+  border-bottom-color: var(--lv-cobalt);
+  color: var(--lv-cobalt);
+}
+
+.lv-meta {
+  margin: 14px 0 20px;
+  font-family: var(--lv-font-mono), monospace;
+  font-size: 11.5px;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  opacity: 0.75;
+}
+
+.lv-flavors__list {
+  margin: 0 0 32px;
+  padding: 0;
+  list-style: none;
+  font-weight: 800;
+  font-size: clamp(28px, 8.4vw, 38px);
+  line-height: 1.06;
+  letter-spacing: -0.045em;
+  color: var(--lv-cobalt);
+}
+
+.lv-flavors__list li {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  column-gap: 8px;
+}
+
+.lv-flavors__tags {
+  font-family: var(--lv-font-mono), monospace;
+  font-weight: 400;
+  font-size: 10px;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--lv-ink);
+  opacity: 0.7;
 }
 
 .lv-hours {
-  margin: 0 0 16px;
-  border-top: 1px solid rgba(14, 21, 71, 0.15);
+  margin: 0;
+  font-family: var(--lv-font-mono), monospace;
+  font-size: 11.5px;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
 }
 
-.lv-hours__row {
+.lv-hours div {
   display: flex;
   justify-content: space-between;
   padding: 9px 0;
-  border-bottom: 1px solid rgba(14, 21, 71, 0.15);
-  font-size: 15px;
-}
-
-.lv-hours__row.is-today {
-  font-weight: 800;
-}
-
-.lv-hours dt {
-  color: var(--lv-ink-soft);
-}
-
-.lv-hours__row.is-today dt {
-  color: var(--lv-ink);
+  border-top: 1px solid var(--lv-rule-ink);
 }
 
 .lv-hours dd {
   margin: 0;
-  font-weight: 500;
   font-variant-numeric: tabular-nums;
 }
 
-.lv-button {
-  display: inline-block;
-  padding: 14px 22px;
-  border-radius: 999px;
-  background: var(--lv-cobalt);
-  color: #fff;
-  font-size: 15px;
+.lv-hours .is-today {
   font-weight: 500;
-  text-decoration: none;
+  color: var(--lv-cobalt);
 }
 
-.lv-button:focus-visible,
-.lv-peek__back:focus-visible,
-.lv-chips button:focus-visible,
-.lv-footer a:focus-visible {
-  outline: 3px solid var(--lv-frame);
-  outline-offset: 3px;
+.lv-hours .is-today dt::before {
+  content: "hoy · ";
 }
 
-/* Herramienta de desarrollo para revisar las luces (solo local o ?dev). */
-
-.lv-dev {
-  position: fixed;
-  right: 10px;
-  bottom: 10px;
-  z-index: 60;
-  max-width: 260px;
-  padding: 8px;
-  border-radius: 12px;
-  background: rgba(0, 0, 0, 0.82);
-  color: #fff;
-  font-size: 13px;
+.lv-hours--light div {
+  border-top-color: var(--lv-rule-light);
 }
 
-.lv-dev button,
-.lv-dev select {
-  font: inherit;
-  font-size: 13px;
+/* Los dos locales */
+
+.lv-stores {
+  padding: 64px var(--lv-pad) 40px;
+  background: var(--lv-navy);
 }
 
-.lv-dev__toggle {
-  padding: 4px 6px;
-  border: 0;
-  background: none;
-  color: #fff;
-  font-weight: 800;
-  font-variant-numeric: tabular-nums;
+.lv-stores > .lv-mono {
+  margin-bottom: 10px;
+  opacity: 0.75;
 }
 
-.lv-dev__panel {
-  display: grid;
-  gap: 8px;
-  padding: 6px 4px 2px;
+.lv-store {
+  margin-top: 44px;
 }
 
-.lv-dev input[type="range"] {
-  width: 100%;
-}
-
-.lv-dev__row {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 6px;
-}
-
-.lv-dev__row button,
-.lv-dev__row select {
-  padding: 6px 8px;
-  border: 0;
-  border-radius: 6px;
-  background: #fff;
-  color: #000;
-}
-
-.lv-dev__row button:disabled {
-  opacity: 0.4;
-}
-
-/* Además */
-
-.lv-extras {
-  padding: 24px 22px 64px;
-}
-
-.lv-extras__photo {
+.lv-store__photo img {
   display: block;
   width: 100%;
   height: auto;
-  margin-bottom: 24px;
 }
 
-.lv-extra {
-  margin-bottom: 22px;
+.lv-store__photo--wide {
+  overflow: hidden;
+  border-radius: 4px;
 }
 
-.lv-extra__title {
-  margin: 0 0 4px;
-  font-size: 26px;
-  font-weight: 800;
+.lv-store__name {
+  margin: 20px 0 6px;
+  font-weight: 900;
+  font-size: clamp(42px, 12.6vw, 58px);
+  line-height: 0.88;
+  letter-spacing: -0.06em;
+}
+
+.lv-store__aside {
+  color: var(--lv-accent);
+}
+
+.lv-store__how {
+  margin: 12px 0 18px;
+  font-family: var(--lv-font-serif), serif;
+  font-size: 24px;
+  line-height: 1.1;
+}
+
+.lv-store__address {
+  margin: 14px 0 16px;
+  opacity: 0.8;
+}
+
+.lv-cta {
+  display: block;
+  padding: 16px 18px;
+  background: var(--lv-accent);
+  color: var(--lv-ink);
+  font-weight: 900;
+  font-size: 18px;
   letter-spacing: -0.03em;
+  text-decoration: none;
 }
 
-/* La tarjeta de timbres, como la que muestran en sus historias. */
-.lv-stamps {
-  margin-top: 36px;
-  padding: 20px 18px 22px;
-  border-radius: 16px;
-  background: var(--lv-cobalt);
-  color: #fff;
+/* Cookies */
+
+.lv-cookies {
+  background: var(--lv-cream);
+  color: var(--lv-ink);
 }
 
-.lv-stamps__brand {
-  margin: 0 0 16px;
-  font-family: var(--lv-font-logo), cursive;
-  font-size: 28px;
+.lv-cookies__photo {
+  display: block;
+  width: 100%;
+  height: auto;
 }
 
-.lv-stamps__grid {
-  display: grid;
-  grid-template-columns: repeat(5, 1fr);
-  gap: 10px;
-  margin: 0 0 16px;
+.lv-cookies__text {
+  padding: 28px var(--lv-pad) 64px;
+}
+
+.lv-cookies__kinds {
+  margin: 18px 0 22px;
   padding: 0;
   list-style: none;
 }
 
-.lv-stamps__grid li {
-  display: grid;
-  place-items: center;
-  aspect-ratio: 1;
-  border-radius: 50%;
-  border: 2px dashed rgba(255, 255, 255, 0.55);
+.lv-cookies__kinds li {
+  padding: 8px 0;
+  border-top: 1px solid var(--lv-rule-ink);
 }
 
-.lv-stamps__grid li.is-filled {
-  border: 0;
-  background: #fff;
-}
-
-.lv-cone {
-  width: 62%;
-  height: 62%;
-  fill: none;
-  stroke: var(--lv-cobalt);
-  stroke-width: 1.8;
-  stroke-linecap: round;
-  stroke-linejoin: round;
-}
-
-.lv-stamps__body {
-  margin: 0;
-  font-size: 15px;
-  line-height: 1.45;
+.lv-cookies__stamps {
+  margin-top: 18px;
+  opacity: 0.75;
 }
 
 /* Pie */
 
-/* Una franja de azulejos arriba y el resto azul liso: sobre las juntas el
-   texto no se lee. */
 .lv-footer {
-  position: relative;
-  padding: 92px 22px 40px;
-  background: var(--lv-cobalt);
-  color: #fff;
+  padding: 64px var(--lv-pad) calc(var(--lv-bar-h) + 40px);
+  background: var(--lv-navy-deep);
   text-align: center;
 }
 
-.lv-footer::before {
-  content: "";
-  position: absolute;
-  top: 0;
-  left: 0;
-  right: 0;
-  height: 54px;
-}
-
-.lv-wordmark--footer {
-  font-size: 56px;
-}
-
-.lv-footer__slogan {
-  margin: 8px 0 22px;
-  font-size: 15px;
+.lv-footer__logo {
+  margin-bottom: 18px;
+  color: var(--lv-cream);
 }
 
 .lv-footer__ig {
   display: inline-block;
-  padding: 12px 20px;
-  border-radius: 999px;
-  background: #fff;
-  color: var(--lv-cobalt);
-  font-weight: 500;
+  margin-top: 22px;
+  padding-bottom: 2px;
+  border-bottom: 1px solid currentColor;
   text-decoration: none;
 }
 
 .lv-footer__credit {
-  margin: 36px 0 0;
-  font-size: 12px;
-  color: rgba(255, 255, 255, 0.75);
+  margin-top: 40px;
+  font-size: 10px;
+  opacity: 0.6;
 }
 
-.lv-footer__credit a {
-  color: inherit;
+/* La barra fija de abajo */
+
+.lv-bar {
+  position: fixed;
+  bottom: 0;
+  left: 50%;
+  z-index: 40;
+  display: grid;
+  grid-template-columns: 1fr auto;
+  gap: 10px;
+  width: min(100%, 480px);
+  min-height: var(--lv-bar-h);
+  padding: 10px 10px calc(10px + env(safe-area-inset-bottom)) var(--lv-pad);
+  transform: translateX(-50%);
+  background: rgba(6, 22, 71, 0.94);
+  border-top: 1px solid var(--lv-rule-light);
+  -webkit-backdrop-filter: blur(10px);
+  backdrop-filter: blur(10px);
+}
+
+.lv-bar__store {
+  display: grid;
+  align-content: center;
+  gap: 3px;
+  padding: 0;
+  border: 0;
+  background: none;
+  text-align: left;
+}
+
+.lv-bar__name {
+  font-weight: 800;
+  font-size: 17px;
+  letter-spacing: -0.03em;
+}
+
+.lv-bar__name span {
+  opacity: 0.6;
+}
+
+.lv-bar__status {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  font-family: var(--lv-font-mono), monospace;
+  font-size: 11px;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  opacity: 0.85;
+}
+
+.lv-bar__go {
+  display: flex;
+  align-items: center;
+  padding: 0 18px;
+  background: var(--lv-accent);
+  color: var(--lv-ink);
+  font-weight: 900;
+  font-size: 16px;
+  letter-spacing: -0.03em;
+  text-decoration: none;
 }

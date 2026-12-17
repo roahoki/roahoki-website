@@ -3,9 +3,6 @@ import type { Opening, Store } from "./content";
 /** Un instante de la semana en Santiago: día (0 = domingo) y minutos desde las 00:00. */
 export type Moment = { day: number; minutes: number };
 
-/** La luz que cae sobre el muro según la hora. */
-export type Light = "morning" | "afternoon" | "dusk" | "night";
-
 export type Status =
   | { open: true; closesAt: string }
   | { open: false; opensAt: string; when: "hoy" | "mañana" };
@@ -85,16 +82,6 @@ export function statusLabel(status: Status): string {
   return status.open
     ? `abierta hasta las ${status.closesAt}`
     : `abre ${status.when} a las ${status.opensAt}`;
-}
-
-// Los cortes siguen el verano de Santiago, cuando el sol se pone cerca de las
-// 21:00: es la temporada en que más se busca una heladería.
-export function lightAt(minutes: number): Light {
-  if (minutes < 7 * 60) return "night";
-  if (minutes < 12 * 60) return "morning";
-  if (minutes < 18 * 60 + 30) return "afternoon";
-  if (minutes < 21 * 60 + 30) return "dusk";
-  return "night";
 }
 
 /**

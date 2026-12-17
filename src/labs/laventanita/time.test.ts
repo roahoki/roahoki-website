@@ -3,7 +3,6 @@ import { stores } from "./content";
 import {
   formatMinutes,
   groupWeek,
-  lightAt,
   santiagoNow,
   statusLabel,
   storeStatus,
@@ -56,13 +55,6 @@ describe("groupWeek", () => {
 });
 
 describe("hora", () => {
-  it("la luz sigue al sol de verano", () => {
-    expect(lightAt(toMinutes("09:00"))).toBe("morning");
-    expect(lightAt(toMinutes("16:00"))).toBe("afternoon");
-    expect(lightAt(toMinutes("20:00"))).toBe("dusk");
-    expect(lightAt(toMinutes("23:00"))).toBe("night");
-  });
-
   it("lee la hora en Santiago, no la del celular", () => {
     // 16 de diciembre de 2026, 19:30 UTC = 16:30 en Santiago (verano, UTC-3).
     expect(santiagoNow(new Date("2026-12-16T19:30:00Z"))).toEqual({
