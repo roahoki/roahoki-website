@@ -46,3 +46,60 @@ export function Star({
     </svg>
   );
 }
+
+type IconProps = { className?: string };
+
+// Íconos de línea, con el trazo redondo de los dibujos de su marca (el helado
+// dentro del arco). Toman el color del texto.
+const line = {
+  fill: "none",
+  stroke: "currentColor",
+  strokeWidth: 1.8,
+  strokeLinecap: "round",
+  strokeLinejoin: "round",
+} as const;
+
+/** Vegano: una hoja. */
+export function VeganIcon({ className }: IconProps) {
+  return (
+    <svg viewBox="0 0 24 24" className={className} role="img">
+      <title>vegano</title>
+      <path {...line} d="M5 19c0-8.5 5.5-13.5 14-14 0 8.5-5 14-13 14" />
+      <path {...line} d="M5 19 13.5 10.5" />
+    </svg>
+  );
+}
+
+/** Sin azúcar: un terrón tachado. */
+export function SugarFreeIcon({ className }: IconProps) {
+  return (
+    <svg viewBox="0 0 24 24" className={className} role="img">
+      <title>sin azúcar</title>
+      <path {...line} d="M12 3.5 19.5 7.7v8.6L12 20.5l-7.5-4.2V7.7Z" />
+      <path {...line} d="M4.5 7.7 12 12l7.5-4.3M12 12v8.5" />
+      <path {...line} d="M3.5 20.5 20.5 3.5" />
+    </svg>
+  );
+}
+
+/** El timbre de su tarjeta: un cono con la bola encima. */
+export function ConeIcon({ className }: IconProps) {
+  return (
+    <svg viewBox="0 0 24 24" className={className} aria-hidden="true">
+      <path {...line} d="M6.5 10.5a5.5 5.5 0 0 1 11 0" />
+      <path {...line} d="M5.5 10.5h13" />
+      <path {...line} d="M7 10.5 12 21l5-10.5" />
+      <path {...line} d="M9 14.5 14.5 12M10.3 17.5l3.2-1.5" />
+    </svg>
+  );
+}
+
+export function InstagramIcon({ className }: IconProps) {
+  return (
+    <svg viewBox="0 0 24 24" className={className} aria-hidden="true">
+      <rect {...line} x="3.5" y="3.5" width="17" height="17" rx="5" />
+      <circle {...line} cx="12" cy="12" r="4" />
+      <circle cx="17.2" cy="6.8" r="1.1" fill="currentColor" />
+    </svg>
+  );
+}

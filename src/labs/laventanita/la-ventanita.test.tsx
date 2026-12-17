@@ -1,7 +1,7 @@
 import { act, fireEvent, render, screen } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { mockMotion } from "@/test/motion";
-import { stores, vote } from "./content";
+import { flavorPhotos, stamps, stores, vote } from "./content";
 import { LaVentanita } from "./la-ventanita";
 
 beforeEach(() => {
@@ -80,6 +80,42 @@ describe("LaVentanita", () => {
       ),
     ).toBeInTheDocument();
     expect(window.localStorage.getItem("laventanita:voto")).toBe(first.slug);
+    // Al votar se suma el voto a los inventados y aparecen los resultados.
+    const total = vote.options.reduce((sum, o) => sum + o.votes, 0) + 1;
+    expect(
+      screen.getByText(`${new Intl.NumberFormat("es-CL").format(total)} votos`),
+    ).toBeInTheDocument();
+    expect(screen.getByText("va ganando")).toBeInTheDocument();
+  });
+
+  it("tocar un sabor con foto la abre", () => {
+    mockMotion(false);
+    render(<LaVentanita />);
+    const photo = flavorPhotos.pistacella;
+
+    const row = screen.getByRole("button", { name: "pistacella" });
+    expect(row).toHaveAttribute("aria-expanded", "false");
+    act(() => {
+      fireEvent.click(row);
+    });
+    expect(row).toHaveAttribute("aria-expanded", "true");
+    expect(screen.getByAltText(photo.alt)).toBeInTheDocument();
+  });
+
+  it("la tarjeta suma timbres hasta el helado gratis", () => {
+    mockMotion(false);
+    render(<LaVentanita />);
+    const card = screen.getByRole("button", { name: /Tarjeta de timbres/ });
+
+    for (let i = stamps.start; i < stamps.total; i++) {
+      act(() => {
+        fireEvent.click(card);
+      });
+    }
+    expect(card).toHaveAccessibleName(/helado gratis/);
+    expect(
+      screen.getByRole("link", { name: /agrega la tarjeta/ }),
+    ).toHaveAttribute("href", stamps.url);
   });
 
   it("también se renderiza con movimiento", () => {

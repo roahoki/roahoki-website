@@ -1,10 +1,19 @@
 import Image from "next/image";
-import { Logo, Star } from "./brand";
-import { cookies, cuchareable, instagram, stores, vote } from "./content";
+import { InstagramIcon, Logo, Star } from "./brand";
+import {
+  cookies,
+  coverPhoto,
+  cuchareable,
+  instagram,
+  stores,
+  team,
+  vote,
+} from "./content";
 import { CoverStatus } from "./cover-status";
 import { Flavors } from "./flavors";
 import { LoopVideo } from "./loop-video";
 import { PageMotion } from "./motion";
+import { Stamps } from "./stamps";
 import { StickyBar } from "./sticky-bar";
 import { StoreProvider } from "./store-context";
 import { groupWeek } from "./time";
@@ -18,7 +27,7 @@ function mapsUrl(query: string) {
  * La página entera. Quien entra viene con antojo y una pregunta: ¿está abierto
  * y qué hay hoy? La portada responde lo primero y la barra de abajo lo tiene
  * siempre a mano; después vienen el cuchareable, la votación, los sabores del
- * día y los dos locales.
+ * día, los dos locales, las cookies, la tarjeta de timbres y el equipo.
  *
  * La estética adapta técnicas de heist.co a su marca: tres voces de letra, el
  * producto montado sobre la frase, afiches de color y un botón fijo abajo.
@@ -39,13 +48,16 @@ export function LaVentanita() {
               </span>
               <span className="lv-cover__photo" data-lv-cover-photo>
                 <Image
-                  src="/labs/laventanita/pie-de-limon.jpg"
-                  alt="Un vaso de helado de pie de limón con un barquillo, sobre fondo azul"
-                  width={921}
-                  height={1151}
+                  src={coverPhoto.src}
+                  alt={coverPhoto.alt}
+                  width={coverPhoto.width}
+                  height={coverPhoto.height}
                   priority
-                  sizes="(max-width: 480px) 80vw, 380px"
+                  sizes="(max-width: 480px) 100vw, 480px"
                 />
+                <span className="lv-cover__caption lv-mono">
+                  {coverPhoto.caption}
+                </span>
               </span>
               <span className="lv-cover__logo" data-lv-cover-logo>
                 <Logo />
@@ -172,7 +184,41 @@ export function LaVentanita() {
                 ))}
               </ul>
               <p className="lv-phrase lv-phrase--ink">{cookies.affogato}</p>
-              <p className="lv-mono lv-cookies__stamps">{cookies.stamps}</p>
+            </div>
+          </section>
+
+          <section className="lv-stamps lv-grain" aria-labelledby="lv-stamps">
+            <p className="lv-mono" data-lv-rise>
+              tarjeta de timbres
+            </p>
+            <h2
+              id="lv-stamps"
+              className="lv-phrase lv-phrase--big"
+              data-lv-rise
+            >
+              junta 10 y el helado va <em>por la casa</em>
+            </h2>
+            <Stamps />
+          </section>
+
+          <section className="lv-team" aria-labelledby="lv-team">
+            <Image
+              src={team.photo.src}
+              alt={team.photo.alt}
+              width={team.photo.width}
+              height={team.photo.height}
+              sizes="(max-width: 480px) 100vw, 480px"
+              className="lv-team__photo"
+            />
+            <div className="lv-team__text">
+              <p className="lv-mono">parte del equipo &lt;3</p>
+              <h2 id="lv-team" className="lv-shout lv-shout--ink" data-lv-rise>
+                los de la ventana
+              </h2>
+              <p className="lv-phrase lv-phrase--ink" data-lv-rise>
+                Somos los que te pasamos el helado por la ventanita, en los dos
+                locales.
+              </p>
             </div>
           </section>
 
@@ -180,12 +226,17 @@ export function LaVentanita() {
             <Logo className="lv-footer__logo" />
             <p className="lv-phrase">every season is La Ventanita season.</p>
             <a
-              className="lv-mono lv-footer__ig"
+              className="lv-footer__ig"
               href={instagram}
               target="_blank"
               rel="noreferrer"
             >
-              @laventanitacl
+              <InstagramIcon className="lv-footer__ig-icon" />
+              <span>
+                <span className="lv-mono">síguenos en instagram</span>
+                <span className="lv-footer__ig-handle">@laventanitacl</span>
+              </span>
+              <span aria-hidden="true">↗</span>
             </a>
             <p className="lv-mono lv-footer__credit">
               Propuesta no oficial, hecha por <a href="/">roahoki</a>.

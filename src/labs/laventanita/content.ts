@@ -9,6 +9,35 @@ export type Flavor = {
   tags?: FlavorTag[];
 };
 
+/** `thumb` es el detalle cuadrado que va en la lista, junto al nombre. */
+export type Photo = { src: string; thumb: string; alt: string };
+
+// Las fotos de cada sabor, por nombre: salen de las texturas de sus posts.
+// Solo los que tienen foto se abren al tocarlos; el resto llega cuando ella
+// comparta las suyas.
+export const flavorPhotos: Record<string, Photo> = {
+  pistacella: {
+    src: "/labs/laventanita/sabor-pistacella.jpg",
+    thumb: "/labs/laventanita/sabor-pistacella-mini.jpg",
+    alt: "Pistacella de cerca: helado blanco con hilos de crema de pistacho y migas rojas",
+  },
+  "pie de limón": {
+    src: "/labs/laventanita/sabor-pie-de-limon.jpg",
+    thumb: "/labs/laventanita/sabor-pie-de-limon-mini.jpg",
+    alt: "Pie de limón de cerca: merengue y migas de galleta sobre helado de limón",
+  },
+  "limón menta jengibre": {
+    src: "/labs/laventanita/sabor-limon-menta-jengibre.jpg",
+    thumb: "/labs/laventanita/sabor-limon-menta-jengibre-mini.jpg",
+    alt: "Limón menta jengibre de cerca: helado claro con hojitas de menta",
+  },
+  "lotus cookie": {
+    src: "/labs/laventanita/sabor-lotus-cookie.jpg",
+    thumb: "/labs/laventanita/sabor-lotus-cookie-mini.jpg",
+    alt: "Una bola de lotus cookie con migas de galleta, en su vaso, sobre fondo azul",
+  },
+};
+
 /** Hora de apertura y cierre, en "HH:MM". */
 export type Opening = { open: string; close: string };
 
@@ -25,6 +54,15 @@ export type Store = {
   /** Lo que se dice en voz chica, con humor, como en sus historias. */
   aside: string;
   photo: { src: string; alt: string; width: number; height: number };
+};
+
+/** La foto de portada: su helado de chirimoya, en HD. */
+export const coverPhoto = {
+  src: "/labs/laventanita/portada-chirimoya.jpg",
+  alt: "Un vaso de helado de chirimoya alegre volcado sobre su barquillo, en fondo azul",
+  caption: "chirimoya alegre",
+  width: 1122,
+  height: 800,
 };
 
 export const slogan = "every season is La Ventanita season";
@@ -132,36 +170,44 @@ export type VoteOption = {
   name: string;
   image: string;
   alt: string;
+  /** Votos de otras personas. Inventados: la maqueta muestra cómo se vería. */
+  votes: number;
 };
 
 // El concurso de su post "vota por tu favorito". Cada imagen es su propio post:
-// la textura del sabor con el nombre sobre una estrella.
+// la textura del sabor con el nombre sobre una estrella. Es un ejemplo de lo
+// que se puede hacer: los sabores y los votos se cambian cada semana.
 export const vote = {
   prize: "El más votado tiene 20% de descuento lunes y martes.",
+  closes: "cierra el domingo",
   options: [
     {
       slug: "pistacella",
       name: "pistacella",
       image: "/labs/laventanita/vota-pistacella.jpg",
       alt: "Textura de pistacella con trozos rojos y crema de pistacho",
+      votes: 412,
     },
     {
       slug: "pie-de-limon",
       name: "pie de limón",
       image: "/labs/laventanita/vota-pie-de-limon-textura.jpg",
       alt: "Textura de pie de limón con merengue y migas de galleta",
+      votes: 389,
     },
     {
       slug: "chocolate-brownie",
       name: "chocolate brownie",
       image: "/labs/laventanita/vota-chocolate-brownie.jpg",
       alt: "Textura de chocolate con trozos de brownie",
+      votes: 297,
     },
     {
       slug: "limon-menta-jengibre",
       name: "limón menta jengibre",
       image: "/labs/laventanita/vota-limon-menta-jengibre.jpg",
       alt: "Textura de limón con hojitas de menta",
+      votes: 150,
     },
   ] satisfies VoteOption[],
 };
@@ -169,5 +215,20 @@ export const vote = {
 export const cookies = {
   kinds: ["triple chocolate", "choco chips", "white choco chips"],
   affogato: "Y affogato: helado con café, para cuando hace frío (o no).",
-  stamps: "Junta 10 timbres en tu celular y el helado va por la casa.",
+};
+
+/** Su tarjeta de timbres en Ruklo: diez timbres y el helado va por la casa. */
+export const stamps = {
+  total: 10,
+  start: 7,
+  url: "https://app.ruklo.cl/create/43EMI",
+};
+
+export const team = {
+  photo: {
+    src: "/labs/laventanita/equipo.jpg",
+    alt: "Tres personas del equipo con delantal azul, en la banca azul frente al local de General Holley",
+    width: 946,
+    height: 1182,
+  },
 };
