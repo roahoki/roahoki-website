@@ -1,42 +1,48 @@
-import { render, screen } from "@testing-library/react";
+import { act, fireEvent, render, screen } from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { mockMotion } from "@/test/motion";
-import { flavors, stores } from "./content";
+import { stores } from "./content";
 import { LaVentanita } from "./la-ventanita";
 
 afterEach(() => {
+  vi.useRealTimers();
   vi.restoreAllMocks();
+  window.history.replaceState(null, "", "/");
 });
 
 describe("LaVentanita", () => {
-  it("renderiza la portada, los sabores y los dos locales", () => {
+  it("muestra las dos ventanas con su estado según la hora en Santiago", () => {
     mockMotion(false);
+    // Miércoles 16 de diciembre de 2026, 13:00 en Santiago: Holley abierto,
+    // Barrio Italia todavía no.
+    vi.useFakeTimers({ toFake: ["Date"] });
+    vi.setSystemTime(new Date("2026-12-16T16:00:00Z"));
     render(<LaVentanita />);
 
     expect(
       screen.getByRole("heading", { level: 1, name: "LaVentanita" }),
     ).toBeInTheDocument();
-    for (const flavor of flavors) {
-      expect(
-        screen.getAllByText(flavor.name, { exact: false }).length,
-      ).toBeGreaterThan(0);
-    }
-    for (const store of stores) {
-      expect(
-        screen.getByRole("heading", { level: 3, name: store.name }),
-      ).toBeInTheDocument();
-    }
+    expect(screen.getByText("abierta hasta las 21:00")).toBeInTheDocument();
+    expect(screen.getByText("abre hoy a las 14:00")).toBeInTheDocument();
   });
 
-  it("cada local lleva a Google Maps con su dirección", () => {
+  it("al asomarse a una ventana se ven los sabores de ese local", () => {
     mockMotion(false);
     render(<LaVentanita />);
 
-    const links = screen.getAllByRole("link", { name: "cómo llegar" });
-    expect(links).toHaveLength(stores.length);
-    expect(links[0].getAttribute("href")).toContain(
-      encodeURIComponent("Av. Italia 1484"),
-    );
+    const [barrioItalia] = stores;
+    act(() => {
+      fireEvent.click(screen.getByRole("button", { name: /barrio italia/ }));
+    });
+
+    const dialog = screen.getByRole("dialog", { name: /barrio italia/ });
+    expect(dialog).toBeInTheDocument();
+    for (const flavor of barrioItalia.flavors) {
+      expect(screen.getByText(flavor.name)).toBeInTheDocument();
+    }
+    expect(
+      screen.getByRole("link", { name: "cómo llegar" }).getAttribute("href"),
+    ).toContain(encodeURIComponent("Av. Italia 1484"));
   });
 
   it("también se renderiza con movimiento", () => {

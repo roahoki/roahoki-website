@@ -1,11 +1,16 @@
-// El contenido de la página, separado del diseño. Sale del material que se
-// juntó en Figma a partir de su Instagram (diciembre de 2026). Lo que no se
-// sabía quedó fuera en vez de inventarse.
+// El contenido de la página, separado del diseño. Los sabores y horarios salen
+// de las historias que publican cada día por local (16 de diciembre de 2026).
+// Lo que no se sabía quedó fuera en vez de inventarse.
+
+export type FlavorTag = "vegan" | "sin azúcar";
 
 export type Flavor = {
   name: string;
-  note?: string;
+  tags?: FlavorTag[];
 };
+
+/** Hora de apertura y cierre, en "HH:MM". */
+export type Opening = { open: string; close: string };
 
 export type Store = {
   slug: string;
@@ -13,64 +18,91 @@ export type Store = {
   address: string;
   /** Lo que la distingue del otro local, en una línea. */
   howTo: string;
-  hours: { days: string; time: string }[];
-  photo: { src: string; alt: string; width: number; height: number };
+  /** Un horario por día, de domingo (0) a sábado (6), como `Date.getDay()`. */
+  week: [Opening, Opening, Opening, Opening, Opening, Opening, Opening];
+  flavors: Flavor[];
   mapsQuery: string;
+  /** La forma de su ventana: la de Barrio Italia es alta, la de Holley ancha. */
+  shape: "tall" | "wide";
 };
 
-export const tagline = "heladería artesanal al paso";
 export const slogan = "every season is La Ventanita season";
 export const instagram = "https://www.instagram.com/laventanitacl/";
 
-export const starFlavor: Flavor = {
-  name: "pie de limón",
-  note: "con merengue tostado y el barquillo encima",
-};
+const SUGAR_FREE_VEGAN: FlavorTag[] = ["sin azúcar", "vegan"];
+const VEGAN: FlavorTag[] = ["vegan"];
 
-// Los que se leen escritos a mano en el vidrio de la vitrina.
-export const flavors: Flavor[] = [
-  { name: "pie de limón" },
-  { name: "yogurt amarena" },
-  { name: "ferrero rocher" },
-  { name: "pistacho" },
-  { name: "chocolate brownie" },
-  { name: "dulce de leche" },
-];
+const BI_WEEKDAY: Opening = { open: "14:00", close: "21:00" };
+const HOLLEY_DAY: Opening = { open: "12:00", close: "21:00" };
 
 export const stores: Store[] = [
   {
     slug: "barrio-italia",
     name: "barrio italia",
     address: "Av. Italia 1484, Providencia",
-    howTo:
-      "La ventanita original: se pide por la ventana y se sigue caminando.",
-    hours: [
-      { days: "lun a jue", time: "14:00 a 21:00" },
-      { days: "viernes", time: "14:00 a 23:00" },
-      { days: "sábado", time: "13:00 a 23:00" },
-      { days: "domingo", time: "13:00 a 21:00" },
+    howTo: "la ventanita original: pides por la ventana y sigues caminando.",
+    week: [
+      { open: "13:00", close: "21:00" },
+      BI_WEEKDAY,
+      BI_WEEKDAY,
+      BI_WEEKDAY,
+      BI_WEEKDAY,
+      { open: "14:00", close: "23:00" },
+      { open: "13:00", close: "23:00" },
     ],
-    photo: {
-      src: "/labs/laventanita/barrio-italia.jpg",
-      alt: "Dos personas mayores comparten un helado frente a la ventanita de azulejos azules",
-      width: 481,
-      height: 565,
-    },
+    flavors: [
+      { name: "chocolate suizo", tags: SUGAR_FREE_VEGAN },
+      { name: "plátano nuez", tags: SUGAR_FREE_VEGAN },
+      { name: "mango maracuyá", tags: VEGAN },
+      { name: "limón menta jengibre", tags: VEGAN },
+      { name: "yogurt amarena" },
+      { name: "ferrero rocher" },
+      { name: "pistacella" },
+      { name: "tiramisú" },
+      { name: "pie de limón" },
+      { name: "dulce de leche" },
+      { name: "franui" },
+      { name: "lotus cookie" },
+    ],
     mapsQuery: "La Ventanita, Av. Italia 1484, Providencia",
+    shape: "tall",
   },
   {
     slug: "general-holley",
     name: "general holley",
     address: "General Holley 2355, Providencia",
-    howTo: "Vitrina larga, ventana para pedir, mesas afuera y sillas adentro.",
-    hours: [{ days: "todos los días", time: "12:00 a 21:00" }],
-    photo: {
-      src: "/labs/laventanita/general-holley.jpg",
-      alt: "Fachada del local de General Holley, con el letrero de La Ventanita y el mesón de azulejos azules",
-      width: 613,
-      height: 500,
-    },
+    howTo: "vitrina larga, mesas afuera y sillas adentro.",
+    week: [
+      HOLLEY_DAY,
+      HOLLEY_DAY,
+      HOLLEY_DAY,
+      HOLLEY_DAY,
+      HOLLEY_DAY,
+      HOLLEY_DAY,
+      HOLLEY_DAY,
+    ],
+    flavors: [
+      { name: "chocolate suizo", tags: SUGAR_FREE_VEGAN },
+      { name: "plátano nuez", tags: SUGAR_FREE_VEGAN },
+      { name: "frutos del bosque", tags: SUGAR_FREE_VEGAN },
+      { name: "mango maracuyá", tags: VEGAN },
+      { name: "limón menta jengibre", tags: VEGAN },
+      { name: "yogurt amarena" },
+      { name: "ferrero rocher" },
+      { name: "pistacella" },
+      { name: "tiramisú" },
+      { name: "pie de limón" },
+      { name: "dulce de leche" },
+      { name: "franui" },
+      { name: "lotus cookie" },
+      { name: "vainilla" },
+      { name: "cheesecake frutos rojos" },
+      { name: "chocolate dubai" },
+      { name: "menta chips" },
+      { name: "pistacho" },
+    ],
     mapsQuery: "La Ventanita, General Holley 2355, Providencia",
+    shape: "wide",
   },
 ];
 

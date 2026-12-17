@@ -1,16 +1,17 @@
 /*
  * La Ventanita: estética propia del laboratorio, sin los tokens de roahoki.
- * Los colores salen de las fotos del local: el azul cobalto de los azulejos,
- * el azul más claro de los marcos pintados y el blanco de los muros.
+ * Los colores salen del local y de sus historias: el azul cobalto de los
+ * azulejos y del fondo de sus posts, el azul más claro de los marcos pintados
+ * y el blanco.
  *
  * La página es una columna de celular (480 px como máximo). En pantallas
- * anchas, lo que queda a los lados es el muro de azulejos: la página se ve
- * como una ventanita en la pared.
+ * anchas, lo que queda a los lados es el muro de azulejos.
  */
 
 :root {
   --lv-cobalt: #1a2aa6;
   --lv-cobalt-deep: #101a6e;
+  --lv-story: #1307a8;
   --lv-frame: #2f63e0;
   --lv-wall: #f5f2eb;
   --lv-ink: #0e1547;
@@ -36,7 +37,8 @@ body {
 }
 
 /* El muro: azulejos cuadrados con su brillo y la junta blanca. */
-.lv-tiles,
+.lv-wall,
+.lv-footer::before,
 body {
   background:
     linear-gradient(90deg, var(--lv-grout) 2px, transparent 2px) 0 0 /
@@ -61,6 +63,15 @@ body {
   box-shadow: 0 0 0 10px var(--lv-frame);
 }
 
+.lv-visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
 .lv-eyebrow {
   margin: 0 0 12px;
   font-size: 12px;
@@ -68,18 +79,6 @@ body {
   letter-spacing: 0.14em;
   text-transform: uppercase;
   color: var(--lv-frame);
-}
-
-.lv-eyebrow--light {
-  color: #9db6ff;
-}
-
-.lv-title {
-  margin: 0 0 16px;
-  font-size: clamp(34px, 10vw, 46px);
-  font-weight: 800;
-  line-height: 0.98;
-  letter-spacing: -0.035em;
 }
 
 .lv-body {
@@ -98,314 +97,531 @@ body {
   letter-spacing: -0.01em;
 }
 
-/* Portada */
+/* Cabecera: como sus historias, azul liso con el logo en blanco. */
 
-.lv-hero {
-  position: relative;
-  height: 100svh;
-  min-height: 560px;
-  overflow: hidden;
+.lv-head {
+  padding: 28px 22px 22px;
+  background: var(--lv-story);
   color: #fff;
-  background: var(--lv-cobalt);
-}
-
-.lv-hero__media {
-  position: absolute;
-  inset: 0;
-  will-change: transform;
-}
-
-.lv-hero__photo {
-  object-fit: cover;
-  object-position: 40% 40%;
-}
-
-.lv-hero__shade {
-  position: absolute;
-  inset: 0;
-  background: linear-gradient(
-    180deg,
-    rgba(10, 15, 46, 0.45) 0%,
-    rgba(10, 15, 46, 0) 22%,
-    rgba(10, 15, 46, 0) 50%,
-    rgba(10, 15, 46, 0.75) 100%
-  );
-  pointer-events: none;
-}
-
-.lv-hero__tagline {
-  position: absolute;
-  top: 20px;
-  left: 22px;
-  right: 22px;
-  margin: 0;
-  font-size: 12px;
-  font-weight: 500;
-  letter-spacing: 0.14em;
-  text-transform: uppercase;
-}
-
-.lv-hero__brand {
-  position: absolute;
-  left: 22px;
-  right: 22px;
-  bottom: 92px;
-}
-
-.lv-hero__slogan {
-  margin: 10px 0 0;
-  font-size: 15px;
-  font-weight: 500;
-}
-
-.lv-hero__hint {
-  position: absolute;
-  bottom: 22px;
-  left: 0;
-  right: 0;
-  margin: 0;
   text-align: center;
-  font-size: 13px;
-  letter-spacing: 0.08em;
 }
 
-.lv-hero__hint::after {
-  content: "";
-  display: block;
-  width: 1px;
-  height: 14px;
-  margin: 6px auto 0;
-  background: currentColor;
+.lv-head__eyebrow,
+.lv-head__sub {
+  margin: 0;
+  font-size: 15px;
+  font-weight: 800;
+  letter-spacing: -0.02em;
 }
 
-/* Al final del zoom la pantalla se vuelve el muro de adentro. */
-.lv-hero__enter {
+.lv-head .lv-wordmark {
+  margin: 4px 0 2px;
+  font-size: clamp(50px, 15vw, 66px);
+}
+
+/* El muro y sus luces */
+
+.lv-wall {
+  position: relative;
+  isolation: isolate;
+  padding: 26px 16px 22px;
+  /* Lo que cambia con la hora: el cuarto de adentro y lo oscuro del marco. */
+  --lv-room-wall: #f6f1e7;
+  --lv-room-grout: rgba(14, 21, 71, 0.12);
+  --lv-room-glow: 0.25;
+  --lv-bulb: #fff1cf;
+  --lv-dim: 1;
+  --lv-frame-now: var(--lv-frame);
+  --lv-sill-now: #e9edf8;
+}
+
+.lv-wall[data-light="morning"] {
+  --lv-room-wall: #eef2f8;
+  --lv-room-glow: 0.15;
+}
+
+.lv-wall[data-light="dusk"] {
+  --lv-room-wall: #f6dcbc;
+  --lv-room-glow: 0.6;
+  --lv-bulb: #ffd796;
+  --lv-dim: 0.82;
+  --lv-frame-now: #2a50b4;
+  --lv-sill-now: #d2c6c8;
+}
+
+.lv-wall[data-light="night"] {
+  --lv-room-wall: #ffe0ad;
+  --lv-room-grout: rgba(120, 70, 20, 0.16);
+  --lv-room-glow: 1;
+  --lv-bulb: #ffcf7a;
+  --lv-dim: 0.55;
+  --lv-frame-now: #1b3580;
+  --lv-sill-now: #7d8298;
+}
+
+/* Cada luz es una capa sobre los azulejos; se funden de una a otra. */
+.lv-light {
   position: absolute;
   inset: 0;
-  background: var(--lv-wall);
+  z-index: -1;
   opacity: 0;
   pointer-events: none;
 }
 
-/* Intro */
-
-.lv-intro {
-  padding: 56px 22px 48px;
+.lv-light--morning {
+  background:
+    linear-gradient(200deg, rgba(255, 255, 255, 0.32), transparent 60%),
+    rgba(200, 220, 255, 0.08);
 }
 
-.lv-intro .lv-body {
-  margin-bottom: 28px;
-}
-
-.lv-intro__photo,
-.lv-extras__photo {
-  display: block;
-  width: 100%;
-  height: auto;
-}
-
-/* Vitrina: vidrio oscuro con los sabores escritos encima. */
-
-.lv-vitrina {
-  position: relative;
-  background: var(--lv-glass);
-  color: #fff;
-}
-
-.lv-vitrina__glass {
-  position: absolute;
-  inset: 0 0 auto;
-  height: 620px;
-  overflow: hidden;
-}
-
-.lv-vitrina__bg {
-  object-fit: cover;
-  opacity: 0.32;
-  filter: saturate(0.7) blur(1px);
-}
-
-.lv-vitrina__glass::after {
-  content: "";
-  position: absolute;
-  inset: 0;
+/* El sol de la tarde entra en diagonal, en dos franjas. */
+.lv-light--afternoon {
   background:
     linear-gradient(
-      115deg,
-      rgba(255, 255, 255, 0.12) 0%,
-      rgba(255, 255, 255, 0) 30%
+      118deg,
+      transparent 14%,
+      rgba(255, 222, 150, 0.34) 26%,
+      transparent 40%,
+      transparent 54%,
+      rgba(255, 222, 150, 0.24) 64%,
+      transparent 76%
     ),
-    linear-gradient(180deg, rgba(10, 15, 46, 0) 60%, var(--lv-glass) 100%);
+    rgba(255, 200, 120, 0.06);
 }
 
-.lv-vitrina__content {
-  position: relative;
-  padding: 64px 22px 40px;
+.lv-light--dusk {
+  background: linear-gradient(
+    180deg,
+    rgba(255, 140, 70, 0.42),
+    rgba(150, 50, 120, 0.46)
+  );
 }
 
-.lv-flavors {
-  list-style: none;
-  margin: 8px 0 28px;
-  padding: 0;
+.lv-light--night {
+  background: rgba(4, 6, 26, 0.66);
 }
 
-.lv-flavors li {
-  width: fit-content;
-  margin: 0 0 6px;
-  font-family: var(--lv-font-hand), cursive;
-  font-size: clamp(30px, 9vw, 44px);
-  line-height: 1.15;
-  white-space: nowrap;
-  text-transform: uppercase;
-  transform: rotate(var(--tilt, 0deg));
-  text-shadow: 0 0 18px rgba(157, 182, 255, 0.35);
+/* Antes de saber la hora, la tarde: el momento típico del antojo. */
+.lv-wall[data-light="afternoon"] .lv-light--afternoon {
+  opacity: 1;
 }
 
-.lv-flavors li:nth-child(even) {
-  margin-left: auto;
+.lv-facade {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 14px;
+  align-items: end;
 }
 
-.lv-vitrina__note {
-  margin: 0;
-  font-size: 15px;
-  color: rgba(255, 255, 255, 0.7);
-}
-
-.lv-star {
-  position: relative;
-  margin: 0;
-  padding: 0 22px 56px;
-}
-
-.lv-star__photo {
-  display: block;
-  width: 100%;
-  height: auto;
-}
-
-.lv-star figcaption {
-  margin-top: 14px;
-  font-size: 17px;
-  line-height: 1.45;
-  color: rgba(255, 255, 255, 0.85);
-}
-
-.lv-star__label {
-  display: block;
-  margin-bottom: 4px;
-  font-size: 12px;
-  font-weight: 500;
-  letter-spacing: 0.14em;
-  text-transform: uppercase;
-  color: #9db6ff;
-}
-
-/* Locales */
-
-.lv-stores {
-  padding: 64px 22px 24px;
-}
-
+/* Cada local: la ventana y su placa son un solo botón. */
 .lv-store {
-  margin: 28px 0 56px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 0;
+  border: 0;
+  background: none;
+  font: inherit;
+  color: inherit;
+  text-align: left;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.lv-store:focus-visible {
+  outline: 3px solid #fff;
+  outline-offset: 4px;
+  border-radius: 6px;
 }
 
 .lv-window {
-  padding: 22px;
-  border-radius: 2px;
+  position: relative;
+  display: block;
+  padding: 8px;
+  background: var(--lv-frame-now);
+  border-radius: 3px;
+  box-shadow: 0 6px 0 rgba(0, 0, 0, 0.18);
 }
 
-.lv-window,
-.lv-footer::before {
-  background:
-    linear-gradient(90deg, var(--lv-grout) 2px, transparent 2px) 0 0 / 36px 36px,
-    linear-gradient(0deg, var(--lv-grout) 2px, transparent 2px) 0 0 / 36px 36px,
-    radial-gradient(
-      circle at 28% 22%,
-      rgba(255, 255, 255, 0.22),
-      transparent 48%
-    )
-    0 0 / 36px 36px,
-    var(--lv-cobalt);
+/* La caja donde se enrolla la cortina, arriba de la ventana. */
+.lv-window__box {
+  display: block;
+  height: 12px;
+  margin: -8px -8px 8px;
+  background: var(--lv-cobalt-deep);
+  border-radius: 3px 3px 0 0;
 }
 
 .lv-window__opening {
   position: relative;
+  display: block;
   overflow: hidden;
-  border: 9px solid var(--lv-frame);
-  box-shadow: inset 0 0 0 2px rgba(0, 0, 0, 0.15);
-  perspective: 900px;
-  background: var(--lv-cobalt-deep);
+  background: var(--lv-room-wall);
 }
 
-.lv-window__photo {
+.lv-store--tall .lv-window__opening {
+  aspect-ratio: 3 / 4.2;
+}
+
+.lv-store--wide .lv-window__opening {
+  aspect-ratio: 1 / 1;
+}
+
+.lv-interior {
   display: block;
   width: 100%;
-  height: auto;
-  aspect-ratio: 4 / 4.4;
-  object-fit: cover;
+  height: 100%;
 }
 
-/* Las hojas: marco azul con cuatro vidrios. Abiertas por defecto. */
+/* De noche, la luz de adentro se derrama sobre los azulejos. */
+.lv-wall[data-light="night"] .lv-window__opening.is-lit,
+.lv-wall[data-light="dusk"] .lv-window__opening.is-lit {
+  box-shadow: 0 0 46px 14px rgba(255, 186, 104, 0.4);
+}
+
+.lv-window__sill {
+  display: block;
+  height: 10px;
+  margin: 8px -14px -8px;
+  background: var(--lv-sill-now);
+  border-radius: 2px;
+  box-shadow: 0 4px 0 rgba(0, 0, 0, 0.2);
+}
+
+/* La cortina metálica, pintada con el logo. Arranca abajo: el servidor no
+   sabe la hora, así que todas las ventanas llegan cerradas y se abren las
+   que corresponden. */
 .lv-shutter {
   position: absolute;
-  top: 0;
-  bottom: 0;
-  width: 50%;
-  border: 6px solid var(--lv-frame);
-  background:
-    linear-gradient(0deg, var(--lv-frame) 5px, transparent 5px) 0 0 / 100% 25%,
-    linear-gradient(160deg, rgba(190, 210, 255, 0.55), rgba(60, 90, 200, 0.55));
-  backface-visibility: hidden;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding: 8px;
+  background: repeating-linear-gradient(
+    180deg,
+    #d6dbe9 0 8px,
+    #b3bbd2 8px 10px,
+    #eef1f8 10px 11px
+  );
+  color: var(--lv-cobalt);
+  text-align: center;
+  box-shadow: inset 0 -6px 0 #8f98b4;
+  /* La cortina es de afuera: de noche se oscurece con el muro. */
+  filter: brightness(var(--lv-dim));
 }
 
-.lv-shutter--left {
-  left: 0;
-  transform-origin: left center;
-  transform: rotateY(-105deg);
+.lv-shutter__logo {
+  font-family: var(--lv-font-logo), cursive;
+  font-size: clamp(20px, 6.4vw, 30px);
+  line-height: 1;
+  transform: rotate(-4deg);
 }
 
-.lv-shutter--right {
-  right: 0;
-  transform-origin: right center;
-  transform: rotateY(105deg);
+.lv-shutter__note {
+  font-family: var(--lv-font-hand), cursive;
+  font-size: clamp(14px, 4.2vw, 18px);
+  line-height: 1.15;
+  text-transform: uppercase;
+  color: var(--lv-cobalt-deep);
 }
 
-.lv-store__name {
-  margin: 22px 0 4px;
-  font-size: 32px;
+/* La placa: blanca, para que el texto no quede sobre las juntas. */
+.lv-plate {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding: 12px 12px 12px;
+  border-radius: 10px;
+  background: #fff;
+  color: var(--lv-ink);
+  box-shadow: 0 4px 0 rgba(0, 0, 0, 0.16);
+}
+
+.lv-plate__name {
+  font-size: 19px;
   font-weight: 800;
   letter-spacing: -0.03em;
+  line-height: 1.1;
 }
 
-.lv-store__address {
-  margin: 0 0 10px;
-  font-size: 17px;
+.lv-status {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 6px;
+  font-size: 14px;
   font-weight: 500;
+  line-height: 1.25;
 }
 
-.lv-store__how {
-  margin: 0 0 18px;
-  font-size: 16px;
-  line-height: 1.5;
+.lv-status::before {
+  content: "";
+  flex: none;
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  border: 2px solid currentColor;
+  transform: translateY(-1px);
+}
+
+.lv-status.is-open {
+  color: var(--lv-cobalt);
+}
+
+.lv-status.is-open::before {
+  background: currentColor;
+}
+
+.lv-status.is-closed,
+.lv-status.is-unknown {
+  color: var(--lv-ink-soft);
+}
+
+.lv-plate__status {
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+}
+
+.lv-plate .lv-status {
+  font-size: 15px;
+  font-weight: 800;
+}
+
+.lv-plate__detail {
+  padding-left: 14px;
+  font-size: 14px;
+  color: var(--lv-ink-soft);
+}
+
+.lv-plate__count {
+  margin-top: 4px;
+  font-size: 13px;
+  color: var(--lv-ink-soft);
+}
+
+.lv-plate__cta {
+  margin-top: 4px;
+  font-size: 14px;
+  font-weight: 800;
+  color: var(--lv-cobalt);
+}
+
+.lv-wall__hint {
+  margin: 18px 0 0;
+  font-size: 13px;
+  font-weight: 500;
+  text-align: center;
+  color: #fff;
+  text-shadow: 0 1px 2px rgba(0, 0, 0, 0.4);
+}
+
+/* Asomarse: la pantalla entera es el vidrio de la vitrina. */
+
+.lv-peek {
+  position: fixed;
+  inset: 0;
+  z-index: 50;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  padding: 0 22px 40px;
+  background:
+    linear-gradient(
+      125deg,
+      transparent 30%,
+      rgba(255, 255, 255, 0.07) 38%,
+      transparent 46%
+    ),
+    radial-gradient(
+      120% 80% at 50% 0%,
+      rgba(47, 99, 224, 0.35),
+      transparent 70%
+    ),
+    var(--lv-glass);
+  color: #fff;
+}
+
+@media (min-width: 520px) {
+  .lv-peek {
+    padding-inline: max(22px, calc(50vw - 240px + 22px));
+  }
+}
+
+.lv-peek__bar {
+  position: sticky;
+  top: 0;
+  z-index: 1;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin: 0 -22px;
+  padding: 14px 22px;
+  background: linear-gradient(var(--lv-glass) 70%, rgba(10, 15, 46, 0));
+}
+
+.lv-peek__back {
+  padding: 10px 16px;
+  border: 0;
+  border-radius: 999px;
+  background: #fff;
+  color: var(--lv-cobalt);
+  font: inherit;
+  font-size: 15px;
+  font-weight: 800;
+  cursor: pointer;
+}
+
+.lv-peek .lv-status,
+.lv-peek .lv-status.is-open {
+  color: #fff;
+}
+
+.lv-peek .lv-status.is-closed {
+  color: rgba(255, 255, 255, 0.7);
+}
+
+.lv-peek__head {
+  margin: 8px 0 18px;
+}
+
+.lv-peek__eyebrow {
+  margin: 0;
+  font-size: 15px;
+  font-weight: 800;
+  color: rgba(255, 255, 255, 0.75);
+}
+
+.lv-peek__title {
+  display: flex;
+  gap: 10px;
+  align-items: baseline;
+  margin: 2px 0 0;
+  font-size: clamp(36px, 11vw, 48px);
+  font-weight: 800;
+  letter-spacing: -0.04em;
+  line-height: 1;
+}
+
+.lv-peek__title span {
+  font-size: 0.7em;
+}
+
+.lv-chips {
+  display: flex;
+  gap: 8px;
+  margin: 0 0 22px;
+  padding: 0;
+  border: 0;
+}
+
+.lv-chips button {
+  padding: 8px 14px;
+  border: 1.5px solid rgba(255, 255, 255, 0.6);
+  border-radius: 999px;
+  background: transparent;
+  color: #fff;
+  font: inherit;
+  font-size: 14px;
+  font-weight: 500;
+  cursor: pointer;
+}
+
+.lv-chips button[aria-pressed="true"] {
+  border-color: #fff;
+  background: #fff;
+  color: var(--lv-cobalt);
+}
+
+.lv-chips__count {
+  opacity: 0.6;
+}
+
+/* Los sabores escritos a plumón en el vidrio, como en la vitrina del local. */
+.lv-glass {
+  margin: 0 0 36px;
+  padding: 0;
+  list-style: none;
+}
+
+.lv-glass li {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  margin-bottom: 12px;
+  transform: rotate(var(--tilt));
+  transform-origin: left center;
+}
+
+.lv-glass li:nth-child(even) {
+  padding-left: 12px;
+}
+
+.lv-glass li.is-dim {
+  opacity: 0.2;
+}
+
+.lv-glass__name {
+  font-family: var(--lv-font-hand), cursive;
+  font-size: clamp(26px, 7.6vw, 34px);
+  line-height: 1.05;
+  text-transform: uppercase;
+  text-shadow: 0 0 1px rgba(255, 255, 255, 0.5);
+}
+
+.lv-glass__tags {
+  padding-left: 2px;
+  font-size: 12px;
+  font-weight: 500;
+  color: rgba(255, 255, 255, 0.75);
+}
+
+.lv-peek__info {
+  padding: 22px 18px 24px;
+  border-radius: 16px;
+  background: var(--lv-wall);
+  color: var(--lv-ink);
+}
+
+.lv-peek__how {
+  margin: 0 0 14px;
+  font-size: 17px;
+  font-weight: 800;
+  letter-spacing: -0.02em;
+  line-height: 1.3;
+}
+
+.lv-peek__address {
+  margin: 0 0 14px;
+  font-size: 15px;
   color: var(--lv-ink-soft);
 }
 
 .lv-hours {
-  margin: 0 0 22px;
+  margin: 0 0 16px;
   border-top: 1px solid rgba(14, 21, 71, 0.15);
 }
 
 .lv-hours__row {
   display: flex;
   justify-content: space-between;
-  padding: 10px 0;
+  padding: 9px 0;
   border-bottom: 1px solid rgba(14, 21, 71, 0.15);
-  font-size: 16px;
+  font-size: 15px;
+}
+
+.lv-hours__row.is-today {
+  font-weight: 800;
 }
 
 .lv-hours dt {
   color: var(--lv-ink-soft);
+}
+
+.lv-hours__row.is-today dt {
+  color: var(--lv-ink);
 }
 
 .lv-hours dd {
@@ -426,9 +642,70 @@ body {
 }
 
 .lv-button:focus-visible,
+.lv-peek__back:focus-visible,
+.lv-chips button:focus-visible,
 .lv-footer a:focus-visible {
   outline: 3px solid var(--lv-frame);
   outline-offset: 3px;
+}
+
+/* Herramienta de desarrollo para revisar las luces (solo local o ?dev). */
+
+.lv-dev {
+  position: fixed;
+  right: 10px;
+  bottom: 10px;
+  z-index: 60;
+  max-width: 260px;
+  padding: 8px;
+  border-radius: 12px;
+  background: rgba(0, 0, 0, 0.82);
+  color: #fff;
+  font-size: 13px;
+}
+
+.lv-dev button,
+.lv-dev select {
+  font: inherit;
+  font-size: 13px;
+}
+
+.lv-dev__toggle {
+  padding: 4px 6px;
+  border: 0;
+  background: none;
+  color: #fff;
+  font-weight: 800;
+  font-variant-numeric: tabular-nums;
+}
+
+.lv-dev__panel {
+  display: grid;
+  gap: 8px;
+  padding: 6px 4px 2px;
+}
+
+.lv-dev input[type="range"] {
+  width: 100%;
+}
+
+.lv-dev__row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.lv-dev__row button,
+.lv-dev__row select {
+  padding: 6px 8px;
+  border: 0;
+  border-radius: 6px;
+  background: #fff;
+  color: #000;
+}
+
+.lv-dev__row button:disabled {
+  opacity: 0.4;
 }
 
 /* Además */
