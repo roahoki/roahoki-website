@@ -1,3 +1,4 @@
+import { readFileSync } from "node:fs";
 import { render, screen } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { mockMotion } from "@/test/motion";
@@ -20,7 +21,7 @@ afterEach(() => {
 });
 
 describe("Hero", () => {
-  it("muestra el logo, roki con la capa de visión y las tres puertas", () => {
+  it("muestra el logo, roki con la capa de visión y el menú", () => {
     mockMotion(false);
     const { container } = render(<Hero />);
 
@@ -35,9 +36,17 @@ describe("Hero", () => {
       a.getAttribute("href"),
     ]);
     expect(links).toEqual([
-      ["Experimentos", "/soy-un-fatalista"],
       ["Logbook", "/logbook"],
       ["Sobre mí", "#sobre-mi"],
     ]);
+    // Experimentos todavía no tiene link: avisa que está en obra.
+    expect(nav).toHaveTextContent(/Experimentos\s*trabajandoki para usted/);
+  });
+
+  it("deja hacer scroll con el dedo encima de roki", () => {
+    // Un `touch-action: none` (resto de cuando roki se arrastraba) hace que el
+    // navegador ignore el gesto: en el celular no se podía bajar desde el hero.
+    const css = readFileSync("src/components/home/home.css", "utf8");
+    expect(css).not.toMatch(/touch-action\s*:\s*none/);
   });
 });

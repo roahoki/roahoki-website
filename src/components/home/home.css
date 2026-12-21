@@ -78,8 +78,9 @@ body {
   }
 }
 
-/* La pose de roki: x e y en vw y dvh, alto en dvh. Los mismos valores que
-   DEFAULT_POSE en options.ts. */
+/* La pose de roki: x e y en vw y dvh, alto en dvh (en el celular, todo en
+   cqw: ver más abajo). Ojo: nada aquí puede tocar `touch-action`, o el dedo
+   no hace scroll sobre roki. */
 .hero-roki-wrap {
   --roki-x: 0.6;
   --roki-y: 6;
@@ -91,18 +92,11 @@ body {
   height: calc(var(--roki-h) * 1dvh);
   aspect-ratio: 511 / 573;
   color: var(--p-main);
-  cursor: grab;
-  touch-action: none;
-  user-select: none;
 }
 
 .hero-stage {
   position: absolute;
   inset: 0;
-}
-
-.hero-roki-wrap:active {
-  cursor: grabbing;
 }
 
 .hero-roki {
@@ -173,6 +167,26 @@ body {
   font-weight: 500;
   line-height: 1.1;
   letter-spacing: -0.02em;
+}
+
+/* Lo que todavía no está listo: el nombre sin link y, al lado, una
+   etiqueta de la máquina que avisa. */
+.hero-nav-soon {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 12px;
+  min-height: 48px;
+}
+
+.hero-soon-tag {
+  padding: 3px 7px;
+  font-family: ui-monospace, monospace;
+  font-size: 12px;
+  font-weight: 400;
+  letter-spacing: 0;
+  background: var(--p-accent);
+  color: var(--p-paper);
 }
 
 .hero-nav a {
