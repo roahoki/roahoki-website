@@ -1,0 +1,542 @@
+/*
+ * La home de roahoki (`/`): roki observado por una máquina, sobre una hoja de
+ * cuaderno. Tres colores y nada más: el neutral es el fondo (60%), el
+ * principal es roki y el texto (30%) y el acento queda para los detalles y la
+ * capa de visión computacional (10%). Son los que Joaquín eligió en el
+ * laboratorio de paleta (2026-12-20); viven acá y no en `globals.css` porque
+ * esta raíz resuelve su tema por su cuenta, igual que `cumple` o `stats`.
+ *
+ * El hero: roki enorme entrando por el borde izquierdo y mirando a la
+ * derecha, hacia el menú, con espacio vacío entre los dos.
+ */
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html,
+body {
+  margin: 0;
+}
+
+body {
+  font-family: var(--font-bricolage), system-ui, sans-serif;
+}
+
+/* El fondo es una hoja de cuaderno: cuadrícula fina del principal sobre el
+   neutral, así sigue siendo uno de los tres colores. Corre con el scroll,
+   como el papel. */
+.home {
+  --p-paper: #eeece3;
+  --p-main: #003f00;
+  --p-accent: #265adf;
+  --grid-line: color-mix(in oklch, var(--p-main) 9%, transparent);
+  /* La cuadrícula del fondo es la grilla del layout: todo se mide en
+     celdas. Márgenes de 2 celdas (1 en el celular), separación entre
+     columnas de 1, y 12 columnas: lo visual usa 7 y el texto 5. La columna
+     de texto se redondea a la celda, así su borde cae sobre una línea. */
+  --cell: 24px;
+  --grid-size: var(--cell);
+  --m: calc(var(--cell) * 2);
+  --g: var(--cell);
+  --section-gap: calc(var(--cell) * 8);
+  /* La capa de visión tiene un solo tamaño en toda la página. */
+  --cv-line: 1.5px;
+  background-color: var(--p-paper);
+  background-image:
+    linear-gradient(to right, var(--grid-line) 1px, transparent 1px),
+    linear-gradient(to bottom, var(--grid-line) 1px, transparent 1px);
+  background-size: var(--grid-size) var(--grid-size);
+  color: var(--p-main);
+}
+
+/* ---------- Hero ---------- */
+
+.hero {
+  position: relative;
+  /* Alto redondeado a la celda: lo que sigue arranca sobre una línea. */
+  height: round(down, 100dvh, var(--cell));
+  min-height: calc(var(--cell) * 24);
+  overflow: hidden;
+  isolation: isolate;
+}
+
+/* La entrada arranca con todo escondido; si el JS no llega, a los 3 s se
+   muestra igual. Con movimiento reducido no se esconde nada. */
+@media (prefers-reduced-motion: no-preference) {
+  .hero {
+    visibility: hidden;
+    animation: hero-reveal 0s 3s forwards;
+  }
+}
+
+@keyframes hero-reveal {
+  to {
+    visibility: visible;
+  }
+}
+
+/* La pose de roki: x e y en vw y dvh, alto en dvh. Los mismos valores que
+   DEFAULT_POSE en options.ts. */
+.hero-roki-wrap {
+  --roki-x: 0.6;
+  --roki-y: 6;
+  --roki-h: 116;
+  position: absolute;
+  z-index: 1;
+  left: calc(var(--roki-x) * 1vw);
+  top: calc(var(--roki-y) * 1dvh);
+  height: calc(var(--roki-h) * 1dvh);
+  aspect-ratio: 511 / 573;
+  color: var(--p-main);
+  cursor: grab;
+  touch-action: none;
+  user-select: none;
+}
+
+.hero-stage {
+  position: absolute;
+  inset: 0;
+}
+
+.hero-roki-wrap:active {
+  cursor: grabbing;
+}
+
+.hero-roki {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+.hero-name {
+  position: absolute;
+  z-index: 2;
+  top: var(--m);
+  right: var(--m);
+  margin: 0;
+  line-height: 0;
+}
+
+/* El logo es la palabra escrita a mano por Joaquín. */
+.hero-logo {
+  display: block;
+  height: clamp(28px, 2.6vw, 38px);
+  width: auto;
+}
+
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+/* La entrada: la palabra al centro, que termina siendo roki. Solo la muestra
+   el JS mientras corre; sin él, o con movimiento reducido, no existe. */
+.hero-intro {
+  position: absolute;
+  z-index: 3;
+  top: 50%;
+  left: 50%;
+  width: min(56vw, 680px);
+  height: auto;
+  translate: -50% -50%;
+  visibility: hidden;
+  color: var(--p-main);
+  pointer-events: none;
+}
+
+/* El texto cuelga a la altura del ojo de roki, del otro lado del vacío. */
+.hero-copy {
+  position: absolute;
+  z-index: 2;
+  top: round(nearest, 30dvh, var(--cell));
+  /* El borde de la columna de texto: el mismo de todas las secciones. */
+  left: calc(
+    var(--m) +
+    round(nearest, calc((100% - 2 * var(--m) + var(--g)) * 7 / 12), var(--cell))
+  );
+  max-width: 24ch;
+}
+
+/* El menú es lo único del hero además de roki y el logo: tres palabras
+   grandes, una bajo otra, cada una con alto de dedo. */
+.hero-nav {
+  display: grid;
+  justify-items: start;
+  font-size: clamp(28px, 2.6vw, 38px);
+  font-weight: 500;
+  line-height: 1.1;
+  letter-spacing: -0.02em;
+}
+
+.hero-nav a {
+  display: flex;
+  align-items: center;
+  min-height: 48px;
+  color: inherit;
+  text-decoration: underline;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 4px;
+}
+
+.hero-nav a:hover {
+  text-decoration-color: var(--p-accent);
+  text-decoration-thickness: 3px;
+}
+
+/* ---------- Capa de visión computacional ---------- */
+
+/* Cajas, puntos y etiquetas como las de un modelo que detecta cosas en una
+   imagen. Todo en el acento: es el 10% de los colores. */
+.hero-cv-box,
+.hero-cv-mesh,
+.hero-cv-ray {
+  fill: none;
+  stroke: var(--p-accent);
+  stroke-width: var(--cv-line);
+  vector-effect: non-scaling-stroke;
+}
+
+.hero-cv-mesh {
+  stroke-dasharray: 4 4;
+}
+
+/* roki se dibuja en sus unidades: `--u` (unidades por px, lo pone roki.tsx)
+   devuelve los puntos y las etiquetas a su tamaño en pantalla. */
+.hero-cv-point {
+  r: calc(var(--u, 1) * 4px);
+  fill: var(--p-paper);
+  stroke: var(--p-accent);
+  stroke-width: var(--cv-line);
+  vector-effect: non-scaling-stroke;
+}
+
+.hero-cv-tag rect {
+  fill: var(--p-accent);
+}
+
+.hero-cv-tag text {
+  fill: var(--p-paper);
+  font-family: ui-monospace, monospace;
+  font-size: 11px;
+}
+
+/* Las etiquetas se dibujan a 11 unidades: escaladas por `--u` quedan en
+   12 px en pantalla, como las de las demás secciones. */
+.hero-cv-tag[data-grow] {
+  scale: calc(var(--u, 1) * 12 / 11);
+  transform-box: fill-box;
+}
+
+.hero-cv-tag[data-grow="end"] {
+  transform-origin: 100% 100%;
+}
+
+.hero-cv-tag[data-grow="start"] {
+  transform-origin: 0 100%;
+}
+
+/* `--cv-on` lo anima la entrada: la caja y su etiqueta aparecen después que
+   el texto. Sin JS, o al terminar, vale 1. */
+.hero[data-cv] .hero-copy,
+.hero[data-cv] .hero-name {
+  outline: var(--cv-line) solid
+    color-mix(
+      in srgb,
+      var(--p-accent) calc(var(--cv-on, 1) * 100%),
+      transparent
+    );
+  outline-offset: calc(var(--cell) / 2);
+}
+
+.hero[data-cv] .hero-copy::before,
+.hero[data-cv] .hero-name::before {
+  position: absolute;
+  top: -40px;
+  left: -12px;
+  padding: 3px 7px;
+  font-family: ui-monospace, monospace;
+  font-size: 12px;
+  font-weight: 400;
+  letter-spacing: 0;
+  background: var(--p-accent);
+  color: var(--p-paper);
+  opacity: var(--cv-on, 1);
+}
+
+.hero[data-cv] .hero-copy::before {
+  content: "menú · 0.94";
+}
+
+/* El logo está pegado al borde de arriba: su etiqueta va bajo el recuadro,
+   alineada a la derecha, o queda cortada fuera de la pantalla. */
+.hero[data-cv] .hero-name::before {
+  content: "logo · 0.88";
+  top: calc(100% + var(--cell) / 2 + 4px);
+  right: calc(var(--cell) / -2);
+  left: auto;
+  line-height: normal;
+}
+
+/* ---------- Debajo del hero ---------- */
+.hm {
+  /* Fuera de los tres colores no hay nada: lo demás es mezcla de ellos. */
+  --muted: color-mix(in oklch, var(--p-main), var(--p-paper) 45%);
+  color: var(--p-main);
+  overflow-x: clip;
+}
+
+.hm a {
+  color: inherit;
+  text-decoration: none;
+}
+
+.hm img {
+  display: block;
+}
+
+/* ---------- Secciones ---------- */
+
+/* Cada sección usa la grilla de la página (styles.css): mismos márgenes, y
+   dos zonas, la visual (7 columnas) y la de texto (5). La columna de texto
+   empieza en la misma línea que el texto del hero. */
+.hm-section,
+.pv-reading {
+  margin-top: var(--section-gap);
+  padding-inline: var(--m);
+}
+
+.pv-grid {
+  display: grid;
+  grid-template-columns:
+    calc(
+      round(nearest, calc((100% + var(--g)) * 7 / 12), var(--cell)) -
+      var(--g)
+    )
+    minmax(0, 1fr);
+  column-gap: var(--g);
+}
+
+/* ---------- Detrás de roki: ficha de detección ---------- */
+
+.hm-about {
+  align-items: start;
+}
+
+/* La foto se apoya en la columna de texto: su borde derecho es la línea de
+   la separación, y su ancho son celdas enteras. */
+.hm-about .pv-profile {
+  position: relative;
+  justify-self: end;
+  width: min(100%, calc(var(--cell) * 24));
+}
+
+.hm-about-text {
+  display: grid;
+  gap: var(--cell);
+}
+
+.hm-about-text h2 {
+  margin: 0;
+  font-size: clamp(40px, 5vw, 64px);
+  font-weight: 700;
+  line-height: 1;
+  letter-spacing: -0.035em;
+}
+
+/* Dos párrafos, separados por una línea en blanco de la cuadrícula. */
+.hm-intro {
+  display: grid;
+  gap: var(--cell);
+}
+
+/* Más grande que un cuerpo normal: es la presentación. */
+.hm-intro-text {
+  max-width: 30ch;
+  margin: 0;
+  font-size: clamp(21px, 2vw, 28px);
+  font-weight: 500;
+  line-height: 1.25;
+  letter-spacing: -0.01em;
+}
+
+/* La foto sin fondo, apoyada en la cuadrícula, y la capa encima. */
+.pv-profile img {
+  width: 100%;
+  height: auto;
+}
+
+.pv-profile-cv {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+
+.pv-cv-point {
+  fill: var(--p-paper);
+  stroke: var(--p-accent);
+  stroke-width: var(--cv-line);
+  vector-effect: non-scaling-stroke;
+}
+
+/* ---------- La máquina lee mi letra ---------- */
+
+.pv-reading {
+  align-items: end;
+  row-gap: var(--cell);
+  padding-bottom: var(--section-gap);
+}
+
+.pv-reading-svg {
+  width: 100%;
+  height: auto;
+  overflow: visible;
+}
+
+.pv-cv {
+  pointer-events: none;
+}
+
+.pv-cv-line {
+  fill: none;
+  stroke: var(--p-accent);
+  stroke-width: var(--cv-line);
+  stroke-linecap: round;
+  vector-effect: non-scaling-stroke;
+}
+
+.pv-tag rect {
+  fill: var(--p-accent);
+}
+
+.pv-tag text {
+  fill: var(--p-paper);
+  font-family: ui-monospace, monospace;
+}
+
+.pv-readout {
+  max-width: calc(var(--cell) * 18);
+  margin: 0;
+  font-family: ui-monospace, monospace;
+  font-size: 13px;
+  font-variant-numeric: tabular-nums;
+}
+
+.pv-readout div {
+  display: grid;
+  grid-template-columns: 11ch 1fr;
+  padding: 5px 0;
+  border-top: 1px solid color-mix(in oklch, var(--p-main) 22%, transparent);
+}
+
+.pv-readout dt {
+  color: var(--muted);
+}
+
+.pv-readout dd {
+  margin: 0;
+}
+
+/* ---------- Debajo del hero, en el celular ---------- */
+
+@media (max-width: 720px) {
+  /* En el celular hay una sola columna: todo arranca en el margen. */
+  .pv-grid {
+    grid-template-columns: minmax(0, 1fr);
+    row-gap: var(--cell);
+  }
+
+  .hm-about .pv-profile {
+    width: 100%;
+  }
+
+  /* En el celular el título va primero y la foto después. */
+  .hm-about-text {
+    display: contents;
+  }
+
+  .hm-about-text h2 {
+    order: -1;
+  }
+}
+
+/* ---------- Móvil ---------- */
+
+/* En el celular no cabe roki al lado del texto: va arriba, asomándose por el
+   borde izquierdo, y el texto abajo a la derecha. El vacío pasa a ser una
+   diagonal entre los dos. */
+@media (max-width: 720px) {
+  .home {
+    --m: var(--cell);
+    --section-gap: calc(var(--cell) * 4);
+  }
+
+  /* Dos bandas que se reparten la pantalla: roki arriba, llenando el
+     ancho y recortado por la izquierda y por abajo, y el texto abajo con su
+     alto natural. Sin huecos, mida lo que mida la pantalla. */
+  /* Alto de la pantalla chica (svh): no cambia cuando Safari esconde sus
+     barras al bajar, así roki no crece al hacer scroll. */
+  .hero {
+    display: flex;
+    flex-direction: column;
+    height: round(down, 100svh, var(--cell));
+  }
+
+  .hero-stage {
+    position: relative;
+    flex: 1 1 auto;
+    min-height: 0;
+    overflow: hidden;
+    /* roki se mide contra el escenario (cqw, cqh), no contra la pantalla. */
+    container-type: size;
+  }
+
+  /* roki llena el ancho (118 % del escenario). Si la pantalla es alta,
+     crece hasta que sus hombros lleguen al texto, con tope en 140 %, para
+     que no quede un hueco entre los dos. */
+  .hero-roki-wrap {
+    --roki-x: -10;
+    --roki-y: 8;
+    --roki-h: 118;
+    top: calc(var(--roki-y) * 1cqw);
+    height: max(
+      calc(var(--roki-h) * 1cqw),
+      min(calc((100cqh - var(--roki-y) * 1cqw) / 0.82), 140cqw)
+    );
+  }
+
+  /* La etiqueta de roki va bajo su caja: arriba chocaba con el logo. */
+  .hero-cv-roki-tag {
+    transform: translate(300px, 378px);
+  }
+
+  .hero-cv-roki-tag .hero-cv-tag[data-grow="end"] {
+    transform-origin: 100% 0;
+  }
+
+  .hero-copy {
+    position: relative;
+    inset: auto;
+    margin: var(--cell) var(--m) calc(var(--cell) * 2);
+    max-width: none;
+  }
+
+  .hero-intro {
+    width: 78vw;
+  }
+}
+
+/* En una pantalla baja (Safari con sus barras) la etiqueta de roki no cabe
+   bajo su caja: se esconde y quedan la caja y la mirada. */
+@media (max-width: 720px) and (max-height: 640px) {
+  .hero-cv-roki-tag {
+    display: none;
+  }
+}

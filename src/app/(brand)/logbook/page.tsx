@@ -6,8 +6,9 @@ import type { LogbookEntry } from "@/db/schema";
 import { listPublishedEntries } from "@/lib/logbook/queries";
 
 /**
- * El home: el logbook directo (brand book §7.4, "el sitio es el archivo, así
- * que el logbook es el sitio").
+ * El listado del logbook, en `/logbook`. Hasta el 2026-12-20 era el home; desde
+ * entonces el home es roki (`src/app/(home)`) y el logbook es una de sus tres
+ * puertas.
  *
  * ISR y no render dinámico: el contenido cambia cuando se publica una nota, no
  * en cada visita. Una hora es el compromiso entre servir HTML cacheado a quien
@@ -18,13 +19,13 @@ import { listPublishedEntries } from "@/lib/logbook/queries";
 export const revalidate = 3600;
 
 export const metadata: Metadata = {
-  title: "roahoki",
+  title: "Logbook · roahoki",
   description:
     "El logbook de roahoki: lo que voy construyendo y aprendiendo, en notas cortas.",
-  alternates: { canonical: "/" },
+  alternates: { canonical: "/logbook" },
 };
 
-export default async function HomePage() {
+export default async function LogbookPage() {
   let entries: LogbookEntry[] = [];
   try {
     entries = await listPublishedEntries();

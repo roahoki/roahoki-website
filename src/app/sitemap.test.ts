@@ -84,9 +84,8 @@ describe("sitemap", () => {
       entry({ slug: "vieja-editada", updatedAt: "2026-08-25T00:00:00.000Z" }),
     ];
 
-    // El listado del logbook es el home.
     const listing = (await sitemap()).find(
-      (item) => item.url === "https://www.roahoki.com/",
+      (item) => item.url === "https://www.roahoki.com/logbook",
     );
 
     expect(listing?.lastModified).toEqual(new Date("2026-08-25T00:00:00.000Z"));
