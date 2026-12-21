@@ -33,7 +33,7 @@ export function EntryNeighbors({
       </div>
       <div className="flex flex-col gap-1.5 md:items-center">
         <span className="text-card-meta text-faded">todo</span>
-        <Link href="/" className={linkClass}>
+        <Link href="/logbook" className={linkClass}>
           logbook
         </Link>
       </div>

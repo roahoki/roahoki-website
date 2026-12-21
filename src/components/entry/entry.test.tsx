@@ -73,7 +73,7 @@ describe("EntryNeighbors", () => {
     );
     expect(screen.getByRole("link", { name: "logbook" })).toHaveAttribute(
       "href",
-      "/",
+      "/logbook",
     );
     expect(screen.getByRole("link", { name: "#26 la prenda" })).toHaveAttribute(
       "href",

@@ -59,13 +59,13 @@ describe("generateStaticParams de /logbook/[slug]", () => {
   });
 });
 
-describe("el home, que es el listado del logbook", () => {
+describe("el listado del logbook", () => {
   it("renderiza el estado vacío si la base no responde, en vez de propagar", async () => {
     queries.shouldFail = true;
-    const { default: HomePage } = await import("./page");
+    const { default: LogbookPage } = await import("./logbook/page");
 
     // Que resuelva ya es la aserción: si el error se propagara, el build de la
     // página fallaría acá igual que en Vercel.
-    await expect(HomePage()).resolves.toBeTruthy();
+    await expect(LogbookPage()).resolves.toBeTruthy();
   });
 });

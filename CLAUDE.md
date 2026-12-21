@@ -26,7 +26,7 @@ Este archivo son **las reglas**. El *por qué* vive en `project-guide/`:
 
 | | Núcleo | Laboratorios |
 | --- | --- | --- |
-| Qué es | Notas, panel `/admin`, datos, autenticación, `/cumple`, `/stats` y las páginas de `(site)` | Experimentos artísticos: el portafolio como cine, *Soy un fatalista* y los que vengan |
+| Qué es | El inicio (`/`), notas, panel `/admin`, datos, autenticación, `/cumple`, `/stats` y las páginas de `(site)` | Experimentos artísticos: el portafolio como cine, *Soy un fatalista* y los que vengan |
 | Estética | La marca de roahoki (brand book) | Libre: cada laboratorio decide la suya |
 | Revisión | Joaquín revisa cada PR | Se mergea sola con la CI en verde |
 | Tests | Toda PR con código lleva sus tests | Basta un test que renderice la página sin romperse |
@@ -51,8 +51,8 @@ Este archivo son **las reglas**. El *por qué* vive en `project-guide/`:
 - No toca el esquema de la base, la autenticación ni `/api`. Si necesita datos,
   la query o la migración van en una PR de núcleo primero.
 
-Por ahora `/` sigue siendo el logbook. Qué va en el inicio se decide más
-adelante; probablemente salga de un laboratorio.
+El inicio (`/`) salió del laboratorio de paleta: roki observado por una
+máquina. Vive en el núcleo (`src/app/(home)` y `src/components/home/`).
 
 ## Flujo de trabajo
 
@@ -231,15 +231,16 @@ títulos, commits ni documentación. Se usan dos puntos, comas o paréntesis.
   literales (`/projects`, `/cine`). No se reintroduce i18n.
 - **Cada raíz del árbol trae su propio layout.** No hay `src/app/layout.tsx`
   porque cada raíz resuelve su tema por su cuenta:
-  - `(brand)`: el home (que hoy es el logbook) y `/logbook/[slug]`, con la
-    marca y solo en claro (sin `next-themes`).
+  - `(home)`: el inicio (`/`), con sus tres colores y su cuadrícula de
+    cuaderno en `src/components/home/home.css`.
+  - `(brand)`: el logbook (`/logbook` y `/logbook/[slug]`), con la marca y
+    solo en claro (sin `next-themes`).
   - `admin`: el panel, igual que `(brand)`: se ve como el sitio porque se
     escribe sobre el mismo papel en que se lee.
   - `(site)`: las páginas anteriores (`/experience`, `/projects`, `/teaching`),
     sin links y con el tema del visitante, hasta que el cine las reemplace.
   - `stats` y `cumple`: lo suyo.
   - `(labs)/<slug>`: un layout raíz por laboratorio.
-- `/logbook` redirige a `/`.
 - Si cambia una ruta pública, actualizar `src/lib/public-routes.ts` (alimenta el
   sitemap y `/llms.txt`).
 - **El middleware (`src/proxy.ts`) solo atiende `/admin`.** Inyecta el

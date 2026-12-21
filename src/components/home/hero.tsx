@@ -1,0 +1,40 @@
+"use client";
+
+import { useRef } from "react";
+import { useHeroMotion } from "./hero-motion";
+import { HandwrittenLogo, HeroIntro } from "./intro";
+import { Roki } from "./roki";
+
+/**
+ * El hero de la home: el logo escrito a mano, roki enorme entrando por la
+ * izquierda con la máquina que lo detecta, y el menú. Es de cliente por la
+ * entrada y la mirada (GSAP sobre el DOM); no tiene estado propio.
+ */
+export function Hero() {
+  const hero = useRef<HTMLElement>(null);
+  useHeroMotion(hero);
+
+  return (
+    <section ref={hero} className="hero" data-cv aria-label="Inicio">
+      <h1 className="hero-name">
+        <span className="sr-only">roahoki</span>
+        <HandwrittenLogo />
+      </h1>
+      <HeroIntro />
+      {/* El escenario de roki: en escritorio cubre todo el hero; en el
+          celular es la banda de arriba y recorta a roki por abajo. */}
+      <div className="hero-stage">
+        <div className="hero-roki-wrap">
+          <Roki />
+        </div>
+      </div>
+      <div className="hero-copy">
+        <nav className="hero-nav" aria-label="Secciones">
+          <a href="/soy-un-fatalista">Experimentos</a>
+          <a href="/logbook">Logbook</a>
+          <a href="#sobre-mi">Sobre mí</a>
+        </nav>
+      </div>
+    </section>
+  );
+}

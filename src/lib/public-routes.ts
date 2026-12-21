@@ -22,9 +22,15 @@ export type PublicRoute = {
 export const PUBLIC_ROUTES: readonly PublicRoute[] = [
   {
     path: "/",
+    title: "roahoki",
+    description:
+      "El inicio: roki observado por una máquina, el menú (experimentos, logbook, sobre mí) y una presentación corta de Joaquín.",
+  },
+  {
+    path: "/logbook",
     title: "Logbook",
     description:
-      "El home: notas cortas sobre lo que voy construyendo y aprendiendo, de la más nueva a la más vieja.",
+      "Notas cortas sobre lo que voy construyendo y aprendiendo, de la más nueva a la más vieja.",
   },
   {
     path: "/experience",

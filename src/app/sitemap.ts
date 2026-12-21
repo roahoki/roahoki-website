@@ -39,11 +39,11 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
 
   const staticRoutes: MetadataRoute.Sitemap = PUBLIC_ROUTES.map((route) => ({
     url: absoluteUrl(route.path),
-    // Solo el home, que es el listado del logbook, sabe de verdad cuándo cambió. El resto de las
+    // Solo el listado del logbook sabe de verdad cuándo cambió. El resto de las
     // páginas es contenido escrito a mano: fechar todas con el día del build
     // sería declarar un cambio en cada deploy, y un `lastmod` que miente es
     // peor que no tenerlo — los crawlers lo terminan ignorando entero.
-    ...(route.path === "/" && lastEntryUpdate !== undefined
+    ...(route.path === "/logbook" && lastEntryUpdate !== undefined
       ? { lastModified: lastEntryUpdate }
       : {}),
   }));
