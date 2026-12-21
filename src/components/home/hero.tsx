@@ -30,7 +30,12 @@ export function Hero() {
       </div>
       <div className="hero-copy">
         <nav className="hero-nav" aria-label="Secciones">
-          <a href="/soy-un-fatalista">Experimentos</a>
+          {/* Soy un fatalista sigue muy a medias: Experimentos todavía no
+              lleva a ninguna parte (2026-12-20). */}
+          <span className="hero-nav-soon">
+            Experimentos
+            <span className="hero-soon-tag">trabajandoki para usted</span>
+          </span>
           <a href="/logbook">Logbook</a>
           <a href="#sobre-mi">Sobre mí</a>
         </nav>

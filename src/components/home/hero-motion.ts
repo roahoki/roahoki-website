@@ -61,7 +61,7 @@ function playIntro(el: HTMLElement) {
   const roki = el.querySelector<HTMLElement>(".hero-roki-wrap");
   const logo = el.querySelector<HTMLElement>(".hero-name");
   const copy = el.querySelector<HTMLElement>(".hero-copy");
-  const items = el.querySelectorAll<HTMLElement>(".hero-nav a");
+  const items = el.querySelectorAll<HTMLElement>(".hero-nav > *");
   if (
     !intro ||
     !wipe ||
@@ -349,7 +349,7 @@ export function useHeroMotion(hero: RefObject<HTMLElement | null>) {
           lookAtElement((event.target as Element | null)?.closest("a"));
         };
         if (auto) {
-          const links = Array.from(el?.querySelectorAll(".hero-nav a") ?? []);
+          const links = Array.from(el?.querySelectorAll(".hero-nav > *") ?? []);
           const name = el?.querySelector(".hero-name");
           const glance = () => {
             const roll = Math.random();
