@@ -55,6 +55,12 @@ html:has(.notebook) {
   width: auto;
 }
 
+/* Una caja propia: el navegador solo puede mover entre páginas cajas, no
+   pedazos de una línea de texto. */
+.nb-word {
+  display: inline-block;
+}
+
 /* ---------- Header de las páginas interiores ---------- */
 
 /* Alto en celdas enteras: lo que sigue arranca sobre una línea. */

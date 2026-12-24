@@ -3,9 +3,11 @@ import { notFound } from "next/navigation";
 import { AdminFab } from "@/components/admin/admin-fab";
 import { AnimatedEntryTitle } from "@/components/entry/animated-entry-title";
 import { CopyLinkButton } from "@/components/entry/copy-link-button";
+import { EntryCover } from "@/components/entry/entry-cover";
 import { EntryNeighbors } from "@/components/entry/entry-neighbors";
 import { ParallaxImages } from "@/components/entry/parallax-images";
 import { NotebookHeader } from "@/components/notebook/notebook-header";
+import { getCoverSize } from "@/lib/logbook/cover-size";
 import { ENTRY_FORMAT_LABELS } from "@/lib/logbook/entry-format";
 import { formatEntryDateShort } from "@/lib/logbook/format";
 import {
@@ -85,7 +87,10 @@ export default async function LogbookEntryPage({ params }: Props) {
   // igual que un slug inexistente: desde afuera no se distingue que existe.
   if (!entry) notFound();
 
-  const neighbors = await getEntryNeighbors(entry.number);
+  const [neighbors, coverSize] = await Promise.all([
+    getEntryNeighbors(entry.number),
+    entry.coverImageUrl ? getCoverSize(entry.coverImageUrl) : null,
+  ]);
 
   return (
     <>
@@ -95,6 +100,7 @@ export default async function LogbookEntryPage({ params }: Props) {
             las imágenes y la navegación a 896 px. */}
         <article className="mx-auto flex max-w-[896px] flex-col gap-8">
           <header className="mx-auto flex w-full max-w-[680px] flex-col gap-5">
+            <EntryCover entry={entry} size={coverSize} />
             <p className="flex flex-wrap gap-x-3 text-entry-meta text-faded">
               <span>#{entry.number}</span>
               <time dateTime={entry.publishedAt}>
@@ -118,10 +124,6 @@ export default async function LogbookEntryPage({ params }: Props) {
               </ul>
             )}
           </header>
-
-          {/* La portada no va acá: es de la tarjeta del home (y de la vista
-              previa al compartir). Si una foto importa para la nota, se pone en
-              el cuerpo. */}
 
           <ParallaxImages className="prose-entry mx-auto w-full max-w-[680px]">
             <MarkdownContent>{entry.bodyMd}</MarkdownContent>

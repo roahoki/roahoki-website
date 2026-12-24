@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { AdminFab } from "@/components/admin/admin-fab";
 import { LogbookList } from "@/components/logbook/logbook-list";
 import { NotebookHeader } from "@/components/notebook/notebook-header";
+import { SectionWord } from "@/components/notebook/section-word";
 import type { LogbookEntry } from "@/db/schema";
 import { getCoverSize } from "@/lib/logbook/cover-size";
 import { listPublishedEntries } from "@/lib/logbook/queries";
@@ -52,7 +53,9 @@ export default async function LogbookPage() {
     <>
       <NotebookHeader current="/logbook" />
       <main className="lb">
-        <h1>Logbook</h1>
+        <h1>
+          <SectionWord href="/logbook">Logbook</SectionWord>
+        </h1>
         <LogbookList items={items} />
         <AdminFab />
       </main>

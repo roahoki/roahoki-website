@@ -1,5 +1,6 @@
 import { render } from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vitest";
+import { seenEntrances } from "@/lib/motion/seen";
 import { mockElapsed, mockMotion } from "@/test/motion";
 import { AnimatedEntryGrid } from "./animated-entry-grid";
 
@@ -41,6 +42,7 @@ function mockSecondCardBelowFold() {
 
 afterEach(() => {
   vi.restoreAllMocks();
+  seenEntrances.clear();
 });
 
 describe("AnimatedEntryGrid", () => {
@@ -62,6 +64,17 @@ describe("AnimatedEntryGrid", () => {
       expect(card.style.opacity).toBe("0");
     }
     expect(counters.map((c) => c.textContent)).toEqual(["0", "0"]);
+  });
+
+  it("al volver al listado no esconde nada, tampoco lo de más abajo", () => {
+    mockMotion(true);
+    mockElapsed(9000);
+    mockSecondCardBelowFold();
+    seenEntrances.add("logbook");
+    const { cards, counters } = renderGrid();
+
+    for (const card of cards) expect(card.style.opacity).toBe("");
+    expect(counters.map((c) => c.textContent)).toEqual(["12", "7"]);
   });
 
   it("React puede seguir actualizando el número", () => {

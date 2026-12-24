@@ -2,6 +2,9 @@
 
 import Link from "next/link";
 import { useRef } from "react";
+import { SharedElement } from "@/components/motion/shared-element";
+import { SectionWord } from "@/components/notebook/section-word";
+import { LOGO_NAME } from "@/lib/motion/shared-names";
 import { useHeroMotion } from "./hero-motion";
 import { HandwrittenLogo, HeroIntro } from "./intro";
 import { Roki } from "./roki";
@@ -19,7 +22,9 @@ export function Hero() {
     <section ref={hero} className="hero" data-cv aria-label="Inicio">
       <h1 className="hero-name">
         <span className="sr-only">roahoki</span>
-        <HandwrittenLogo />
+        <SharedElement name={LOGO_NAME} kind="word">
+          <HandwrittenLogo />
+        </SharedElement>
       </h1>
       <HeroIntro />
       {/* El escenario de roki: en escritorio cubre todo el hero; en el
@@ -31,9 +36,15 @@ export function Hero() {
       </div>
       <div className="hero-copy">
         <nav className="hero-nav" aria-label="Secciones">
-          <Link href="/experimentos">Experimentos</Link>
-          <Link href="/logbook">Logbook</Link>
-          <a href="#sobre-mi">Sobre mí</a>
+          <Link href="/experimentos">
+            <SectionWord href="/experimentos">Experimentos</SectionWord>
+          </Link>
+          <Link href="/logbook">
+            <SectionWord href="/logbook">Logbook</SectionWord>
+          </Link>
+          <a href="#sobre-mi">
+            <SectionWord href="/#sobre-mi">Sobre mí</SectionWord>
+          </a>
         </nav>
       </div>
     </section>

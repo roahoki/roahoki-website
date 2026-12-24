@@ -134,6 +134,15 @@
   margin-top: var(--cell);
 }
 
+/* La portada en la nota, en la columna del texto. El tope de 20 celdas deja
+   ver el título sin bajar en un computador. */
+.lb-cover {
+  width: min(
+    100%,
+    round(down, calc(var(--cell) * 20 * var(--ratio)), var(--cell))
+  );
+}
+
 /* ---------- La última ---------- */
 
 .lb-latest {
