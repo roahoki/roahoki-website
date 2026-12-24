@@ -72,9 +72,13 @@ async function capture(args) {
           const url = new URL(route, base).toString();
           await page.goto(url, { waitUntil: "networkidle" });
           await page.evaluate(() => document.fonts.ready);
-          // El indicador del modo desarrollo de Next tapa contenido en móvil.
+          // El indicador del modo desarrollo de Next tapa contenido en móvil. Y
+          // las franjas de cuadrícula de `notebook.css`, que en pantalla quedan
+          // siempre afuera, tapan la página al capturarla entera.
           await page.addStyleTag({
-            content: "nextjs-portal { display: none !important; }",
+            content: `nextjs-portal,
+              html:has(.notebook)::before,
+              html:has(.notebook)::after { display: none !important; }`,
           });
           const file = path.join(
             OUT_DIR,
