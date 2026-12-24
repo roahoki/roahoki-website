@@ -10,22 +10,25 @@ const LINKS = [
  * Footer del sitio con la marca nueva: la firma a la izquierda y los perfiles
  * a la derecha. El `:)` va en el color del acento, como en el cierre de cada
  * entrada (brand book §5.2).
+ *
+ * Cada link mide 48 px de alto y llega hasta el de al lado: se toca con el
+ * pulgar, y con 18 px había que apuntar (ley de Fitts).
  */
 export function SiteFooter() {
   return (
     <footer>
-      <div className="flex flex-wrap items-baseline justify-between gap-x-6 gap-y-3 px-[var(--m,1rem)] py-6 md:py-7">
+      <div className="flex flex-wrap items-center justify-between gap-x-6 px-[var(--m,1rem)] py-3 md:py-4">
         <p className="whitespace-nowrap text-body text-ink">
           roahoki <span className="text-leaf">:)</span>
         </p>
-        <ul className="flex gap-5 md:gap-6">
+        <ul className="-mx-2.5 flex md:-mx-3">
           {LINKS.map(({ label, href }) => (
             <li key={label}>
               <a
                 href={href}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="text-action text-leaf underline-offset-4 hover:underline focus-visible:underline"
+                className="flex min-h-12 items-center px-2.5 text-action text-leaf underline-offset-4 md:px-3 hover:underline focus-visible:underline"
               >
                 {label}
               </a>

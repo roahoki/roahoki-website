@@ -67,18 +67,16 @@ describe("EntryNeighbors", () => {
   it("enlaza la anterior, el logbook y la siguiente", () => {
     render(<EntryNeighbors previous={previous} next={next} />);
 
-    expect(screen.getByRole("link", { name: "#24 muscle up" })).toHaveAttribute(
-      "href",
-      "/logbook/muscle-up",
-    );
-    expect(screen.getByRole("link", { name: "logbook" })).toHaveAttribute(
+    expect(
+      screen.getByRole("link", { name: "anterior #24 muscle up" }),
+    ).toHaveAttribute("href", "/logbook/muscle-up");
+    expect(screen.getByRole("link", { name: "todo logbook" })).toHaveAttribute(
       "href",
       "/logbook",
     );
-    expect(screen.getByRole("link", { name: "#26 la prenda" })).toHaveAttribute(
-      "href",
-      "/logbook/la-prenda",
-    );
+    expect(
+      screen.getByRole("link", { name: "siguiente #26 la prenda" }),
+    ).toHaveAttribute("href", "/logbook/la-prenda");
   });
 
   it("en los extremos lo dice en vez de dejar el hueco", () => {
