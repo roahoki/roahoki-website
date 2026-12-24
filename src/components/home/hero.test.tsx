@@ -36,11 +36,10 @@ describe("Hero", () => {
       a.getAttribute("href"),
     ]);
     expect(links).toEqual([
+      ["Experimentos", "/experimentos"],
       ["Logbook", "/logbook"],
       ["Sobre mí", "#sobre-mi"],
     ]);
-    // Experimentos todavía no tiene link: avisa que está en obra.
-    expect(nav).toHaveTextContent(/Experimentos\s*trabajandoki para usted/);
   });
 
   it("deja hacer scroll con el dedo encima de roki", () => {

@@ -1,0 +1,147 @@
+/*
+ * `/experimentos` sobre la cuadrícula de `notebook.css`: una pieza grande con
+ * su texto al lado (7 columnas y 5, como el inicio) y las demás debajo. La
+ * pieza va sobre el papel, sin bloques de color detrás.
+ */
+
+.ex {
+  padding: var(--cell) var(--m) var(--section-gap);
+}
+
+.ex h1 {
+  height: round(up, 1em, var(--cell));
+  margin: 0 0 calc(var(--cell) * 2);
+  font-size: clamp(40px, 5vw, 64px);
+  font-weight: 700;
+  line-height: 1;
+  letter-spacing: -0.035em;
+}
+
+/* La misma línea de texto que el inicio y el logbook. */
+.ex-list {
+  --visual: calc(
+    round(nearest, calc((100% + var(--g)) * 7 / 12), var(--cell)) -
+    var(--g)
+  );
+  display: grid;
+  grid-template-columns: var(--visual) minmax(0, 1fr);
+  align-items: start;
+  column-gap: var(--g);
+  row-gap: calc(var(--cell) * 3);
+}
+
+.ex-featured {
+  grid-column: 1 / -1;
+}
+
+.ex-featured .ex-piece {
+  display: grid;
+  grid-template-columns: var(--visual) minmax(0, 1fr);
+  column-gap: var(--g);
+  align-items: start;
+}
+
+.ex-photo {
+  position: relative;
+  container-type: inline-size;
+  outline: var(--cv-line) solid var(--p-accent);
+}
+
+.ex-photo img {
+  width: 100%;
+  height: round(nearest, calc(100cqw * 2 / 3), var(--cell));
+  object-fit: cover;
+}
+
+/* La etiqueta de la máquina, pegada a la esquina de su caja. */
+.ex-tag {
+  position: absolute;
+  bottom: 100%;
+  left: calc(-1 * var(--cv-line));
+  padding: 3px 7px;
+  font-family: ui-monospace, monospace;
+  font-size: 12px;
+  line-height: 16px;
+  white-space: nowrap;
+  background: var(--p-accent);
+  color: var(--p-paper);
+}
+
+.ex-meta {
+  font-family: ui-monospace, monospace;
+  font-size: 12px;
+  line-height: var(--cell);
+}
+
+.ex-piece h2 {
+  font-size: 18px;
+  font-weight: 700;
+  line-height: var(--cell);
+  letter-spacing: -0.015em;
+}
+
+.ex-featured h2 {
+  margin-bottom: var(--cell);
+  font-size: clamp(34px, 3.4vw, 48px);
+  line-height: calc(var(--cell) * 2);
+  letter-spacing: -0.025em;
+}
+
+.ex-piece h2 a {
+  text-decoration: underline;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 4px;
+}
+
+.ex-piece h2 a:hover {
+  text-decoration-color: var(--p-accent);
+  text-decoration-thickness: 3px;
+}
+
+.ex-summary {
+  max-width: 34ch;
+  line-height: var(--cell);
+}
+
+/* El mismo aviso que llevaba el menú del inicio. */
+.ex-soon {
+  width: fit-content;
+  margin-top: var(--cell);
+  padding: 4px 7px;
+  font-family: ui-monospace, monospace;
+  font-size: 12px;
+  line-height: 16px;
+  background: var(--p-accent);
+  color: var(--p-paper);
+}
+
+/* Donde todavía no hay pieza: la caja sola, punteada como una duda. */
+.ex-missing {
+  position: relative;
+  height: calc(var(--cell) * 10);
+  outline: var(--cv-line) dashed var(--p-accent);
+}
+
+.ex-missing .ex-tag {
+  background: var(--p-paper);
+  color: var(--p-accent);
+}
+
+@media (max-width: 720px) {
+  /* 14 celdas útiles: dos piezas de 7 y 6 con una de separación. */
+  .ex-list {
+    grid-template-columns:
+      round(nearest, calc((100% - var(--g)) / 2), var(--cell))
+      minmax(0, 1fr);
+    row-gap: calc(var(--cell) * 2);
+  }
+
+  .ex-featured .ex-piece {
+    grid-template-columns: minmax(0, 1fr);
+    row-gap: var(--cell);
+  }
+
+  .ex-missing {
+    height: calc(var(--cell) * 5);
+  }
+}

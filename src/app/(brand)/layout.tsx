@@ -5,6 +5,7 @@ import { bricolage } from "@/lib/fonts";
 import "../globals.css";
 import "@/components/notebook/notebook.css";
 import "@/components/logbook/logbook.css";
+import "@/components/experiments/experiments.css";
 
 /**
  * Layout raíz de las páginas con la marca nueva: el listado del logbook
