@@ -10,35 +10,61 @@
  * tres colores. Corre con el scroll, como el papel.
  */
 
-/* Al tirar la página más allá de su borde (el rebote del scroll en Safari y en
-   el celular) se ve el fondo de `html`, y sin esto era blanco. Es papel liso y
-   sin cuadrícula: ahí el navegador solo pinta el color. */
-html:has(.notebook) {
-  background-color: #eeece3;
-}
-
 .notebook {
   --p-paper: #eeece3;
   --p-main: #003f00;
   --p-accent: #265adf;
-  --grid-line: color-mix(in oklch, var(--p-main) 9%, transparent);
   /* La cuadrícula del fondo es la grilla del layout: todo se mide en
      celdas. Márgenes de 2 celdas (1 en el celular), separación entre
      columnas de 1, y 12 columnas: lo visual usa 7 y el texto 5. La columna
      de texto se redondea a la celda, así su borde cae sobre una línea. */
   --cell: 24px;
-  --grid-size: var(--cell);
   --m: calc(var(--cell) * 2);
   --g: var(--cell);
   --section-gap: calc(var(--cell) * 8);
   /* La capa de visión tiene un solo tamaño en toda la página. */
   --cv-line: 1.5px;
-  background-color: var(--p-paper);
-  background-image:
-    linear-gradient(to right, var(--grid-line) 1px, transparent 1px),
-    linear-gradient(to bottom, var(--grid-line) 1px, transparent 1px);
-  background-size: var(--grid-size) var(--grid-size);
   color: var(--p-main);
+}
+
+/* La cuadrícula sigue más allá de la página: al tirarla de más (el rebote del
+   scroll en Safari y en el celular) se ve lo que hay afuera, y tiene que ser la
+   misma hoja. Se pinta tres veces porque cada navegador muestra otra cosa ahí:
+   el fondo de `html`, o lo que esté pegado a la pantalla por fuera (las dos
+   franjas). `--grid-tail` la calza con el final de la página (`grid-phase.tsx`). */
+html:has(.notebook) {
+  background-color: #eeece3;
+  background-image:
+    linear-gradient(to right, rgb(0 63 0 / 9%) 1px, transparent 1px),
+    linear-gradient(to bottom, rgb(0 63 0 / 9%) 1px, transparent 1px);
+  background-size: 24px 24px;
+}
+
+/* En reglas aparte: en una lista con `.notebook`, el compilador (Lightning CSS)
+   junta las dos y pierde la de `html`. */
+.notebook {
+  background: inherit;
+}
+
+html:has(.notebook)::before,
+html:has(.notebook)::after {
+  position: fixed;
+  z-index: -1;
+  left: 0;
+  width: 100%;
+  height: 960px;
+  content: "";
+  background: inherit;
+  pointer-events: none;
+}
+
+html:has(.notebook)::before {
+  bottom: 100%;
+}
+
+html:has(.notebook)::after {
+  top: 100%;
+  background-position-y: var(--grid-tail, 0);
 }
 
 @media (max-width: 720px) {
