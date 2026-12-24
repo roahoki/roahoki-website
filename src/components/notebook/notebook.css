@@ -9,6 +9,14 @@
  * cuadrícula fina del principal sobre el neutral, así sigue siendo uno de los
  * tres colores. Corre con el scroll, como el papel.
  */
+
+/* Al tirar la página más allá de su borde (el rebote del scroll en Safari y en
+   el celular) se ve el fondo de `html`, y sin esto era blanco. Es papel liso y
+   sin cuadrícula: ahí el navegador solo pinta el color. */
+html:has(.notebook) {
+  background-color: #eeece3;
+}
+
 .notebook {
   --p-paper: #eeece3;
   --p-main: #003f00;
