@@ -3,6 +3,7 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 import { seenEntrances } from "@/lib/motion/seen";
 import { mockElapsed, mockMotion } from "@/test/motion";
 import { AnimatedEntryGrid } from "./animated-entry-grid";
+import { AnimatedEntryTitle } from "./entry/animated-entry-title";
 
 /** Dos tarjetas tipográficas, con las partes que marca `LogbookList`. */
 function renderGrid() {
@@ -83,6 +84,15 @@ describe("AnimatedEntryGrid", () => {
     for (const photo of photos) expect(photo.style.clipPath).toBe("");
     for (const text of texts) expect(text.style.opacity).toBe("");
     expect(counters.map((c) => c.textContent)).toEqual(["12", "7"]);
+  });
+
+  it("quien partió por una nota llega al listado sin que nada se esconda", () => {
+    mockMotion(true);
+    mockElapsed(9000);
+    render(<AnimatedEntryTitle>una nota</AnimatedEntryTitle>).unmount();
+    const { photos } = renderGrid();
+
+    for (const photo of photos) expect(photo.style.clipPath).toBe("");
   });
 
   it("React puede seguir actualizando el número", () => {

@@ -47,7 +47,7 @@ export const PARALLAX_DRIFT = 24;
  * volver a mostrarlo, así que se deja quieto. Un poco antes de los 3 s para
  * no arrancar justo cuando aparece.
  *
- * También vale tras una navegación del cliente: `performance.now()` cuenta
- * desde la carga de la página, así que volver al home no repite la entrada.
+ * Tras una navegación del cliente el respaldo parte de cero, y por eso el atraso
+ * se mide con `revealElapsedMs`.
  */
 export const REVEAL_DEADLINE_MS = 2800;

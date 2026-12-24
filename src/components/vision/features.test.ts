@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { connect, findCorners, toGray } from "./features";
+import { connect, coverCrop, findCorners, toGray } from "./features";
 
 /** Una imagen negra con un cuadrado blanco. */
 function square(size: number, from: number, to: number) {
@@ -64,4 +64,29 @@ it("toGray pesa los colores como el ojo", () => {
   );
   expect(gray[0]).toBeCloseTo(255);
   expect(gray[1]).toBe(0);
+});
+
+describe("coverCrop", () => {
+  it("una foto con la proporción del marco se ve entera", () => {
+    expect(
+      coverCrop(
+        { width: 800, height: 600 },
+        { width: 400, height: 300 },
+        { x: 0.5, y: 0.5 },
+      ),
+    ).toEqual({ x: 0, y: 0, width: 800, height: 600 });
+  });
+
+  it("una más alta se recorta arriba y abajo según dónde se apoya", () => {
+    const photo = { width: 100, height: 400 };
+    const frame = { width: 100, height: 200 };
+
+    expect(coverCrop(photo, frame, { x: 0.5, y: 0.5 }).y).toBe(100);
+    expect(coverCrop(photo, frame, { x: 0.5, y: 1 })).toEqual({
+      x: 0,
+      y: 200,
+      width: 100,
+      height: 200,
+    });
+  });
 });

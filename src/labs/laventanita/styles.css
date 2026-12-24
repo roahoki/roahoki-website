@@ -12,8 +12,10 @@
 
 /* Al entrar desde los experimentos y al volver, las dos páginas se funden en vez
    de cortar. Tienen que pedirlo las dos (`components/motion/transitions.css`). */
-@view-transition {
-  navigation: auto;
+@media (prefers-reduced-motion: no-preference) {
+  @view-transition {
+    navigation: auto;
+  }
 }
 
 :root {

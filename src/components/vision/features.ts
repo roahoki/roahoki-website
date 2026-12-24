@@ -104,3 +104,21 @@ export function connect(points: Point[]): [number, number][] {
   }
   return lines;
 }
+
+type Size = { width: number; height: number };
+
+/** El pedazo de la foto que deja ver un marco con `object-fit: cover`. */
+export function coverCrop(photo: Size, frame: Size, position: Point) {
+  const scale = Math.max(
+    frame.width / photo.width,
+    frame.height / photo.height,
+  );
+  const width = frame.width / scale;
+  const height = frame.height / scale;
+  return {
+    x: (photo.width - width) * position.x,
+    y: (photo.height - height) * position.y,
+    width,
+    height,
+  };
+}
