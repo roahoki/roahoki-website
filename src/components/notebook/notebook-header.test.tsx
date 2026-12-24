@@ -23,16 +23,12 @@ describe("NotebookHeader", () => {
     expect(sections()).toEqual([
       ["Experimentos", "/experimentos"],
       ["Logbook", "/logbook"],
-      ["Sobre mí", "/#sobre-mi"],
     ]);
   });
 
   it("no repite la sección actual", () => {
     render(<NotebookHeader current="/logbook" />);
 
-    expect(sections()).toEqual([
-      ["Experimentos", "/experimentos"],
-      ["Sobre mí", "/#sobre-mi"],
-    ]);
+    expect(sections()).toEqual([["Experimentos", "/experimentos"]]);
   });
 });

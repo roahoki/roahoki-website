@@ -7,14 +7,21 @@
  * El navegador que no las tiene cambia de página de golpe, como siempre.
  */
 
-::view-transition-group(root) {
+/* Entre raíces distintas (de los experimentos a cada laboratorio) la página se
+   carga de nuevo: ahí el fundido lo hace el navegador, si las dos lo piden. */
+@view-transition {
+  navigation: auto;
+}
+
+::view-transition-group(root),
+::view-transition-group(.vt-header) {
   animation-duration: 260ms;
 }
 
 ::view-transition-group(.vt-photo),
 ::view-transition-group(.vt-word) {
   z-index: 1;
-  animation-duration: 460ms;
+  animation-duration: 420ms;
   /* power3.inOut, de la familia de `EASE`: parte y se asienta suave. */
   animation-timing-function: cubic-bezier(0.65, 0, 0.35, 1);
 }
@@ -37,7 +44,7 @@
 }
 
 ::view-transition-new(.vt-photo) {
-  animation: vt-fade-in 460ms ease-out both;
+  animation: vt-fade-in 420ms ease-out both;
 }
 
 /* Sin pareja (la tarjeta quedó fuera de la pantalla) no viaja a ningún lado:
