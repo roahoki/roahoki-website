@@ -13,9 +13,9 @@ const LINKS = [
  */
 export function SiteFooter() {
   return (
-    <footer className="border-t border-rule">
-      <div className="flex items-baseline justify-between gap-6 px-4 py-6 md:px-8 md:py-7">
-        <p className="text-body text-ink">
+    <footer>
+      <div className="flex flex-wrap items-baseline justify-between gap-x-6 gap-y-3 px-[var(--m,1rem)] py-6 md:py-7">
+        <p className="whitespace-nowrap text-body text-ink">
           roahoki <span className="text-leaf">:)</span>
         </p>
         <ul className="flex gap-5 md:gap-6">

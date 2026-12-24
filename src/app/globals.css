@@ -239,8 +239,8 @@
 }
 
 /*
- * Lo que se anima al cargar arranca invisible: el logo del header, que se
- * dibuja (`animated-logo.tsx`), las tarjetas del home, que entran
+ * Lo que se anima al cargar arranca invisible: el logo que se dibuja
+ * (`animated-logo.tsx`), las tarjetas del logbook, que entran
  * escalonadas (`animated-entry-grid.tsx`), y el título de la nota, que sube
  * línea a línea (`animated-entry-title.tsx`). Se esconde acá y no desde JS: el
  * HTML se pinta antes de que el JS hidrate, y esconderlo recién ahí mostraría

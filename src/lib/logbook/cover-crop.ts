@@ -1,8 +1,9 @@
 import type { CSSProperties } from "react";
 
 /**
- * El encuadre de la portada: qué parte de la foto muestra la tarjeta del home,
- * que la recorta a 2:1.
+ * El encuadre de la portada: qué parte de la foto muestra la tarjeta 2:1
+ * (`EntryCard`). El listado de `/logbook` muestra la foto en su proporción y de
+ * acá solo usa el punto `x`, `y`, sin el zoom.
  *
  * Se guarda como un punto de la foto (`x`, `y`, fracciones de 0 a 1) y un
  * `zoom` (1 = la foto llena la tarjeta justo, sin sobrar por el lado corto). El

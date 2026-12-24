@@ -1,0 +1,304 @@
+/*
+ * El listado del logbook sobre la cuadrícula de `notebook.css`: anchos en
+ * celdas enteras y textos con interlineado múltiplo de 24, para que las filas
+ * sigan cayendo sobre las líneas.
+ */
+
+.lb {
+  padding: var(--cell) var(--m) var(--section-gap);
+}
+
+.lb h1 {
+  height: round(up, 1em, var(--cell));
+  margin: 0 0 calc(var(--cell) * 2);
+  font-size: clamp(40px, 5vw, 64px);
+  font-weight: 700;
+  line-height: 1;
+  letter-spacing: -0.035em;
+}
+
+.lb-empty {
+  line-height: var(--cell);
+}
+
+/* Una sola columna: cada nota se ubica con su margen y su ancho, y las que
+   comparten fila nunca se pisan porque sus tramos horizontales no se tocan. */
+.lb-list {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  align-items: start;
+  row-gap: calc(var(--cell) * 3);
+}
+
+/* Sin fijar la columna, dos notas en la misma fila abren columnas nuevas. */
+.lb-list > li {
+  grid-column: 1;
+}
+
+/* ---------- Partes de una nota ---------- */
+
+.lb-link {
+  display: block;
+  color: inherit;
+  overflow-wrap: break-word;
+}
+
+.lb-photo {
+  position: relative;
+  container-type: inline-size;
+}
+
+.lb-frame {
+  position: relative;
+  height: round(nearest, calc(100cqw / var(--ratio)), var(--cell));
+  overflow: hidden;
+}
+
+.lb-frame-empty {
+  display: grid;
+  place-items: center;
+  border: 1.5px solid var(--p-main);
+}
+
+.lb-frame-empty p {
+  font-size: 32cqw;
+  font-weight: 700;
+  line-height: 1;
+  letter-spacing: -0.035em;
+  font-variant-numeric: tabular-nums;
+}
+
+.lb-photo-latest .lb-frame {
+  outline: var(--cv-line) solid var(--p-accent);
+}
+
+/* El foco lo marca la caja del detector sobre la foto, más gruesa que en
+   reposo: la última ya lleva la suya puesta y tiene que notarse el cambio. */
+.lb-link:focus-visible {
+  outline: none;
+}
+
+.lb-link:focus-visible .lb-frame {
+  outline: 4px solid var(--p-accent);
+}
+
+@media (hover: hover) {
+  .lb-link:hover .lb-frame {
+    outline: var(--cv-line) solid var(--p-accent);
+  }
+}
+
+/* La etiqueta de la máquina, pegada a la esquina de la caja. */
+.lb-tag {
+  position: absolute;
+  bottom: 100%;
+  left: calc(-1 * var(--cv-line));
+  padding: 3px 7px;
+  font-family: ui-monospace, monospace;
+  font-size: 12px;
+  line-height: 16px;
+  background: var(--p-accent);
+  color: var(--p-paper);
+}
+
+.lb-meta {
+  font-family: ui-monospace, monospace;
+  font-size: 12px;
+  font-variant-numeric: tabular-nums;
+  line-height: var(--cell);
+}
+
+.lb-title {
+  font-size: 18px;
+  font-weight: 700;
+  line-height: var(--cell);
+  letter-spacing: -0.015em;
+}
+
+.lb-latest-title {
+  margin-bottom: var(--cell);
+  font-size: clamp(34px, 3.4vw, 48px);
+  font-weight: 700;
+  line-height: calc(var(--cell) * 2);
+  letter-spacing: -0.025em;
+  text-wrap: balance;
+}
+
+.lb-summary {
+  max-width: 44ch;
+  font-size: 16px;
+  line-height: var(--cell);
+}
+
+.lb-tags {
+  margin-top: var(--cell);
+}
+
+/* ---------- La última ---------- */
+
+.lb-latest {
+  grid-row: 1;
+  margin-bottom: var(--cell);
+}
+
+/* La misma grilla que `.pv-grid` del inicio: el texto empieza en la misma
+   línea en las dos páginas. */
+.lb-latest-link {
+  display: grid;
+  grid-template-columns:
+    calc(
+      round(nearest, calc((100% + var(--g)) * 7 / 12), var(--cell)) -
+      var(--g)
+    )
+    minmax(0, 1fr);
+  column-gap: var(--g);
+  align-items: start;
+}
+
+/* Tope de 24 celdas de alto, para que quepa entera en la pantalla: una foto
+   cuadrada o vertical se angosta y se apoya en la columna de texto, igual que
+   la de Joaquín en el inicio. */
+.lb-latest .lb-photo {
+  justify-self: end;
+  width: min(
+    100%,
+    round(down, calc(var(--cell) * 24 * var(--ratio)), var(--cell))
+  );
+}
+
+/* ---------- Las demás, en escritorio: 12 columnas ---------- */
+
+/* `--from` y `--to` son líneas de columna (0 a 12) y `--drop`, las celdas
+   que baja. Cada borde se redondea a la celda. */
+.lb-item {
+  --span: round(down, calc(100% + var(--g)), var(--cell));
+  --start: round(nearest, calc(var(--span) * var(--from) / 12), var(--cell));
+  grid-row: var(--row-d);
+  justify-self: start;
+  width: calc(
+    round(nearest, calc(var(--span) * var(--to) / 12), var(--cell)) -
+    var(--start) -
+    var(--g)
+  );
+  margin-left: var(--start);
+  margin-top: calc(var(--cell) * var(--drop, 0));
+}
+
+/* El mismo tope para las demás: sin él, una foto vertical en 5 columnas mide
+   más que la pantalla y deja la fila vacía a su lado. */
+.lb-item .lb-photo {
+  width: min(
+    100%,
+    round(down, calc(var(--cell) * 24 * var(--ratio)), var(--cell))
+  );
+}
+
+.lb-slot-a {
+  --from: 0;
+  --to: 5;
+}
+
+.lb-slot-b {
+  --from: 7;
+  --to: 12;
+  --drop: 4;
+}
+
+.lb-slot-c {
+  --from: 1;
+  --to: 4;
+}
+
+.lb-slot-d {
+  --from: 5;
+  --to: 8;
+  --drop: 2;
+}
+
+.lb-slot-e {
+  --from: 9;
+  --to: 12;
+  --drop: 1;
+}
+
+/* ---------- En el celular: 14 celdas ---------- */
+
+@media (max-width: 720px) {
+  .lb-list {
+    row-gap: calc(var(--cell) * 2);
+  }
+
+  .lb-latest-link {
+    grid-template-columns: minmax(0, 1fr);
+    row-gap: var(--cell);
+  }
+
+  /* A todo el ancho, en celdas enteras. */
+  .lb-latest .lb-photo {
+    justify-self: start;
+    width: round(down, 100%, var(--cell));
+  }
+
+  .lb-latest-title {
+    font-size: 34px;
+  }
+
+  /* `--from` y `--to` pasan a ser celdas de 14; en una pantalla más angosta
+     o más ancha se reparten en la misma proporción. */
+  /* El borde derecho se redondea hacia abajo: así dos fotos de una fila no
+     llegan a tocarse. */
+  .lb-item {
+    --span: round(down, 100%, var(--cell));
+    --start: round(nearest, calc(var(--span) * var(--from) / 14), var(--cell));
+    grid-row: var(--row-m);
+    width: calc(
+      round(down, calc(var(--span) * var(--to) / 14), var(--cell)) -
+      var(--start)
+    );
+  }
+
+  .lb-title {
+    font-size: 16px;
+  }
+
+  .lb-summary-wide {
+    display: none;
+  }
+
+  .lb-slot-a {
+    --from: 0;
+    --to: 6;
+  }
+
+  .lb-slot-b {
+    --from: 7;
+    --to: 14;
+    --drop: 3;
+  }
+
+  .lb-slot-c {
+    --from: 4;
+    --to: 14;
+    --drop: 0;
+  }
+
+  .lb-slot-d {
+    --from: 0;
+    --to: 7;
+    --drop: 0;
+  }
+
+  .lb-slot-e {
+    --from: 8;
+    --to: 14;
+    --drop: 2;
+  }
+}
+
+/* La caja de la última ya está puesta: al pasar el mouse cambia el título. */
+@media (hover: hover) {
+  .lb-latest-link:hover .lb-latest-title {
+    text-decoration: underline 3px var(--p-accent);
+    text-underline-offset: 6px;
+  }
+}

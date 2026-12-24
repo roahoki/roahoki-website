@@ -1,8 +1,9 @@
 import type { Metadata } from "next";
 import { AdminFab } from "@/components/admin/admin-fab";
-import { AnimatedEntryGrid } from "@/components/animated-entry-grid";
-import { EntryCard } from "@/components/entry-card";
+import { LogbookList } from "@/components/logbook/logbook-list";
+import { NotebookHeader } from "@/components/notebook/notebook-header";
 import type { LogbookEntry } from "@/db/schema";
+import { getCoverSize } from "@/lib/logbook/cover-size";
 import { listPublishedEntries } from "@/lib/logbook/queries";
 
 /**
@@ -37,23 +38,24 @@ export default async function LogbookPage() {
     // vuelva, no.
   }
 
+  // Las proporciones de las portadas no están en la base: se leen de cada foto.
+  const items = await Promise.all(
+    entries.map(async (entry) => ({
+      entry,
+      coverSize: entry.coverImageUrl
+        ? await getCoverSize(entry.coverImageUrl)
+        : null,
+    })),
+  );
+
   return (
-    <main className="mx-auto w-full max-w-[1055px] px-4 pt-8 pb-14 md:px-8 md:pt-12 md:pb-20 lg:px-0">
-      <h1 className="sr-only">logbook de roahoki</h1>
-      {entries.length === 0 ? (
-        <p className="py-16 text-center text-body text-faded">
-          Todavía no hay notas publicadas.
-        </p>
-      ) : (
-        <AnimatedEntryGrid className="grid grid-cols-1 gap-y-[60px] sm:grid-cols-2 sm:gap-x-10 md:gap-y-14 lg:grid-cols-3">
-          {entries.map((entry) => (
-            <li key={entry.id} data-motion="card">
-              <EntryCard entry={entry} />
-            </li>
-          ))}
-        </AnimatedEntryGrid>
-      )}
-      <AdminFab />
-    </main>
+    <>
+      <NotebookHeader current="/logbook" />
+      <main className="lb">
+        <h1>Logbook</h1>
+        <LogbookList items={items} />
+        <AdminFab />
+      </main>
+    </>
   );
 }

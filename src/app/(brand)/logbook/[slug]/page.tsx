@@ -5,6 +5,7 @@ import { AnimatedEntryTitle } from "@/components/entry/animated-entry-title";
 import { CopyLinkButton } from "@/components/entry/copy-link-button";
 import { EntryNeighbors } from "@/components/entry/entry-neighbors";
 import { ParallaxImages } from "@/components/entry/parallax-images";
+import { NotebookHeader } from "@/components/notebook/notebook-header";
 import { ENTRY_FORMAT_LABELS } from "@/lib/logbook/entry-format";
 import { formatEntryDateShort } from "@/lib/logbook/format";
 import {
@@ -87,55 +88,58 @@ export default async function LogbookEntryPage({ params }: Props) {
   const neighbors = await getEntryNeighbors(entry.number);
 
   return (
-    <main className="px-4 pt-8 pb-12 md:px-8 md:pt-14 md:pb-16">
-      {/* Dos anchos (brand book §7.4): el texto a 68ch (680 px), y
-          las imágenes y la navegación a 896 px. */}
-      <article className="mx-auto flex max-w-[896px] flex-col gap-8">
-        <header className="mx-auto flex w-full max-w-[680px] flex-col gap-5">
-          <p className="flex flex-wrap gap-x-3 text-entry-meta text-faded">
-            <span>#{entry.number}</span>
-            <time dateTime={entry.publishedAt}>
-              {formatEntryDateShort(entry.publishedAt)}
-            </time>
-            {entry.format && <span>{ENTRY_FORMAT_LABELS[entry.format]}</span>}
-          </p>
-          <AnimatedEntryTitle className="text-entry-title text-ink">
-            {entry.title}
-          </AnimatedEntryTitle>
-          {entry.tags.length > 0 && (
-            <ul className="flex flex-wrap gap-2" aria-label="tags">
-              {entry.tags.map((tag) => (
-                <li
-                  key={tag}
-                  className="rounded-full bg-bottle px-2.5 py-0.5 text-tag text-paper"
-                >
-                  {tag}
-                </li>
-              ))}
-            </ul>
-          )}
-        </header>
+    <>
+      <NotebookHeader />
+      <main className="px-[var(--m)] pt-8 pb-12 md:px-8 md:pt-14 md:pb-16">
+        {/* Dos anchos (brand book §7.4): el texto a 68ch (680 px), y
+            las imágenes y la navegación a 896 px. */}
+        <article className="mx-auto flex max-w-[896px] flex-col gap-8">
+          <header className="mx-auto flex w-full max-w-[680px] flex-col gap-5">
+            <p className="flex flex-wrap gap-x-3 text-entry-meta text-faded">
+              <span>#{entry.number}</span>
+              <time dateTime={entry.publishedAt}>
+                {formatEntryDateShort(entry.publishedAt)}
+              </time>
+              {entry.format && <span>{ENTRY_FORMAT_LABELS[entry.format]}</span>}
+            </p>
+            <AnimatedEntryTitle className="text-entry-title text-ink">
+              {entry.title}
+            </AnimatedEntryTitle>
+            {entry.tags.length > 0 && (
+              <ul className="flex flex-wrap gap-2" aria-label="tags">
+                {entry.tags.map((tag) => (
+                  <li
+                    key={tag}
+                    className="rounded-full bg-bottle px-2.5 py-0.5 text-tag text-paper"
+                  >
+                    {tag}
+                  </li>
+                ))}
+              </ul>
+            )}
+          </header>
 
-        {/* La portada no va acá: es de la tarjeta del home (y de la vista
-            previa al compartir). Si una foto importa para la nota, se pone en
-            el cuerpo. */}
+          {/* La portada no va acá: es de la tarjeta del home (y de la vista
+              previa al compartir). Si una foto importa para la nota, se pone en
+              el cuerpo. */}
 
-        <ParallaxImages className="prose-entry mx-auto w-full max-w-[680px]">
-          <MarkdownContent>{entry.bodyMd}</MarkdownContent>
-        </ParallaxImages>
+          <ParallaxImages className="prose-entry mx-auto w-full max-w-[680px]">
+            <MarkdownContent>{entry.bodyMd}</MarkdownContent>
+          </ParallaxImages>
 
-        <footer className="mx-auto flex w-full max-w-[680px] flex-col gap-5">
-          <p className="text-signature text-leaf">:)</p>
-          <div className="flex flex-wrap items-center gap-x-4 gap-y-3 border-t border-rule pt-4">
-            <CopyLinkButton url={absoluteUrl(`/logbook/${entry.slug}`)} />
-          </div>
-        </footer>
-      </article>
+          <footer className="mx-auto flex w-full max-w-[680px] flex-col gap-5">
+            <p className="text-signature text-leaf">:)</p>
+            <div className="flex flex-wrap items-center gap-x-4 gap-y-3 border-t border-rule pt-4">
+              <CopyLinkButton url={absoluteUrl(`/logbook/${entry.slug}`)} />
+            </div>
+          </footer>
+        </article>
 
-      <div className="mx-auto mt-12 max-w-[896px]">
-        <EntryNeighbors {...neighbors} />
-      </div>
-      <AdminFab entry={{ id: entry.id, title: entry.title }} />
-    </main>
+        <div className="mx-auto mt-12 max-w-[896px]">
+          <EntryNeighbors {...neighbors} />
+        </div>
+        <AdminFab entry={{ id: entry.id, title: entry.title }} />
+      </main>
+    </>
   );
 }

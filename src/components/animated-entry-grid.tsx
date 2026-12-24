@@ -18,11 +18,11 @@ gsap.registerPlugin(useGSAP, ScrollTrigger);
 /** Desfase entre tarjetas: más que entre letras, porque cada una es más grande. */
 const CARD_STAGGER = STAGGER * 2;
 
-/** Las tarjetas esperan un poco para que el logo empiece a dibujarse primero. */
+/** Las tarjetas esperan un poco: primero se ve el título y después entran. */
 const FIRST_ENTER_DELAY = 0.2;
 
 /**
- * La grilla del home. Las tarjetas que se ven al cargar entran escalonadas;
+ * La grilla del listado del logbook. Las tarjetas que se ven al cargar entran escalonadas;
  * las de más abajo, a medida que el scroll llega a ellas. En las portadas
  * tipográficas el número cuenta desde cero mientras la tarjeta sube.
  *
@@ -30,7 +30,7 @@ const FIRST_ENTER_DELAY = 0.2;
  * lista baja al cliente, las tarjetas siguen siendo Server Components.
  *
  * Con movimiento reducido o sin JS, las tarjetas están quietas y enteras. Al
- * volver al home navegando, las que se ven no repiten la entrada (ver
+ * volver al listado navegando, las que se ven no repiten la entrada (ver
  * `REVEAL_DEADLINE_MS`).
  */
 export function AnimatedEntryGrid({

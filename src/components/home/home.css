@@ -1,10 +1,7 @@
 /*
  * La home de roahoki (`/`): roki observado por una máquina, sobre una hoja de
- * cuaderno. Tres colores y nada más: el neutral es el fondo (60%), el
- * principal es roki y el texto (30%) y el acento queda para los detalles y la
- * capa de visión computacional (10%). Son los que Joaquín eligió en el
- * laboratorio de paleta (2026-12-20); viven acá y no en `globals.css` porque
- * esta raíz resuelve su tema por su cuenta, igual que `cumple` o `stats`.
+ * cuaderno. Los colores, la cuadrícula y los márgenes son los de
+ * `components/notebook/notebook.css`, que comparte con el logbook.
  *
  * El hero: roki enorme entrando por el borde izquierdo y mirando a la
  * derecha, hacia el menú, con espacio vacío entre los dos.
@@ -23,33 +20,6 @@ body {
 
 body {
   font-family: var(--font-bricolage), system-ui, sans-serif;
-}
-
-/* El fondo es una hoja de cuaderno: cuadrícula fina del principal sobre el
-   neutral, así sigue siendo uno de los tres colores. Corre con el scroll,
-   como el papel. */
-.home {
-  --p-paper: #eeece3;
-  --p-main: #003f00;
-  --p-accent: #265adf;
-  --grid-line: color-mix(in oklch, var(--p-main) 9%, transparent);
-  /* La cuadrícula del fondo es la grilla del layout: todo se mide en
-     celdas. Márgenes de 2 celdas (1 en el celular), separación entre
-     columnas de 1, y 12 columnas: lo visual usa 7 y el texto 5. La columna
-     de texto se redondea a la celda, así su borde cae sobre una línea. */
-  --cell: 24px;
-  --grid-size: var(--cell);
-  --m: calc(var(--cell) * 2);
-  --g: var(--cell);
-  --section-gap: calc(var(--cell) * 8);
-  /* La capa de visión tiene un solo tamaño en toda la página. */
-  --cv-line: 1.5px;
-  background-color: var(--p-paper);
-  background-image:
-    linear-gradient(to right, var(--grid-line) 1px, transparent 1px),
-    linear-gradient(to bottom, var(--grid-line) 1px, transparent 1px);
-  background-size: var(--grid-size) var(--grid-size);
-  color: var(--p-main);
 }
 
 /* ---------- Hero ---------- */
@@ -112,13 +82,6 @@ body {
   right: var(--m);
   margin: 0;
   line-height: 0;
-}
-
-/* El logo es la palabra escrita a mano por Joaquín. */
-.hero-logo {
-  display: block;
-  height: clamp(28px, 2.6vw, 38px);
-  width: auto;
 }
 
 .sr-only {
@@ -487,11 +450,6 @@ body {
    borde izquierdo, y el texto abajo a la derecha. El vacío pasa a ser una
    diagonal entre los dos. */
 @media (max-width: 720px) {
-  .home {
-    --m: var(--cell);
-    --section-gap: calc(var(--cell) * 4);
-  }
-
   /* Dos bandas que se reparten la pantalla: roki arriba, llenando el
      ancho y recortado por la izquierda y por abajo, y el texto abajo con su
      alto natural. Sin huecos, mida lo que mida la pantalla. */

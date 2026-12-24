@@ -1,0 +1,89 @@
+/*
+ * La hoja de cuaderno de roahoki: la comparten el inicio y el logbook. Tres
+ * colores y nada más: el neutral es el fondo (60%), el principal es roki y el
+ * texto (30%) y el acento queda para los detalles y la capa de visión
+ * computacional (10%). Son los que Joaquín eligió en el laboratorio de paleta
+ * (2026-12-20).
+ *
+ * No lleva resets globales: convive con `globals.css` y Tailwind. El fondo es
+ * cuadrícula fina del principal sobre el neutral, así sigue siendo uno de los
+ * tres colores. Corre con el scroll, como el papel.
+ */
+.notebook {
+  --p-paper: #eeece3;
+  --p-main: #003f00;
+  --p-accent: #265adf;
+  --grid-line: color-mix(in oklch, var(--p-main) 9%, transparent);
+  /* La cuadrícula del fondo es la grilla del layout: todo se mide en
+     celdas. Márgenes de 2 celdas (1 en el celular), separación entre
+     columnas de 1, y 12 columnas: lo visual usa 7 y el texto 5. La columna
+     de texto se redondea a la celda, así su borde cae sobre una línea. */
+  --cell: 24px;
+  --grid-size: var(--cell);
+  --m: calc(var(--cell) * 2);
+  --g: var(--cell);
+  --section-gap: calc(var(--cell) * 8);
+  /* La capa de visión tiene un solo tamaño en toda la página. */
+  --cv-line: 1.5px;
+  background-color: var(--p-paper);
+  background-image:
+    linear-gradient(to right, var(--grid-line) 1px, transparent 1px),
+    linear-gradient(to bottom, var(--grid-line) 1px, transparent 1px);
+  background-size: var(--grid-size) var(--grid-size);
+  color: var(--p-main);
+}
+
+@media (max-width: 720px) {
+  .notebook {
+    --m: var(--cell);
+    --section-gap: calc(var(--cell) * 4);
+  }
+}
+
+/* El logo es la palabra escrita a mano por Joaquín. */
+.hero-logo {
+  display: block;
+  height: clamp(28px, 2.6vw, 38px);
+  width: auto;
+}
+
+/* ---------- Header de las páginas interiores ---------- */
+
+/* Alto en celdas enteras: lo que sigue arranca sobre una línea. */
+.nb-header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  column-gap: var(--cell);
+  padding: var(--m) var(--m) 0;
+}
+
+.nb-header a {
+  display: flex;
+  align-items: center;
+  min-height: calc(var(--cell) * 2);
+  color: inherit;
+}
+
+.nb-header ul {
+  display: flex;
+  column-gap: var(--cell);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.nb-header nav a {
+  font-size: 18px;
+  font-weight: 500;
+  letter-spacing: -0.01em;
+  text-decoration: underline;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 4px;
+}
+
+.nb-header nav a:hover {
+  text-decoration-color: var(--p-accent);
+  text-decoration-thickness: 3px;
+}
