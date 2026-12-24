@@ -13,7 +13,11 @@ import {
   STAGGER,
 } from "@/lib/motion/tokens";
 import { PILE_PATHS, WORD_VIEWBOX } from "./handwriting";
-import { HEAD_IN_WORD, ROKI_STROKE_IN_WORD, WIPE_BLEED } from "./intro";
+import {
+  HEAD_SILHOUETTE_IN_WORD,
+  ROKI_STROKE_IN_WORD,
+  WIPE_BLEED,
+} from "./intro";
 import { EYE_CENTER } from "./roki";
 
 gsap.registerPlugin(useGSAP, DrawSVGPlugin, MorphSVGPlugin);
@@ -28,8 +32,15 @@ const SEEN_KEY = "home-intro-seen";
 /** Cuánto desenfoca el slime, en unidades de la palabra: más, más baboso. */
 const GOO = 3.5;
 
+/** Qué parte del trazo de la cabeza es la curva, sin el hombro, en %. */
+function headShare(head: SVGPathElement) {
+  const curve = head.cloneNode() as SVGPathElement;
+  curve.setAttribute("d", head.dataset.curve ?? "");
+  return (curve.getTotalLength() / head.getTotalLength()) * 100;
+}
+
 /**
- * La entrada, en unos 2,6 s hasta que termina de subir el texto:
+ * La entrada, en unos 3,1 s hasta que termina de subir el texto:
  *
  * 0,00  "roahoki", a mano y centrado, se destapa de izquierda a derecha (wipe).
  * 0,36  las letras se amontonan un poco por encima del centro, primero las de
@@ -37,9 +48,10 @@ const GOO = 3.5;
  * 0,62  el montón se vuelve una masa que cae con rebote elástico (jelly) y
  *       respira: cambia de forma y se aplasta y estira (squash & stretch).
  * 1,12  la masa se estira hacia arriba (anticipation), se suelta el slime y
- *       se transforma en la cabeza de roki, vaciándose en trazo; después se
- *       dibujan el hombro y el ojo (line draw).
- * 1,62  roki crece desde su centro y, ya creciendo, se desliza a su lugar a la
+ *       toma la silueta de la cabeza de roki.
+ * 1,66  la mancha se funde con el trazo (crossfade) mientras salen los hombros
+ *       y se dibuja el ojo (line draw).
+ * 2,10  roki crece desde su centro y, ya creciendo, se desliza a su lugar a la
  *       izquierda: un solo gesto (overlap), mientras aparecen el logo y el
  *       texto.
  *
@@ -54,9 +66,9 @@ function playIntro(el: HTMLElement) {
   const letters = Array.from(
     el.querySelectorAll<SVGPathElement>(".hero-intro [data-letter]"),
   );
-  const strokes = el.querySelectorAll(
-    "[data-part=intro-shoulder], [data-part=intro-eye]",
-  );
+  const head = el.querySelector<SVGPathElement>("[data-part=intro-head]");
+  const shoulder = el.querySelector("[data-part=intro-shoulder]");
+  const eye = el.querySelector("[data-part=intro-eye]");
   const box = el.querySelector<SVGRectElement>("[data-part=intro-box]");
   const roki = el.querySelector<HTMLElement>(".hero-roki-wrap");
   const logo = el.querySelector<HTMLElement>(".hero-name");
@@ -68,6 +80,9 @@ function playIntro(el: HTMLElement) {
     !goo ||
     !gooBlur ||
     !morph ||
+    !head ||
+    !shoulder ||
+    !eye ||
     !box ||
     !roki ||
     !logo ||
@@ -114,7 +129,9 @@ function playIntro(el: HTMLElement) {
     // máquina los detecta recién cuando ya están, a saltos, no antes.
     .set([logo, copy], { "--cv-on": 0 })
     .set(morph, { scale: 0, transformOrigin: "50% 50%" })
-    .set(strokes, { drawSVG: "0%" })
+    .set(head, { autoAlpha: 0, drawSVG: `0% ${headShare(head)}%` })
+    .set(shoulder, { drawSVG: "100% 100%" })
+    .set(eye, { drawSVG: "0%" })
     .set(gooBlur, { attr: { stdDeviation: 0 } })
     .fromTo(
       wipe,
@@ -185,47 +202,50 @@ function playIntro(el: HTMLElement) {
       { scaleX: 0.9, scaleY: 1.14, duration: 0.12, ease: "power2.out" },
       1.12,
     )
-    // De la masa sale roki: se suelta el slime, se transforma en su cabeza y
-    // se vacía en trazo. Tiene que vaciarse antes de llegar a la cabeza, que es
-    // un trazo abierto: rellena, se cerraría en una cuña hasta el hombro.
-    .to(gooBlur, { attr: { stdDeviation: 0 }, duration: 0.24 }, 1.2)
-    .set(goo, { attr: { filter: "none" } }, 1.44)
+    // De la masa sale roki. Primero la mancha toma la silueta de su cabeza,
+    // de forma cerrada a forma cerrada, mientras se suelta el slime.
+    .to(gooBlur, { attr: { stdDeviation: 0 }, duration: 0.4 }, 1.2)
+    .set(goo, { attr: { filter: "none" } }, 1.6)
     .to(
       morph,
       {
-        morphSVG: HEAD_IN_WORD,
+        morphSVG: HEAD_SILHOUETTE_IN_WORD,
         scaleX: 1,
         scaleY: 1,
-        duration: 0.34,
+        duration: 0.5,
         ease: "power2.inOut",
       },
       1.2,
     )
     .to(
       morph,
-      {
-        attr: { "fill-opacity": 0, "stroke-width": ROKI_STROKE_IN_WORD },
-        duration: 0.2,
-        ease: "power1.out",
-      },
-      1.24,
+      { attr: { "stroke-width": ROKI_STROKE_IN_WORD }, duration: 0.5 },
+      1.2,
     )
-    .to(
-      strokes,
-      { drawSVG: "100%", duration: 0.2, ease: "power2.out", stagger: 0.06 },
-      1.4,
+    // Después, un fundido (crossfade): el trazo ya está debajo, justo en el
+    // borde de la silueta, y la mancha se aclara hasta dejarlo solo. Los
+    // hombros salen del cuello mientras tanto, así no hay un antes y un después.
+    .set(head, { autoAlpha: 1 }, 1.7)
+    .to(morph, { autoAlpha: 0, duration: 0.5, ease: "sine.inOut" }, 1.66)
+    .to(head, { drawSVG: "0% 100%", duration: 0.45, ease: "power2.inOut" }, 1.7)
+    .fromTo(
+      shoulder,
+      { drawSVG: "100% 100%" },
+      { drawSVG: "0% 100%", duration: 0.45, ease: "power2.inOut" },
+      1.7,
     )
+    .to(eye, { drawSVG: "100%", duration: 0.4, ease: "power2.out" }, 1.78)
     // El relevo: se esconde la entrada y aparece el roki del hero justo donde
     // estaba. Crece desde su centro y, ya creciendo, se desliza a su lugar: el
     // tamaño y la posición van en tweens separados que se pisan, así no hay
     // una frenada entre crecer y desplazarse.
-    .set(intro, { autoAlpha: 0 }, 1.62)
+    .set(intro, { autoAlpha: 0 }, 2.1)
     // Tamaño y posición arrancan juntos en el punto de partida: si la
     // posición esperara sin valor, roki se vería un instante en su lugar final.
-    .set(roki, { autoAlpha: 1, transformOrigin: "50% 50%", ...start }, 1.62)
-    .to(roki, { scale: 1, duration: 0.95, ease: "power2.inOut" }, 1.62)
-    .to(roki, { x: 0, y: 0, duration: 0.8, ease: "power3.inOut" }, 1.78)
-    .to(logo, { autoAlpha: 1, duration: 0.3 }, 2.2)
+    .set(roki, { autoAlpha: 1, transformOrigin: "50% 50%", ...start }, 2.1)
+    .to(roki, { scale: 1, duration: 0.95, ease: "power2.inOut" }, 2.1)
+    .to(roki, { x: 0, y: 0, duration: 0.8, ease: "power3.inOut" }, 2.26)
+    .to(logo, { autoAlpha: 1, duration: 0.3 }, 2.68)
     .fromTo(
       items,
       { y: ENTER_OFFSET, autoAlpha: 0 },
@@ -237,10 +257,10 @@ function playIntro(el: HTMLElement) {
         stagger: STAGGER * 2,
         immediateRender: false,
       },
-      2.1,
+      2.58,
     )
-    .to(logo, { "--cv-on": 1, duration: 0.24, ease: "steps(3)" }, 2.45)
-    .to(copy, { "--cv-on": 1, duration: 0.24, ease: "steps(3)" }, 2.6);
+    .to(logo, { "--cv-on": 1, duration: 0.24, ease: "steps(3)" }, 2.93)
+    .to(copy, { "--cv-on": 1, duration: 0.24, ease: "steps(3)" }, 3.08);
   return tl;
 }
 
