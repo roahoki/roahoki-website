@@ -79,10 +79,18 @@ function LatestNote({ entry, coverSize }: LogbookListItem) {
         />
         <div>
           <Meta entry={entry} />
-          <h2 className="lb-latest-title">{entry.title}</h2>
-          {entry.summary && <p className="lb-summary">{entry.summary}</p>}
+          <h2 className="lb-latest-title" data-reveal="text">
+            {entry.title}
+          </h2>
+          {entry.summary && (
+            <p className="lb-summary" data-reveal="text">
+              {entry.summary}
+            </p>
+          )}
           {entry.tags.length > 0 && (
-            <p className="lb-meta lb-tags">{entry.tags.join(" · ")}</p>
+            <p className="lb-meta lb-tags" data-reveal="text">
+              {entry.tags.join(" · ")}
+            </p>
           )}
         </div>
       </Link>
@@ -104,9 +112,13 @@ function Note({ entry, coverSize, wide }: LogbookListItem & { wide: boolean }) {
           }
         />
         <Meta entry={entry} />
-        <h2 className="lb-title">{entry.title}</h2>
+        <h2 className="lb-title" data-reveal="text">
+          {entry.title}
+        </h2>
         {wide && entry.summary && (
-          <p className="lb-summary lb-summary-wide">{entry.summary}</p>
+          <p className="lb-summary lb-summary-wide" data-reveal="text">
+            {entry.summary}
+          </p>
         )}
       </Link>
     </article>
@@ -115,7 +127,7 @@ function Note({ entry, coverSize, wide }: LogbookListItem & { wide: boolean }) {
 
 function Meta({ entry }: { entry: LogbookEntry }) {
   return (
-    <p className="lb-meta">
+    <p className="lb-meta" data-reveal="text">
       #{entry.number} ·{" "}
       <time dateTime={entry.publishedAt}>
         {formatEntryDateShort(entry.publishedAt)}
@@ -142,13 +154,13 @@ function Photo({
       style={{ "--ratio": ratio } as CSSProperties}
     >
       {latest && (
-        <span className="lb-tag" aria-hidden="true">
+        <span className="lb-tag" data-reveal="text" aria-hidden="true">
           última · 0.97
         </span>
       )}
       {entry.coverImageUrl ? (
         <SharedElement name={notePhotoName(entry.slug)} kind="photo">
-          <div className="lb-frame">
+          <div className="lb-frame" data-reveal="photo">
             <Image
               src={entry.coverImageUrl}
               alt=""
@@ -163,7 +175,11 @@ function Photo({
           </div>
         </SharedElement>
       ) : (
-        <div className="lb-frame lb-frame-empty" aria-hidden="true">
+        <div
+          className="lb-frame lb-frame-empty"
+          data-reveal="photo"
+          aria-hidden="true"
+        >
           <p>
             #<span data-motion="count">{entry.number}</span>
           </p>

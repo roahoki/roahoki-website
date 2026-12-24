@@ -4,15 +4,16 @@ import { seenEntrances } from "@/lib/motion/seen";
 import { mockElapsed, mockMotion } from "@/test/motion";
 import { AnimatedEntryGrid } from "./animated-entry-grid";
 
-/** Dos tarjetas tipográficas, con el número en su span como en `EntryCard`. */
+/** Dos tarjetas tipográficas, con las partes que marca `LogbookList`. */
 function renderGrid() {
   const { container, unmount } = render(
     <AnimatedEntryGrid>
       {[12, 7].map((n) => (
         <li key={n} data-motion="card">
-          <p>
+          <p data-reveal="photo">
             #<span data-motion="count">{n}</span>
           </p>
+          <h2 data-reveal="text">nota {n}</h2>
         </li>
       ))}
     </AnimatedEntryGrid>,
@@ -23,7 +24,13 @@ function renderGrid() {
   const counters = cards.map(
     (card) => card.querySelector("[data-motion=count]") as HTMLElement,
   );
-  return { cards, counters, unmount };
+  const photos = cards.map(
+    (card) => card.querySelector("[data-reveal=photo]") as HTMLElement,
+  );
+  const texts = cards.map(
+    (card) => card.querySelector("[data-reveal=text]") as HTMLElement,
+  );
+  return { cards, counters, photos, texts, unmount };
 }
 
 /** Deja la segunda tarjeta muy por debajo del borde de la pantalla. */
@@ -54,15 +61,15 @@ describe("AnimatedEntryGrid", () => {
     expect(counters.map((c) => c.textContent)).toEqual(["12", "7"]);
   });
 
-  it("al cargar, las tarjetas arrancan abajo e invisibles y los números en cero", () => {
+  it("al cargar, las fotos arrancan tapadas, los textos invisibles y los números en cero", () => {
     mockMotion(true);
     mockElapsed(500);
-    const { cards, counters } = renderGrid();
+    const { cards, counters, photos, texts } = renderGrid();
 
-    for (const card of cards) {
-      expect(card.style.visibility).toBe("visible");
-      expect(card.style.opacity).toBe("0");
-    }
+    for (const card of cards) expect(card.style.visibility).toBe("visible");
+    for (const photo of photos)
+      expect(photo.style.clipPath).toBe("inset(0% 100% 0% 0%)");
+    for (const text of texts) expect(text.style.opacity).toBe("0");
     expect(counters.map((c) => c.textContent)).toEqual(["0", "0"]);
   });
 
@@ -71,9 +78,10 @@ describe("AnimatedEntryGrid", () => {
     mockElapsed(9000);
     mockSecondCardBelowFold();
     seenEntrances.add("logbook");
-    const { cards, counters } = renderGrid();
+    const { counters, photos, texts } = renderGrid();
 
-    for (const card of cards) expect(card.style.opacity).toBe("");
+    for (const photo of photos) expect(photo.style.clipPath).toBe("");
+    for (const text of texts) expect(text.style.opacity).toBe("");
     expect(counters.map((c) => c.textContent)).toEqual(["12", "7"]);
   });
 
@@ -104,13 +112,13 @@ describe("AnimatedEntryGrid", () => {
     mockMotion(true);
     mockElapsed(5000);
     mockSecondCardBelowFold();
-    const { cards, counters } = renderGrid();
+    const { cards, counters, photos } = renderGrid();
 
     expect(cards[0].style.visibility).toBe("visible");
-    expect(cards[0].style.opacity).toBe("");
+    expect(photos[0].style.clipPath).toBe("");
     expect(counters[0].textContent).toBe("12");
 
-    expect(cards[1].style.opacity).toBe("0");
+    expect(photos[1].style.clipPath).toBe("inset(0% 100% 0% 0%)");
     expect(counters[1].textContent).toBe("0");
   });
 
