@@ -4,9 +4,8 @@ Propuesta de sitio para La Ventanita, la heladería de una amiga de Joaquín, co
 dos locales en Providencia (Barrio Italia y General Holley). Es el primer caso
 de su servicio de presencia digital para lugares con personalidad.
 
-**Ella todavía no lo ha visto.** Joaquín se lo va a mostrar en persona, en su
-celular. Por eso la página no se indexa ni se enlaza desde el resto del sitio, y
-el pie dice que es una propuesta no oficial.
+Desde el 2026-12-24 se enlaza en `/experimentos`, por decisión de Joaquín. Sigue
+sin indexarse y el pie dice que es una propuesta no oficial.
 
 ## Quién entra y para qué
 
