@@ -11,7 +11,13 @@ import {
   machineBoxPath,
   seeded,
 } from "./detection";
-import { connect, findCorners, type Point, toGray } from "./features";
+import {
+  connect,
+  coverPlacement,
+  findCorners,
+  type Point,
+  toGray,
+} from "./features";
 import { runMachine } from "./machine";
 import { placeTag, Tag, unitsPerPx } from "./tag";
 
@@ -145,8 +151,9 @@ export function PhotoVision(
     const schedule = () => {
       pending = gsap.delayedCall(pageTransitionDelay() + LOOK_DELAY, look);
     };
-    const arrival = new IntersectionObserver(([entry]) => {
-      if (!entry.isIntersecting) return;
+    const arrival = new IntersectionObserver((entries) => {
+      // La última: con la página ocupada pueden llegar varias juntas.
+      if (!entries.at(-1)?.isIntersecting) return;
       arrival.disconnect();
       if (photo && !photo.complete)
         photo.addEventListener("load", schedule, { once: true });
@@ -161,9 +168,9 @@ export function PhotoVision(
     mm.add(MOTION_OK, () => {
       // Solo tiembla la foto que se está viendo.
       let stop: (() => void) | null = null;
-      const seen = new IntersectionObserver(([entry]) => {
+      const seen = new IntersectionObserver((entries) => {
         stop?.();
-        still = !entry.isIntersecting;
+        still = !entries.at(-1)?.isIntersecting;
         stop = still ? null : runMachine({ step: draw });
       });
       seen.observe(el);
@@ -244,8 +251,18 @@ function cornersOf(
   const context = canvas.getContext("2d", { willReadFrequently: true });
   if (!context) return [];
   try {
-    // Entera y no recortada: el marco ya tiene la proporción de la foto.
-    context.drawImage(photo, 0, 0, canvas.width, canvas.height);
+    // El mismo recorte que hace el marco (`object-fit: cover`), o los puntos
+    // quedarían corridos en las fotos muy altas o muy anchas.
+    const [x = 50, y = 50] = getComputedStyle(photo)
+      .objectPosition.split(" ")
+      .map(Number.parseFloat);
+    const { width: w, height: h } = canvas;
+    const placed = coverPlacement(
+      { width: photo.naturalWidth, height: photo.naturalHeight },
+      { width: w, height: h },
+      { x: x / 100, y: y / 100 },
+    );
+    context.drawImage(photo, placed.x, placed.y, placed.width, placed.height);
     const { data } = context.getImageData(0, 0, canvas.width, canvas.height);
     return findCorners(toGray(data), canvas.width, canvas.height, {
       count: Math.min(10, Math.max(5, Math.round(width / PX_PER_POINT))),

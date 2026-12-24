@@ -6,7 +6,7 @@ import { ScrollTrigger } from "gsap/ScrollTrigger";
 import { useRef } from "react";
 import { pageTransitionDelay } from "@/lib/motion/page-transition";
 import { revealElapsedMs } from "@/lib/motion/reveal";
-import { seenEntrances } from "@/lib/motion/seen";
+import { LOGBOOK_ENTRANCE, seenEntrances } from "@/lib/motion/seen";
 import {
   DURATION,
   EASE,
@@ -23,9 +23,6 @@ const CARD_STAGGER = STAGGER * 2;
 
 /** Un respiro para que el título se vea primero, sin dejar la página vacía. */
 const FIRST_ENTER_DELAY = 0.05;
-
-/** La entrada del listado, en `seenEntrances`. */
-const ENTRANCE = "logbook";
 
 /** Cuánto más grande parte la foto dentro de su marco. */
 const PHOTO_ZOOM = 1.12;
@@ -74,10 +71,10 @@ export function AnimatedEntryGrid({
         // Al volver de una nota, todo está en su lugar: la foto que se abrió
         // vuelve a su tarjeta, y esa tarjeta no puede estar escondida
         // esperando el scroll.
-        if (seenEntrances.has(ENTRANCE)) return;
+        if (seenEntrances.has(LOGBOOK_ENTRANCE)) return;
         // En el próximo cuadro y no ahora: en desarrollo React monta dos veces,
         // y la segunda la daría por vista.
-        gsap.delayedCall(0, () => seenEntrances.add(ENTRANCE));
+        gsap.delayedCall(0, () => seenEntrances.add(LOGBOOK_ENTRANCE));
 
         // Desde que el listado entró al DOM y no desde que cargó la página:
         // también se destapa al llegar navegando desde el inicio.
@@ -95,6 +92,7 @@ export function AnimatedEntryGrid({
         for (const card of animated) hide(card);
         for (const counter of counters) setCount(counter, 0);
 
+        const waiting = new AbortController();
         const enter = contextSafe((batch: Element[], delay = 0) => {
           batch.forEach((card, i) => {
             const tl = reveal(card).delay(delay + i * CARD_STAGGER);
@@ -103,7 +101,10 @@ export function AnimatedEntryGrid({
             // Destapar una foto que no ha llegado es destapar un hueco.
             tl.pause();
             const play = () => tl.play();
-            image.addEventListener("load", play, { once: true });
+            image.addEventListener("load", play, {
+              once: true,
+              signal: waiting.signal,
+            });
             gsap.delayedCall(PHOTO_WAIT, play);
           });
         });
@@ -121,6 +122,7 @@ export function AnimatedEntryGrid({
         // Si se revierte a mitad de camino (se desmonta, o el visitante pide
         // reducir el movimiento), los números vuelven a su valor real.
         return () => {
+          waiting.abort();
           for (const counter of counters) restoreCount(counter);
         };
       });

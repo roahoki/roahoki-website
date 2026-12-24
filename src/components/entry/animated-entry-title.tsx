@@ -6,6 +6,7 @@ import { SplitText } from "gsap/SplitText";
 import { useRef } from "react";
 import { pageTransitionDelay } from "@/lib/motion/page-transition";
 import { revealElapsedMs } from "@/lib/motion/reveal";
+import { LOGBOOK_ENTRANCE, seenEntrances } from "@/lib/motion/seen";
 import {
   DURATION,
   EASE,
@@ -45,6 +46,9 @@ export function AnimatedEntryTitle({
       mm.add(MOTION_OK, () => {
         const el = root.current;
         if (!el) return;
+        // Quien parte por una nota y sale al listado llega con la foto viajando a
+        // su tarjeta: si el listado hiciera su entrada, la borraría al llegar.
+        seenEntrances.add(LOGBOOK_ENTRANCE);
         const late = revealElapsedMs(el) > REVEAL_DEADLINE_MS;
         gsap.set(el, { visibility: "visible" });
         if (late) return;

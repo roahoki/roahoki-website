@@ -104,3 +104,25 @@ export function connect(points: Point[]): [number, number][] {
   }
   return lines;
 }
+
+type Size = { width: number; height: number };
+
+/**
+ * Dónde queda la foto entera dentro de un marco con `object-fit: cover`: lo que
+ * se sale del marco es lo que se recorta. De la foto importa solo la proporción,
+ * porque con `srcset` el tamaño que informa el navegador no es el del archivo.
+ */
+export function coverPlacement(photo: Size, frame: Size, position: Point) {
+  const scale = Math.max(
+    frame.width / photo.width,
+    frame.height / photo.height,
+  );
+  const width = photo.width * scale;
+  const height = photo.height * scale;
+  return {
+    x: (frame.width - width) * position.x,
+    y: (frame.height - height) * position.y,
+    width,
+    height,
+  };
+}

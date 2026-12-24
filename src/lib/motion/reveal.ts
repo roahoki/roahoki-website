@@ -6,9 +6,8 @@
  * A diferencia de `performance.now()`, que cuenta desde la carga de la página,
  * esto cuenta desde que el elemento entró al DOM: tras una navegación del
  * cliente el respaldo arranca de cero, y lo que recién aparece todavía se
- * puede animar. Sirve para lo que tiene que entrar cada vez que se llega (el
- * título de una nota), no para lo que no debe repetirse al volver (la grilla
- * del home).
+ * puede animar. No dice si ya se vio antes: lo que no debe repetirse al volver
+ * (el listado del logbook) además se anota en `seenEntrances`.
  *
  * Sin la API de animaciones, o si el respaldo no corre, cae en
  * `performance.now()`.

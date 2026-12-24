@@ -129,3 +129,10 @@ html:has(.notebook)::after {
   text-decoration-color: var(--p-accent);
   text-decoration-thickness: 3px;
 }
+
+/* El foco del teclado, con el color de la máquina. En `:where` para que cada
+   pieza pueda dibujar el suyo. */
+:where(.notebook) a:focus-visible {
+  outline: 2px solid var(--p-accent);
+  outline-offset: 3px;
+}
