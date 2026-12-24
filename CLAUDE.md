@@ -236,7 +236,7 @@ títulos, commits ni documentación. Se usan dos puntos, comas o paréntesis.
     `/logbook/[slug]`), con tres colores sobre una cuadrícula de cuaderno
     (`src/components/notebook/notebook.css`) y solo en claro (sin
     `next-themes`). Comparten raíz para que navegar entre ellas no recargue la
-    página. El footer está en `(brand)/(inner)`, que es todo menos el inicio.
+    página.
   - `admin`: el panel, solo en claro y sobre el mismo papel en que se lee, sin
     la cuadrícula.
   - `(site)`: las páginas anteriores (`/experience`, `/projects`, `/teaching`),
