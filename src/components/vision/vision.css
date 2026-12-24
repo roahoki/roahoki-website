@@ -1,0 +1,59 @@
+/*
+ * La capa de visión computacional: lo que comparten el inicio, el logbook y los
+ * experimentos. Todo en el acento.
+ */
+.pv-cv,
+.cv-photo {
+  pointer-events: none;
+}
+
+.cv-photo {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+
+.pv-cv-line,
+.cv-photo-mesh {
+  fill: none;
+  stroke: var(--p-accent);
+  stroke-width: var(--cv-line);
+  stroke-linecap: round;
+  vector-effect: non-scaling-stroke;
+}
+
+.cv-photo-mesh {
+  stroke-dasharray: 4 4;
+}
+
+.pv-cv-point {
+  fill: var(--p-paper);
+  stroke: var(--p-accent);
+  stroke-width: var(--cv-line);
+  vector-effect: non-scaling-stroke;
+}
+
+.pv-tag rect {
+  fill: var(--p-accent);
+}
+
+.pv-tag text {
+  fill: var(--p-paper);
+  font-family: ui-monospace, monospace;
+}
+
+/* La máquina llega después que la foto, a saltos. En el listado del logbook lo
+   hace el revelado (`animated-entry-grid.tsx`). */
+@media (prefers-reduced-motion: no-preference) {
+  .ex-photo .cv-photo,
+  .lb-cover .cv-photo {
+    animation: cv-appear 0.24s 0.7s steps(3) backwards;
+  }
+}
+
+@keyframes cv-appear {
+  from {
+    opacity: 0;
+  }
+}

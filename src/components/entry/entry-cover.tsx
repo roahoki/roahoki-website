@@ -1,6 +1,7 @@
 import Image from "next/image";
 import type { CSSProperties } from "react";
 import { SharedElement } from "@/components/motion/shared-element";
+import { PhotoVision } from "@/components/vision/photo-vision";
 import type { LogbookEntry } from "@/db/schema";
 import { coverRatio, type ImageSize } from "@/lib/logbook/image-size";
 import { notePhotoName } from "@/lib/motion/shared-names";
@@ -16,7 +17,7 @@ export function EntryCover({
 }: {
   entry: Pick<
     LogbookEntry,
-    "slug" | "coverImageUrl" | "coverCropX" | "coverCropY"
+    "slug" | "number" | "tags" | "coverImageUrl" | "coverCropX" | "coverCropY"
   >;
   size: ImageSize | null;
 }) {
@@ -42,6 +43,7 @@ export function EntryCover({
           />
         </div>
       </SharedElement>
+      <PhotoVision label={entry.tags[0] ?? "foto"} seed={entry.number} />
     </div>
   );
 }

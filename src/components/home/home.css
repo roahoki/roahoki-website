@@ -307,12 +307,6 @@ body {
   letter-spacing: -0.035em;
 }
 
-/* Los párrafos, separados por una línea en blanco de la cuadrícula. */
-.hm-intro {
-  display: grid;
-  gap: var(--cell);
-}
-
 /* Más grande que un cuerpo normal: es la presentación. */
 .hm-intro-text {
   max-width: 30ch;
@@ -336,13 +330,6 @@ body {
   height: 100%;
 }
 
-.pv-cv-point {
-  fill: var(--p-paper);
-  stroke: var(--p-accent);
-  stroke-width: var(--cv-line);
-  vector-effect: non-scaling-stroke;
-}
-
 /* ---------- La máquina lee mi letra ---------- */
 
 .pv-reading {
@@ -355,27 +342,6 @@ body {
   width: 100%;
   height: auto;
   overflow: visible;
-}
-
-.pv-cv {
-  pointer-events: none;
-}
-
-.pv-cv-line {
-  fill: none;
-  stroke: var(--p-accent);
-  stroke-width: var(--cv-line);
-  stroke-linecap: round;
-  vector-effect: non-scaling-stroke;
-}
-
-.pv-tag rect {
-  fill: var(--p-accent);
-}
-
-.pv-tag text {
-  fill: var(--p-paper);
-  font-family: ui-monospace, monospace;
 }
 
 .pv-readout {

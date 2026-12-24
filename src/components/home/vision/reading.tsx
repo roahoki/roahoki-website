@@ -2,8 +2,6 @@
 
 import gsap from "gsap";
 import { useEffect, useRef, useState } from "react";
-import { MOTION_OK } from "@/lib/motion/tokens";
-import { LETTERS, WORD_VIEWBOX } from "../handwriting";
 import {
   type Box,
   boxPath,
@@ -11,9 +9,11 @@ import {
   inflate,
   jitter,
   seeded,
-} from "./detection";
-import { runMachine } from "./machine";
-import { placeTag, Tag, unitsPerPx } from "./tag";
+} from "@/components/vision/detection";
+import { runMachine } from "@/components/vision/machine";
+import { placeTag, Tag, unitsPerPx } from "@/components/vision/tag";
+import { MOTION_OK } from "@/lib/motion/tokens";
+import { LETTERS, WORD_VIEWBOX } from "../handwriting";
 
 /**
  * Lo que la máquina cree leer en cada letra: dos candidatos con su

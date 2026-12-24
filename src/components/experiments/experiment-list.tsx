@@ -1,26 +1,18 @@
 import Image from "next/image";
+import { PhotoVision } from "@/components/vision/photo-vision";
 import type { Experiment } from "@/lib/experiments";
-
-/** Con menos piezas que estas, las que faltan se dibujan como cajas vacías. */
-const MIN_PIECES = 3;
 
 const pieceNumber = (position: number) => String(position).padStart(2, "0");
 
 /**
  * Los experimentos: el primero grande con su texto al lado y los demás más
- * chicos debajo. Mientras haya pocos, la máquina marca los lugares donde
- * todavía no detecta nada, así la página no se ve a medio llenar.
+ * chicos debajo, cada uno con la máquina mirando su imagen.
  */
 export function ExperimentList({
   experiments,
 }: {
   experiments: readonly Experiment[];
 }) {
-  const missing = Array.from(
-    { length: Math.max(0, MIN_PIECES - experiments.length) },
-    (_, i) => pieceNumber(experiments.length + i + 1),
-  );
-
   return (
     <ul className="ex-list">
       {experiments.map((experiment, index) => (
@@ -36,17 +28,12 @@ export function ExperimentList({
           />
         </li>
       ))}
-      {missing.map((number) => (
-        <li key={number} className="ex-item ex-missing" aria-hidden="true">
-          <span className="ex-tag">{number} · sin detectar</span>
-        </li>
-      ))}
     </ul>
   );
 }
 
 function Piece({
-  experiment: { title, year, summary, image, href },
+  experiment: { title, year, summary, image, detections, href },
   number,
   featured,
 }: {
@@ -68,10 +55,11 @@ function Piece({
           sizes={
             featured
               ? "(min-width: 721px) 58vw, 100vw"
-              : "(min-width: 721px) 33vw, 50vw"
+              : "(min-width: 721px) 40vw, 100vw"
           }
           {...(featured && { loading: "eager", fetchPriority: "high" })}
         />
+        <PhotoVision detections={detections} image={image} />
       </div>
       <div>
         <p className="ex-meta">

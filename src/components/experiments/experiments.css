@@ -17,18 +17,27 @@
   letter-spacing: -0.035em;
 }
 
-/* Tres por fila: siempre más chicas que la destacada, que ocupa la fila
-   entera. */
+/* Las mismas dos zonas que el inicio, 7 columnas y 5. Las demás piezas van en la
+   de 5, alternando de lado como las fotos del logbook. */
 .ex-list {
-  --third: calc(
-    round(nearest, calc((100% + var(--g)) / 3), var(--cell)) -
+  --wide: calc(
+    round(nearest, calc((100% + var(--g)) * 7 / 12), var(--cell)) -
     var(--g)
   );
   display: grid;
-  grid-template-columns: var(--third) var(--third) minmax(0, 1fr);
+  grid-template-columns: var(--wide) minmax(0, 1fr);
+  grid-auto-flow: dense;
   align-items: start;
   column-gap: var(--g);
   row-gap: calc(var(--cell) * 3);
+}
+
+.ex-item {
+  grid-column: 2;
+}
+
+.ex-item:nth-child(odd) {
+  grid-column: 1;
 }
 
 .ex-featured {
@@ -132,33 +141,21 @@
   line-height: var(--cell);
 }
 
-/* Donde todavía no hay pieza: la caja sola, punteada como una duda. */
-.ex-missing {
-  position: relative;
-  height: calc(var(--cell) * 10);
-  outline: var(--cv-line) dashed var(--p-accent);
-}
-
-.ex-missing .ex-tag {
-  background: var(--p-paper);
-  color: var(--p-accent);
-}
-
+/* En el celular, una pieza por fila y a todo el ancho: a media pantalla no se
+   alcanza a ver qué es. */
 @media (max-width: 720px) {
-  /* 14 celdas útiles: dos piezas de 7 y 6 con una de separación. */
   .ex-list {
-    grid-template-columns:
-      round(nearest, calc((100% - var(--g)) / 2), var(--cell))
-      minmax(0, 1fr);
+    grid-template-columns: minmax(0, 1fr);
     row-gap: calc(var(--cell) * 2);
+  }
+
+  .ex-item,
+  .ex-item:nth-child(odd) {
+    grid-column: 1;
   }
 
   .ex-featured .ex-piece {
     grid-template-columns: minmax(0, 1fr);
     row-gap: var(--cell);
-  }
-
-  .ex-missing {
-    height: calc(var(--cell) * 5);
   }
 }

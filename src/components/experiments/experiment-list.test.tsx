@@ -10,6 +10,7 @@ function piece(slug: string, overrides: Partial<Experiment> = {}): Experiment {
     year: 2026,
     summary: "Una línea.",
     image: { src: `/${slug}.webp`, width: 3, height: 2, alt: `Foto ${slug}` },
+    detections: [],
     ...overrides,
   };
 }
@@ -25,32 +26,12 @@ describe("ExperimentList", () => {
     expect(featured[0]).toHaveTextContent("Pieza a");
   });
 
-  it("marca los lugares vacíos fuera del árbol accesible", () => {
-    render(<ExperimentList experiments={[piece("a")]} />);
-
-    expect(screen.getAllByRole("listitem")).toHaveLength(1);
-    expect(screen.getByText("02 · sin detectar")).toBeInTheDocument();
-    expect(screen.getByText("03 · sin detectar")).toBeInTheDocument();
-  });
-
-  it("con tres piezas o más no quedan lugares vacíos", () => {
-    render(
-      <ExperimentList
-        experiments={["a", "b", "c", "d"].map((s) => piece(s))}
-      />,
-    );
-
-    expect(screen.getAllByRole("listitem")).toHaveLength(4);
-    expect(screen.queryByText(/sin detectar/)).not.toBeInTheDocument();
-  });
-
   it("numera desde la más vieja, para que sumar una no mueva las otras", () => {
     render(<ExperimentList experiments={[piece("b"), piece("a")]} />);
 
     const [newest, oldest] = screen.getAllByRole("listitem");
     expect(newest).toHaveTextContent("pieza 02");
     expect(oldest).toHaveTextContent("pieza 01");
-    expect(screen.getByText("03 · sin detectar")).toBeInTheDocument();
   });
 
   it("una pieza en obra no lleva link y lo dice", () => {
