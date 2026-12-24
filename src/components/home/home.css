@@ -221,6 +221,7 @@ body {
   font-family: ui-monospace, monospace;
   font-size: 12px;
   font-weight: 400;
+  line-height: normal;
   letter-spacing: 0;
   background: var(--p-accent);
   color: var(--p-paper);
@@ -238,7 +239,6 @@ body {
   top: calc(100% + var(--cell) / 2 + 4px);
   right: calc(var(--cell) / -2);
   left: auto;
-  line-height: normal;
 }
 
 /* ---------- Debajo del hero ---------- */
@@ -384,6 +384,7 @@ body {
   font-family: ui-monospace, monospace;
   font-size: 13px;
   font-variant-numeric: tabular-nums;
+  line-height: normal;
 }
 
 .pv-readout div {
