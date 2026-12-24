@@ -4,7 +4,7 @@ import type { Experiment } from "@/lib/experiments";
 /** Con menos piezas que estas, las que faltan se dibujan como cajas vacías. */
 const MIN_PIECES = 3;
 
-const pieceNumber = (index: number) => String(index + 1).padStart(2, "0");
+const pieceNumber = (position: number) => String(position).padStart(2, "0");
 
 /**
  * Los experimentos: el primero grande con su texto al lado y los demás más
@@ -18,7 +18,7 @@ export function ExperimentList({
 }) {
   const missing = Array.from(
     { length: Math.max(0, MIN_PIECES - experiments.length) },
-    (_, i) => pieceNumber(experiments.length + i),
+    (_, i) => pieceNumber(experiments.length + i + 1),
   );
 
   return (
@@ -28,7 +28,12 @@ export function ExperimentList({
           key={experiment.slug}
           className={index === 0 ? "ex-featured" : "ex-item"}
         >
-          <Piece experiment={experiment} index={index} />
+          {/* La más vieja es la 01: sumar una no cambia el número de las otras. */}
+          <Piece
+            experiment={experiment}
+            number={pieceNumber(experiments.length - index)}
+            featured={index === 0}
+          />
         </li>
       ))}
       {missing.map((number) => (
@@ -42,18 +47,18 @@ export function ExperimentList({
 
 function Piece({
   experiment: { title, year, summary, image, href },
-  index,
+  number,
+  featured,
 }: {
   experiment: Experiment;
-  index: number;
+  number: string;
+  featured: boolean;
 }) {
-  const featured = index === 0;
-
   return (
     <article className="ex-piece">
       <div className="ex-photo">
         <span className="ex-tag" aria-hidden="true">
-          pieza {pieceNumber(index)}
+          pieza {number}
         </span>
         <Image
           src={image.src}
@@ -75,7 +80,6 @@ function Piece({
         </p>
         <h2>{href ? <a href={href}>{title}</a> : title}</h2>
         <p className="ex-summary">{summary}</p>
-        {!href && <p className="ex-soon">trabajandoki para usted</p>}
       </div>
     </article>
   );

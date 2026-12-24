@@ -30,7 +30,7 @@ export const PUBLIC_ROUTES: readonly PublicRoute[] = [
     path: "/experimentos",
     title: "Experimentos",
     description:
-      "Las ideas artísticas que pruebo en la web, empezando por una experiencia no oficial para el disco Soy un fatalista, de easykid.",
+      "Las ideas artísticas que pruebo en la web, como un sitio no oficial para la heladería La Ventanita y otro para el disco Soy un fatalista, de easykid.",
   },
   {
     path: "/logbook",

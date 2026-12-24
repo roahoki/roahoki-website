@@ -15,6 +15,20 @@ export type Experiment = {
 
 export const EXPERIMENTS: readonly Experiment[] = [
   {
+    slug: "laventanita",
+    title: "La Ventanita",
+    year: 2026,
+    summary:
+      "Un sitio para una heladería de Providencia. Es una propuesta no oficial.",
+    image: {
+      src: "/experimentos/la-ventanita.webp",
+      width: 1440,
+      height: 960,
+      alt: "Un vaso de helado de chirimoya alegre volcado sobre su barquillo, en fondo azul, con el logo de La Ventanita encima.",
+    },
+    href: "/laventanita",
+  },
+  {
     slug: "soy-un-fatalista",
     title: "Soy un fatalista",
     year: 2026,

@@ -35,6 +35,10 @@
   grid-column: 1 / -1;
 }
 
+.ex-piece {
+  position: relative;
+}
+
 /* La misma línea de texto que el inicio y el logbook. */
 .ex-featured .ex-piece {
   display: grid;
@@ -97,6 +101,21 @@
   letter-spacing: -0.025em;
 }
 
+/* El link es la pieza entera, foto incluida, y no solo el nombre. */
+.ex-piece h2 a::after {
+  position: absolute;
+  inset: 0;
+  content: "";
+}
+
+.ex-piece h2 a:focus-visible {
+  outline: none;
+}
+
+.ex-piece:has(a:focus-visible) .ex-photo {
+  outline-width: 4px;
+}
+
 .ex-piece h2 a {
   text-decoration: underline;
   text-decoration-thickness: 1px;
@@ -111,18 +130,6 @@
 .ex-summary {
   max-width: 34ch;
   line-height: var(--cell);
-}
-
-/* El mismo aviso que llevaba el menú del inicio. */
-.ex-soon {
-  width: fit-content;
-  margin-top: var(--cell);
-  padding: 4px 7px;
-  font-family: ui-monospace, monospace;
-  font-size: 12px;
-  line-height: 16px;
-  background: var(--p-accent);
-  color: var(--p-paper);
 }
 
 /* Donde todavía no hay pieza: la caja sola, punteada como una duda. */
