@@ -4,6 +4,7 @@ import { useGSAP } from "@gsap/react";
 import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 import { useRef } from "react";
+import { pageTransitionDelay } from "@/lib/motion/page-transition";
 import { revealElapsedMs } from "@/lib/motion/reveal";
 import { seenEntrances } from "@/lib/motion/seen";
 import {
@@ -107,7 +108,8 @@ export function AnimatedEntryGrid({
           });
         });
 
-        if (!late && inView.length > 0) enter(inView, FIRST_ENTER_DELAY);
+        if (!late && inView.length > 0)
+          enter(inView, FIRST_ENTER_DELAY + pageTransitionDelay());
         if (below.length > 0) {
           ScrollTrigger.batch(below, {
             start: "top 90%",
@@ -139,19 +141,21 @@ function partsOf(card: Element) {
     frame: card.querySelectorAll("[data-reveal=photo]"),
     image: card.querySelectorAll("[data-reveal=photo] img"),
     text: card.querySelectorAll("[data-reveal=text]"),
+    vision: card.querySelectorAll("[data-reveal=vision]"),
   };
 }
 
 function hide(card: Element) {
-  const { frame, image, text } = partsOf(card);
+  const { frame, image, text, vision } = partsOf(card);
   gsap.set(frame, { clipPath: "inset(0% 100% 0% 0%)" });
   // Una portada tipográfica no tiene imagen: GSAP avisa si no le llega nada.
   if (image.length > 0) gsap.set(image, { scale: PHOTO_ZOOM });
   gsap.set(text, { opacity: 0, y: ENTER_OFFSET });
+  if (vision.length > 0) gsap.set(vision, { opacity: 0 });
 }
 
 function reveal(card: Element) {
-  const { frame, image, text } = partsOf(card);
+  const { frame, image, text, vision } = partsOf(card);
   const tl = gsap.timeline();
   tl.to(frame, {
     clipPath: "inset(0% 0% 0% 0%)",
@@ -187,6 +191,15 @@ function reveal(card: Element) {
     },
     DURATION.long / 3,
   );
+  // La máquina mira la foto recién cuando está entera, a saltos.
+  if (vision.length > 0) {
+    tl.to(vision, {
+      opacity: 1,
+      duration: 0.24,
+      ease: "steps(3)",
+      clearProps: "opacity",
+    });
+  }
   for (const counter of countersOf(card)) tl.add(countUp(counter), 0);
   return tl;
 }

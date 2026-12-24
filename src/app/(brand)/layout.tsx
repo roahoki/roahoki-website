@@ -1,10 +1,12 @@
 import type { Metadata, Viewport } from "next";
+import { GridPhase } from "@/components/notebook/grid-phase";
 import { palette } from "@/lib/brand/palette";
 import { bricolage } from "@/lib/fonts";
 import { siteUrl } from "@/lib/site";
 import "../globals.css";
 import "@/components/notebook/notebook.css";
 import "@/components/motion/transitions.css";
+import "@/components/vision/vision.css";
 import "@/components/home/home.css";
 import "@/components/logbook/logbook.css";
 import "@/components/experiments/experiments.css";
@@ -54,6 +56,7 @@ export default function BrandRootLayout({
     >
       <body className="notebook flex min-h-screen flex-col font-brand antialiased selection:bg-leaf selection:text-paper">
         {children}
+        <GridPhase />
       </body>
     </html>
   );

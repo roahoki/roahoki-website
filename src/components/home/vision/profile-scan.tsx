@@ -3,16 +3,16 @@
 import gsap from "gsap";
 import Image from "next/image";
 import { useEffect, useRef } from "react";
-import { MOTION_OK } from "@/lib/motion/tokens";
 import {
   type Box,
   formatConfidence,
   jitter,
   machineBoxPath,
   seeded,
-} from "./detection";
-import { runMachine } from "./machine";
-import { placeTag, Tag, unitsPerPx } from "./tag";
+} from "@/components/vision/detection";
+import { runMachine } from "@/components/vision/machine";
+import { placeTag, Tag, unitsPerPx } from "@/components/vision/tag";
+import { MOTION_OK } from "@/lib/motion/tokens";
 
 /** El recorte de la foto (sin fondo), en px. Todo lo de abajo va en estas unidades. */
 const PHOTO = { width: 1183, height: 1191 };
@@ -37,7 +37,9 @@ const DETECTIONS: Detection[] = [
   {
     label: "joaquín",
     confidence: 0.93,
-    box: { x: 712, y: 292, w: 242, h: 266 },
+    // La cabeza entera, con el pelo adentro: una caja a la altura de la frente
+    // lo tapaba con la etiqueta.
+    box: { x: 684, y: 160, w: 324, h: 412 },
   },
   {
     label: "mano · saludo",

@@ -3,6 +3,7 @@ import Link from "next/link";
 import type { CSSProperties } from "react";
 import { AnimatedEntryGrid } from "@/components/animated-entry-grid";
 import { SharedElement } from "@/components/motion/shared-element";
+import { PhotoVision } from "@/components/vision/photo-vision";
 import type { LogbookEntry } from "@/db/schema";
 import { formatEntryDateShort } from "@/lib/logbook/format";
 import { coverRatio, type ImageSize } from "@/lib/logbook/image-size";
@@ -159,21 +160,24 @@ function Photo({
         </span>
       )}
       {entry.coverImageUrl ? (
-        <SharedElement name={notePhotoName(entry.slug)} kind="photo">
-          <div className="lb-frame" data-reveal="photo">
-            <Image
-              src={entry.coverImageUrl}
-              alt=""
-              fill
-              sizes={sizes}
-              className="object-cover"
-              style={{
-                objectPosition: `${entry.coverCropX * 100}% ${entry.coverCropY * 100}%`,
-              }}
-              {...(latest && { loading: "eager", fetchPriority: "high" })}
-            />
-          </div>
-        </SharedElement>
+        <>
+          <SharedElement name={notePhotoName(entry.slug)} kind="photo">
+            <div className="lb-frame" data-reveal="photo">
+              <Image
+                src={entry.coverImageUrl}
+                alt=""
+                fill
+                sizes={sizes}
+                className="object-cover"
+                style={{
+                  objectPosition: `${entry.coverCropX * 100}% ${entry.coverCropY * 100}%`,
+                }}
+                {...(latest && { loading: "eager", fetchPriority: "high" })}
+              />
+            </div>
+          </SharedElement>
+          <PhotoVision label={entry.tags[0] ?? "foto"} seed={entry.number} />
+        </>
       ) : (
         <div
           className="lb-frame lb-frame-empty"
