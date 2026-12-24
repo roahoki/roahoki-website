@@ -18,8 +18,15 @@ function toWord(d: string) {
   );
 }
 
-/** La cabeza de roki ya en el espacio de la palabra: el destino del morph. */
-export const HEAD_IN_WORD = toWord(MARK_PATHS[0]);
+/** La cabeza sin el hombro derecho: la primera parte de su trazo, la curva. */
+const HEAD_CURVE = MARK_PATHS[0].split("L")[0];
+
+/**
+ * La silueta de la cabeza, cerrada, en el espacio de la palabra: el destino del
+ * morph. Cerrada porque la masa también lo es: así va de mancha a mancha y el
+ * cambio a trazo es un fundido aparte.
+ */
+export const HEAD_SILHOUETTE_IN_WORD = toWord(`${HEAD_CURVE}Z`);
 
 /** El trazo de roki en el espacio de la palabra (14 unidades del dibujo). */
 export const ROKI_STROKE_IN_WORD = 14 * s;
@@ -32,7 +39,7 @@ const viewBox = `${WORD_VIEWBOX.x} ${WORD_VIEWBOX.y} ${WORD_VIEWBOX.width} ${WOR
  * movimiento reducido queda escondida.
  */
 export function HeroIntro() {
-  const [, shoulder, eye] = MARK_PATHS;
+  const [head, shoulder, eye] = MARK_PATHS;
   const box = MARK_VIEWBOX;
   return (
     <svg
@@ -92,7 +99,7 @@ export function HeroIntro() {
         </g>
         {/*
         La masa en que se funden las letras amontonadas; de ella sale roki:
-        se transforma en su cabeza y se vacía en trazo.
+        toma la silueta de su cabeza y se desvanece sobre el trazo.
       */}
         <path
           data-part="morph"
@@ -105,7 +112,8 @@ export function HeroIntro() {
           strokeLinejoin="round"
         />
       </g>
-      {/* El resto de roki, que se dibuja cuando la R ya es su cabeza. */}
+      {/* roki en trazo. La cabeza aparece tapada por la silueta y queda a la
+          vista cuando la mancha se desvanece. */}
       <g
         transform={`translate(${ox} ${oy}) scale(${s})`}
         fill="none"
@@ -114,6 +122,7 @@ export function HeroIntro() {
         strokeLinecap="round"
         strokeLinejoin="round"
       >
+        <path data-part="intro-head" d={head} data-curve={HEAD_CURVE} />
         <path data-part="intro-shoulder" d={shoulder} />
         <path data-part="intro-eye" d={eye} />
         {/* La caja del dibujo: con ella se mide desde dónde vuela roki. */}
