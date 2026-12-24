@@ -17,14 +17,15 @@
   letter-spacing: -0.035em;
 }
 
-/* La misma línea de texto que el inicio y el logbook. */
+/* Tres por fila: siempre más chicas que la destacada, que ocupa la fila
+   entera. */
 .ex-list {
-  --visual: calc(
-    round(nearest, calc((100% + var(--g)) * 7 / 12), var(--cell)) -
+  --third: calc(
+    round(nearest, calc((100% + var(--g)) / 3), var(--cell)) -
     var(--g)
   );
   display: grid;
-  grid-template-columns: var(--visual) minmax(0, 1fr);
+  grid-template-columns: var(--third) var(--third) minmax(0, 1fr);
   align-items: start;
   column-gap: var(--g);
   row-gap: calc(var(--cell) * 3);
@@ -34,9 +35,15 @@
   grid-column: 1 / -1;
 }
 
+/* La misma línea de texto que el inicio y el logbook. */
 .ex-featured .ex-piece {
   display: grid;
-  grid-template-columns: var(--visual) minmax(0, 1fr);
+  grid-template-columns:
+    calc(
+      round(nearest, calc((100% + var(--g)) * 7 / 12), var(--cell)) -
+      var(--g)
+    )
+    minmax(0, 1fr);
   column-gap: var(--g);
   align-items: start;
 }

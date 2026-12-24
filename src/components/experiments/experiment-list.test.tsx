@@ -15,10 +15,19 @@ function piece(slug: string, overrides: Partial<Experiment> = {}): Experiment {
 }
 
 describe("ExperimentList", () => {
-  it("destaca la primera y marca los lugares vacíos fuera del árbol accesible", () => {
-    const { container } = render(<ExperimentList experiments={[piece("a")]} />);
+  it("destaca solo la primera", () => {
+    const { container } = render(
+      <ExperimentList experiments={[piece("a"), piece("b")]} />,
+    );
 
-    expect(container.querySelectorAll(".ex-featured")).toHaveLength(1);
+    const featured = container.querySelectorAll(".ex-featured");
+    expect(featured).toHaveLength(1);
+    expect(featured[0]).toHaveTextContent("Pieza a");
+  });
+
+  it("marca los lugares vacíos fuera del árbol accesible", () => {
+    render(<ExperimentList experiments={[piece("a")]} />);
+
     expect(screen.getAllByRole("listitem")).toHaveLength(1);
     expect(screen.getByText("02 · sin detectar")).toBeInTheDocument();
     expect(screen.getByText("03 · sin detectar")).toBeInTheDocument();

@@ -24,7 +24,7 @@ export const EXPERIMENTS: readonly Experiment[] = [
       src: "/experimentos/soy-un-fatalista.webp",
       width: 1440,
       height: 960,
-      alt: "La palabra DOWN enorme sobre una sala blanca, detrás de un vidrio trizado.",
+      alt: "Una persona con el brazo tatuado en alto en una sala blanca, detrás de un vidrio trizado, con la palabra DOWN enorme encima.",
     },
   },
 ];

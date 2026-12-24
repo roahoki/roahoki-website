@@ -8,13 +8,13 @@ import "@/components/logbook/logbook.css";
 import "@/components/experiments/experiments.css";
 
 /**
- * Layout raíz de las páginas con la marca nueva: el listado del logbook
- * (`/logbook`) y cada entrada en `/logbook/[slug]`. Bricolage sobre la
+ * Layout raíz de las páginas interiores: `/experimentos`, el listado del
+ * logbook (`/logbook`) y cada entrada en `/logbook/[slug]`. Bricolage sobre la
  * cuadrícula de cuaderno del inicio y el footer de roahoki. El header lo pone
  * cada página, porque cambia según la sección en la que se está.
  *
  * No hay `src/app/layout.tsx`: cada raíz del árbol trae el suyo, igual que
- * `(site)` y `admin`. Es un route group para que `/logbook` y `/logbook/[slug]`
+ * `(site)` y `admin`. Es un route group para que las tres
  * compartan layout sin que `brand` aparezca en la URL.
  *
  * Va solo en claro (brand book §5.3: la página es papel y el texto es tinta),
@@ -42,7 +42,7 @@ export const metadata: Metadata = {
   title: "roahoki",
 };
 
-export default function LogbookRootLayout({
+export default function BrandRootLayout({
   children,
 }: {
   children: React.ReactNode;
