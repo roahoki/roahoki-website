@@ -4,6 +4,7 @@ import { useGSAP } from "@gsap/react";
 import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 import { useRef } from "react";
+import { revealElapsedMs } from "@/lib/motion/reveal";
 import { seenEntrances } from "@/lib/motion/seen";
 import {
   DURATION,
@@ -19,23 +20,30 @@ gsap.registerPlugin(useGSAP, ScrollTrigger);
 /** Desfase entre tarjetas: más que entre letras, porque cada una es más grande. */
 const CARD_STAGGER = STAGGER * 2;
 
-/** Las tarjetas esperan un poco: primero se ve el título y después entran. */
-const FIRST_ENTER_DELAY = 0.2;
+/** Un respiro para que el título se vea primero, sin dejar la página vacía. */
+const FIRST_ENTER_DELAY = 0.05;
 
 /** La entrada del listado, en `seenEntrances`. */
 const ENTRANCE = "logbook";
 
+/** Cuánto más grande parte la foto dentro de su marco. */
+const PHOTO_ZOOM = 1.12;
+
+/** Cuánto se espera a que cargue una foto antes de destaparla igual, en s. */
+const PHOTO_WAIT = 0.8;
+
 /**
- * La grilla del listado del logbook. Las tarjetas que se ven al cargar entran escalonadas;
- * las de más abajo, a medida que el scroll llega a ellas. En las portadas
- * tipográficas el número cuenta desde cero mientras la tarjeta sube.
+ * La grilla del listado del logbook. Cada foto se destapa de izquierda a
+ * derecha detrás de una máscara (mask reveal), el mismo gesto con que se escribe
+ * "roahoki" en la entrada del inicio, y su texto sube después. Las que se ven
+ * entran escalonadas; las de más abajo, a medida que el scroll llega a ellas. En
+ * las portadas tipográficas el número cuenta desde cero.
  *
  * Recibe los `<li data-motion="card">` ya renderizados en el servidor: solo la
  * lista baja al cliente, las tarjetas siguen siendo Server Components.
  *
- * Con movimiento reducido o sin JS, las tarjetas están quietas y enteras. Al
- * volver al listado navegando, las que se ven no repiten la entrada (ver
- * `REVEAL_DEADLINE_MS`).
+ * Se ve una sola vez por carga (`seenEntrances`): al volver de una nota todo
+ * está en su lugar. Con movimiento reducido o sin JS, también.
  */
 export function AnimatedEntryGrid({
   className,
@@ -70,7 +78,10 @@ export function AnimatedEntryGrid({
         // y la segunda la daría por vista.
         gsap.delayedCall(0, () => seenEntrances.add(ENTRANCE));
 
-        const late = performance.now() > REVEAL_DEADLINE_MS;
+        // Desde que el listado entró al DOM y no desde que cargó la página:
+        // también se destapa al llegar navegando desde el inicio.
+        const late =
+          cards.length > 0 && revealElapsedMs(cards[0]) > REVEAL_DEADLINE_MS;
         const inView = cards.filter(
           (card) => card.getBoundingClientRect().top < window.innerHeight,
         );
@@ -80,22 +91,19 @@ export function AnimatedEntryGrid({
         const animated = late ? below : cards;
 
         const counters = animated.flatMap(countersOf);
-        gsap.set(animated, { opacity: 0, y: ENTER_OFFSET });
+        for (const card of animated) hide(card);
         for (const counter of counters) setCount(counter, 0);
 
         const enter = contextSafe((batch: Element[], delay = 0) => {
-          const tl = gsap.timeline({ delay });
-          tl.to(batch, {
-            opacity: 1,
-            y: 0,
-            duration: DURATION.base,
-            ease: EASE.enter,
-            stagger: CARD_STAGGER,
-          });
           batch.forEach((card, i) => {
-            for (const counter of countersOf(card)) {
-              tl.add(countUp(counter), i * CARD_STAGGER);
-            }
+            const tl = reveal(card).delay(delay + i * CARD_STAGGER);
+            const image = card.querySelector("img");
+            if (!image || image.complete) return;
+            // Destapar una foto que no ha llegado es destapar un hueco.
+            tl.pause();
+            const play = () => tl.play();
+            image.addEventListener("load", play, { once: true });
+            gsap.delayedCall(PHOTO_WAIT, play);
           });
         });
 
@@ -123,6 +131,64 @@ export function AnimatedEntryGrid({
       {children}
     </ul>
   );
+}
+
+/** La foto, su imagen y los textos de una tarjeta. */
+function partsOf(card: Element) {
+  return {
+    frame: card.querySelectorAll("[data-reveal=photo]"),
+    image: card.querySelectorAll("[data-reveal=photo] img"),
+    text: card.querySelectorAll("[data-reveal=text]"),
+  };
+}
+
+function hide(card: Element) {
+  const { frame, image, text } = partsOf(card);
+  gsap.set(frame, { clipPath: "inset(0% 100% 0% 0%)" });
+  // Una portada tipográfica no tiene imagen: GSAP avisa si no le llega nada.
+  if (image.length > 0) gsap.set(image, { scale: PHOTO_ZOOM });
+  gsap.set(text, { opacity: 0, y: ENTER_OFFSET });
+}
+
+function reveal(card: Element) {
+  const { frame, image, text } = partsOf(card);
+  const tl = gsap.timeline();
+  tl.to(frame, {
+    clipPath: "inset(0% 0% 0% 0%)",
+    duration: DURATION.long,
+    ease: EASE.stroke,
+    // Sin máscara al terminar: también recortaría la caja del foco y la del
+    // mouse, que van por fuera de la foto.
+    clearProps: "clipPath",
+  });
+  // La foto se asienta mientras se destapa: parece una ventana que se abre
+  // sobre ella y no un borde que pasa por encima.
+  if (image.length > 0) {
+    tl.to(
+      image,
+      {
+        scale: 1,
+        duration: DURATION.long,
+        ease: EASE.enter,
+        clearProps: "transform",
+      },
+      0,
+    );
+  }
+  tl.to(
+    text,
+    {
+      opacity: 1,
+      y: 0,
+      duration: DURATION.base,
+      ease: EASE.enter,
+      stagger: STAGGER,
+      clearProps: "transform,opacity",
+    },
+    DURATION.long / 3,
+  );
+  for (const counter of countersOf(card)) tl.add(countUp(counter), 0);
+  return tl;
 }
 
 function countersOf(card: Element) {
