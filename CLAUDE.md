@@ -232,11 +232,12 @@ títulos, commits ni documentación. Se usan dos puntos, comas o paréntesis.
 - **Cada raíz del árbol trae su propio layout.** No hay `src/app/layout.tsx`
   porque cada raíz resuelve su tema por su cuenta:
   - `(home)`: el inicio (`/`), con sus tres colores y su cuadrícula de
-    cuaderno en `src/components/home/home.css`.
-  - `(brand)`: el logbook (`/logbook` y `/logbook/[slug]`), con la marca y
-    solo en claro (sin `next-themes`).
-  - `admin`: el panel, igual que `(brand)`: se ve como el sitio porque se
-    escribe sobre el mismo papel en que se lee.
+    cuaderno (`src/components/notebook/notebook.css`); lo propio del hero está
+    en `src/components/home/home.css`.
+  - `(brand)`: el logbook (`/logbook` y `/logbook/[slug]`), sobre la misma
+    cuadrícula que el inicio y solo en claro (sin `next-themes`).
+  - `admin`: el panel, solo en claro y sobre el mismo papel en que se lee, sin
+    la cuadrícula.
   - `(site)`: las páginas anteriores (`/experience`, `/projects`, `/teaching`),
     sin links y con el tema del visitante, hasta que el cine las reemplace.
   - `stats` y `cumple`: lo suyo.

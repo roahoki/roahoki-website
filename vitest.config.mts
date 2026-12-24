@@ -4,7 +4,12 @@ import { defineConfig } from "vitest/config";
 export default defineConfig({
   plugins: [react()],
   // Resuelve el alias `@/*` leyendo tsconfig.json, igual que Next.
-  resolve: { tsconfigPaths: true },
+  resolve: {
+    tsconfigPaths: true,
+    // `server-only` lo resuelve Next por dentro y no está instalado: en los
+    // tests se apunta a su versión vacía.
+    alias: { "server-only": "next/dist/compiled/server-only/empty.js" },
+  },
   test: {
     globals: true,
     // happy-dom en vez de jsdom: jsdom 30 arrastra un `undici` que exige una

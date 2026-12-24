@@ -1,14 +1,16 @@
 import type { Metadata, Viewport } from "next";
 import { SiteFooter } from "@/components/site-footer";
-import { SiteHeader } from "@/components/site-header";
 import { palette } from "@/lib/brand/palette";
 import { bricolage } from "@/lib/fonts";
 import "../globals.css";
+import "@/components/notebook/notebook.css";
+import "@/components/logbook/logbook.css";
 
 /**
  * Layout raíz de las páginas con la marca nueva: el listado del logbook
- * (`/logbook`) y cada entrada en `/logbook/[slug]`. Bricolage, papel y tinta, header y footer
- * de roahoki.
+ * (`/logbook`) y cada entrada en `/logbook/[slug]`. Bricolage sobre la
+ * cuadrícula de cuaderno del inicio y el footer de roahoki. El header lo pone
+ * cada página, porque cambia según la sección en la que se está.
  *
  * No hay `src/app/layout.tsx`: cada raíz del árbol trae el suyo, igual que
  * `(site)` y `admin`. Es un route group para que `/logbook` y `/logbook/[slug]`
@@ -46,8 +48,7 @@ export default function LogbookRootLayout({
 }) {
   return (
     <html lang="es" className={bricolage.variable}>
-      <body className="flex min-h-screen flex-col bg-paper font-brand text-ink antialiased selection:bg-leaf selection:text-paper">
-        <SiteHeader />
+      <body className="notebook flex min-h-screen flex-col font-brand antialiased selection:bg-leaf selection:text-paper">
         <div className="flex-1">{children}</div>
         <SiteFooter />
       </body>
