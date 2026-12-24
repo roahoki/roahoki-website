@@ -28,7 +28,7 @@ export const EXPERIMENTS: readonly Experiment[] = [
       src: "/experimentos/la-ventanita.webp",
       width: 1440,
       height: 960,
-      alt: "Un helado de chirimoya alegre en barquillo sobre fondo azul, con el logo de La Ventanita encima.",
+      alt: "Un vaso de helado de chirimoya alegre volcado sobre su barquillo, en fondo azul, con el logo de La Ventanita encima.",
     },
     detections: [
       {
