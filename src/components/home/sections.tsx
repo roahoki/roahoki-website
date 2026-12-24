@@ -21,19 +21,11 @@ function About() {
       <ProfileScan />
       <div className="hm-about-text">
         <h2>Detrás de roki</h2>
-        {/* El texto que escribió Joaquín (2026-12-20). */}
-        <div className="hm-intro">
-          <p className="hm-intro-text">
-            Estoy yo! Joaquín :) me gusta crear software, probar conceptos
-            nuevos y enseñar lo que aprendo.
-          </p>
-          <p className="hm-intro-text">Todo lo que sale de eso termina aquí.</p>
-          {/* La trayectoria son estos tres datos y nada más: Joaquín no quiere
-              listas ni que se hable de las clases (2026-12-23). */}
-          <p className="hm-intro-text">
-            Hoy trabajo en Buk, antes estuve en Atipicus y estudié en la PUC.
-          </p>
-        </div>
+        {/* El texto que escribió Joaquín (2026-12-24), sin nada más por ahora. */}
+        <p className="hm-intro-text">
+          Está Joaquín, un ingeniero de software al que le gusta probar cosas
+          nuevas, compartir lo que hace y enseñar lo que aprende :)
+        </p>
       </div>
     </section>
   );
