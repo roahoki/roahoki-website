@@ -44,12 +44,20 @@ describe("ExperimentList", () => {
     expect(screen.queryByText(/sin detectar/)).not.toBeInTheDocument();
   });
 
-  it("una pieza en obra no lleva link y avisa", () => {
+  it("numera desde la más vieja, para que sumar una no mueva las otras", () => {
+    render(<ExperimentList experiments={[piece("b"), piece("a")]} />);
+
+    const [newest, oldest] = screen.getAllByRole("listitem");
+    expect(newest).toHaveTextContent("pieza 02");
+    expect(oldest).toHaveTextContent("pieza 01");
+    expect(screen.getByText("03 · sin detectar")).toBeInTheDocument();
+  });
+
+  it("una pieza en obra no lleva link y lo dice", () => {
     render(<ExperimentList experiments={[piece("a")]} />);
 
     expect(screen.queryByRole("link")).not.toBeInTheDocument();
     expect(screen.getByText("2026 · en obra")).toBeInTheDocument();
-    expect(screen.getByText("trabajandoki para usted")).toBeInTheDocument();
   });
 
   it("una pieza terminada enlaza a su página, sin aviso", () => {
@@ -59,6 +67,6 @@ describe("ExperimentList", () => {
       "href",
       "/a",
     );
-    expect(screen.queryByText(/en obra|trabajandoki/)).not.toBeInTheDocument();
+    expect(screen.queryByText(/en obra/)).not.toBeInTheDocument();
   });
 });
