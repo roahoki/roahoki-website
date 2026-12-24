@@ -16,9 +16,9 @@ const count = new Intl.NumberFormat("es-CL");
 
 /**
  * "Vota por tu favorito", como el afiche de cuatro cuadrantes que tienen en
- * la ventana. Los votos de los demás están inventados para que se entienda
- * que es una votación de verdad: al votar se suma el tuyo y aparecen los
- * resultados. En esta maqueta el voto queda guardado en el celular.
+ * la ventana. Los votos de los demás están inventados, y la página lo dice al
+ * lado del número: al votar se suma el tuyo y aparecen los resultados. En esta
+ * maqueta el voto queda guardado en el celular.
  */
 export function Vote() {
   const [choice, setChoice] = useState<string | null>(null);
@@ -69,7 +69,7 @@ export function Vote() {
   return (
     <div ref={root}>
       <p className="lv-mono lv-vote__count">
-        <span>{count.format(total)} votos</span>
+        <span>{count.format(total)} votos de ejemplo</span>
         <span>{vote.closes}</span>
       </p>
       <ul className="lv-vote__grid">

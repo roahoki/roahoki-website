@@ -83,7 +83,9 @@ describe("LaVentanita", () => {
     // Al votar se suma el voto a los inventados y aparecen los resultados.
     const total = vote.options.reduce((sum, o) => sum + o.votes, 0) + 1;
     expect(
-      screen.getByText(`${new Intl.NumberFormat("es-CL").format(total)} votos`),
+      screen.getByText(
+        `${new Intl.NumberFormat("es-CL").format(total)} votos de ejemplo`,
+      ),
     ).toBeInTheDocument();
     expect(screen.getByText("va ganando")).toBeInTheDocument();
   });
