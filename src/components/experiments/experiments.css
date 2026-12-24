@@ -49,8 +49,11 @@
 
 .ex-photo img {
   width: 100%;
-  height: round(nearest, calc(100cqw * 2 / 3), var(--cell));
+  /* Hacia abajo: lo que sobra se recorta arriba y nunca a los lados, donde
+     una pieza puede tener texto. */
+  height: round(down, calc(100cqw * 2 / 3), var(--cell));
   object-fit: cover;
+  object-position: bottom;
 }
 
 /* La etiqueta de la máquina, pegada a la esquina de su caja. */
