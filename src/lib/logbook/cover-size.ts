@@ -45,7 +45,9 @@ async function readHead(url: string): Promise<Uint8Array> {
 
 // Con `unstable_cache` y no con el caché de `fetch`, que no guarda las
 // respuestas parciales (206). Cada subida tiene una URL nueva, así que el
-// tamaño de una URL no cambia. Un fallo lanza y por eso no queda guardado.
+// tamaño de una URL no cambia. Guardar una nota revalida `/logbook` y vence
+// también estas entradas: ahí se vuelven a leer, y con pocas notas no pesa. Un
+// fallo lanza y por eso no queda guardado.
 const readCachedSize = unstable_cache(
   async (url: string): Promise<ImageSize> => {
     const size = parseImageSize(await readHead(url));
@@ -61,7 +63,9 @@ export async function getCoverSize(url: string): Promise<ImageSize | null> {
   if (!isAllowed(url)) return null;
   try {
     return await readCachedSize(url);
-  } catch {
+  } catch (error) {
+    // La foto se ve igual, en 4:3: sin este aviso nadie sabría por qué.
+    console.warn(`Portada sin tamaño: ${url}`, error);
     return null;
   }
 }
