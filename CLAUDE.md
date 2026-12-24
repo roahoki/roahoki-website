@@ -52,7 +52,8 @@ Este archivo son **las reglas**. El *por qué* vive en `project-guide/`:
   la query o la migración van en una PR de núcleo primero.
 
 El inicio (`/`) salió del laboratorio de paleta: roki observado por una
-máquina. Vive en el núcleo (`src/app/(home)` y `src/components/home/`).
+máquina. Vive en el núcleo (`src/app/(brand)/page.tsx` y
+`src/components/home/`).
 
 ## Flujo de trabajo
 
@@ -231,12 +232,11 @@ títulos, commits ni documentación. Se usan dos puntos, comas o paréntesis.
   literales (`/projects`, `/cine`). No se reintroduce i18n.
 - **Cada raíz del árbol trae su propio layout.** No hay `src/app/layout.tsx`
   porque cada raíz resuelve su tema por su cuenta:
-  - `(home)`: el inicio (`/`), con sus tres colores y su cuadrícula de
-    cuaderno (`src/components/notebook/notebook.css`); lo propio del hero está
-    en `src/components/home/home.css`.
-  - `(brand)`: `/experimentos` y el logbook (`/logbook` y `/logbook/[slug]`),
-    sobre la misma cuadrícula que el inicio y solo en claro (sin
-    `next-themes`).
+  - `(brand)`: el inicio (`/`), `/experimentos` y el logbook (`/logbook` y
+    `/logbook/[slug]`), con tres colores sobre una cuadrícula de cuaderno
+    (`src/components/notebook/notebook.css`) y solo en claro (sin
+    `next-themes`). Comparten raíz para que navegar entre ellas no recargue la
+    página. El footer está en `(brand)/(inner)`, que es todo menos el inicio.
   - `admin`: el panel, solo en claro y sobre el mismo papel en que se lee, sin
     la cuadrícula.
   - `(site)`: las páginas anteriores (`/experience`, `/projects`, `/teaching`),

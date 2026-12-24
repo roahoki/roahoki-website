@@ -1,21 +1,23 @@
 import type { Metadata, Viewport } from "next";
-import { SiteFooter } from "@/components/site-footer";
 import { palette } from "@/lib/brand/palette";
 import { bricolage } from "@/lib/fonts";
+import { siteUrl } from "@/lib/site";
 import "../globals.css";
 import "@/components/notebook/notebook.css";
+import "@/components/home/home.css";
 import "@/components/logbook/logbook.css";
 import "@/components/experiments/experiments.css";
 
 /**
- * Layout raíz de las páginas interiores: `/experimentos`, el listado del
- * logbook (`/logbook`) y cada entrada en `/logbook/[slug]`. Bricolage sobre la
- * cuadrícula de cuaderno del inicio y el footer de roahoki. El header lo pone
- * cada página, porque cambia según la sección en la que se está.
+ * Layout raíz del sitio público: el inicio (`/`), `/experimentos` y el logbook
+ * (`/logbook` y `/logbook/[slug]`). Bricolage sobre la cuadrícula de cuaderno.
+ *
+ * Comparten raíz para que navegar entre ellas no recargue la página: entre dos
+ * layouts raíz distintos Next hace una carga completa, y ahí no hay transición
+ * que valga.
  *
  * No hay `src/app/layout.tsx`: cada raíz del árbol trae el suyo, igual que
- * `(site)` y `admin`. Es un route group para que las tres
- * compartan layout sin que `brand` aparezca en la URL.
+ * `(site)` y `admin`.
  *
  * Va solo en claro (brand book §5.3: la página es papel y el texto es tinta),
  * así que no usa `Providers`: sin tema que alternar, `next-themes` sobra.
@@ -31,14 +33,8 @@ export const viewport: Viewport = {
 };
 
 export const metadata: Metadata = {
-  // Base para resolver las URLs relativas de Open Graph. Sin esto Next cae a
-  // localhost en desarrollo y la preview del link apunta a un host inexistente.
-  //
-  // TODO: la PR #19 (`chore/metadata-base`) mueve el dominio a `@/lib/site`.
-  // Cuando se mergee, importar `siteUrl` de ahí en vez de repetirlo. Va con
-  // `www` porque el apex responde 308 hacia él y los scrapers de Instagram y
-  // WhatsApp no siempre siguen el redirect.
-  metadataBase: new URL("https://www.roahoki.com"),
+  // Base para resolver las URLs relativas de Open Graph.
+  metadataBase: siteUrl,
   title: "roahoki",
 };
 
@@ -48,10 +44,15 @@ export default function BrandRootLayout({
   children: React.ReactNode;
 }) {
   return (
-    <html lang="es" className={bricolage.variable}>
+    // `data-scroll-behavior`: el scroll suave es para las anclas; al cambiar de
+    // página Next lo apaga, o la nueva se vería subir desde donde estaba.
+    <html
+      lang="es"
+      className={bricolage.variable}
+      data-scroll-behavior="smooth"
+    >
       <body className="notebook flex min-h-screen flex-col font-brand antialiased selection:bg-leaf selection:text-paper">
-        <div className="flex-1">{children}</div>
-        <SiteFooter />
+        {children}
       </body>
     </html>
   );

@@ -8,7 +8,7 @@ import { listPublishedEntries } from "@/lib/logbook/queries";
 
 /**
  * El listado del logbook, en `/logbook`. Hasta el 2026-12-20 era el home; desde
- * entonces el home es roki (`src/app/(home)`) y el logbook es una de sus tres
+ * entonces el home es roki (`src/app/(brand)/page.tsx`) y el logbook es una de sus tres
  * puertas.
  *
  * ISR y no render dinámico: el contenido cambia cuando se publica una nota, no

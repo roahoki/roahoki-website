@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "next/link";
 import { useRef } from "react";
 import { useHeroMotion } from "./hero-motion";
 import { HandwrittenLogo, HeroIntro } from "./intro";
@@ -30,8 +31,8 @@ export function Hero() {
       </div>
       <div className="hero-copy">
         <nav className="hero-nav" aria-label="Secciones">
-          <a href="/experimentos">Experimentos</a>
-          <a href="/logbook">Logbook</a>
+          <Link href="/experimentos">Experimentos</Link>
+          <Link href="/logbook">Logbook</Link>
           <a href="#sobre-mi">Sobre mí</a>
         </nav>
       </div>
