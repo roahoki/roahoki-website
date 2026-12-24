@@ -13,7 +13,7 @@ import {
 } from "./detection";
 import {
   connect,
-  coverCrop,
+  coverPlacement,
   findCorners,
   type Point,
   toGray,
@@ -256,22 +256,13 @@ function cornersOf(
     const [x = 50, y = 50] = getComputedStyle(photo)
       .objectPosition.split(" ")
       .map(Number.parseFloat);
-    const crop = coverCrop(
+    const { width: w, height: h } = canvas;
+    const placed = coverPlacement(
       { width: photo.naturalWidth, height: photo.naturalHeight },
-      { width, height },
+      { width: w, height: h },
       { x: x / 100, y: y / 100 },
     );
-    context.drawImage(
-      photo,
-      crop.x,
-      crop.y,
-      crop.width,
-      crop.height,
-      0,
-      0,
-      canvas.width,
-      canvas.height,
-    );
+    context.drawImage(photo, placed.x, placed.y, placed.width, placed.height);
     const { data } = context.getImageData(0, 0, canvas.width, canvas.height);
     return findCorners(toGray(data), canvas.width, canvas.height, {
       count: Math.min(10, Math.max(5, Math.round(width / PX_PER_POINT))),
