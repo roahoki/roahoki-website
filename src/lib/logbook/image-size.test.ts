@@ -113,8 +113,58 @@ describe("parseImageSize", () => {
     expect(parseImageSize(jpeg)).toEqual(expected);
   });
 
+  /** Una caja ISOBMFF: largo, nombre y contenido. */
+  const box = (name: string, data: number[]) => [
+    ...be32(data.length + 8),
+    ...text(name),
+    ...data,
+  ];
+  const ispe = (width: number, height: number) =>
+    box("ispe", [...be32(0), ...be32(width), ...be32(height)]);
+  const avif = (...boxes: number[][]) =>
+    file(box("ftyp", [...text("avif"), ...be32(0)]), ...boxes);
+
+  it("lee AVIF con el tamaño de la foto entera y no el de un mosaico", () => {
+    const bytes = avif(ispe(512, 512), ispe(3000, 4000));
+
+    expect(parseImageSize(bytes)).toEqual({ width: 3000, height: 4000 });
+  });
+
+  it("gira un AVIF con un cuarto de vuelta e ignora lo que hay en los píxeles", () => {
+    const bytes = avif(
+      ispe(4000, 3000),
+      box("irot", [1]),
+      box("mdat", ispe(9000, 9000)),
+    );
+
+    expect(parseImageSize(bytes)).toEqual({ width: 3000, height: 4000 });
+  });
+
+  it("ignora una orientación EXIF que no existe", () => {
+    const jpeg = file([0xff, 0xd8], exif(9, true), frame(4000, 3000));
+
+    expect(parseImageSize(jpeg)).toEqual({ width: 4000, height: 3000 });
+  });
+
+  it("sigue leyendo si el EXIF apunta fuera del archivo", () => {
+    const broken = segment(0xe1, [
+      ...text("Exif"),
+      0,
+      0,
+      ...text("II"),
+      ...le16(42),
+      ...le32(0xffffff),
+    ]);
+
+    expect(
+      parseImageSize(file([0xff, 0xd8], broken, frame(4000, 3000))),
+    ).toEqual({ width: 4000, height: 3000 });
+  });
+
   it.each([
     ["vacío", file()],
+    ["un WebP cortado", webp("VP8 ", []).subarray(0, 20)],
+    ["un AVIF sin tamaño", avif()],
     ["otra cosa", file(text("<svg></svg>                    "))],
     ["un JPEG cortado antes del tamaño", file([0xff, 0xd8], exif(1, true))],
     ["un PNG cortado", file([0x89], text("PNG"))],

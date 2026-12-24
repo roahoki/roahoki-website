@@ -72,13 +72,14 @@
   outline: var(--cv-line) solid var(--p-accent);
 }
 
-/* El foco lo marca la caja del detector sobre la foto. */
+/* El foco lo marca la caja del detector sobre la foto, más gruesa que en
+   reposo: la última ya lleva la suya puesta y tiene que notarse el cambio. */
 .lb-link:focus-visible {
   outline: none;
 }
 
 .lb-link:focus-visible .lb-frame {
-  outline: var(--cv-line) solid var(--p-accent);
+  outline: 4px solid var(--p-accent);
 }
 
 @media (hover: hover) {
@@ -291,5 +292,13 @@
     --from: 8;
     --to: 14;
     --drop: 2;
+  }
+}
+
+/* La caja de la última ya está puesta: al pasar el mouse cambia el título. */
+@media (hover: hover) {
+  .lb-latest-link:hover .lb-latest-title {
+    text-decoration: underline 3px var(--p-accent);
+    text-underline-offset: 6px;
   }
 }

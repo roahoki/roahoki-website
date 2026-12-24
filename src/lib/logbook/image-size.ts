@@ -31,7 +31,36 @@ function readSize(bytes: Uint8Array, view: DataView): ImageSize | null {
     return readWebp(bytes, view);
   }
   if (bytes[0] === 0xff && bytes[1] === 0xd8) return readJpeg(bytes, view);
+  if (ascii(bytes, 4, 8) === "ftypavif") return readAvif(bytes, view);
   return null;
+}
+
+/**
+ * AVIF guarda los tamaños en cajas `ispe`. Puede haber varias (los mosaicos en
+ * que se parte una foto grande, la transparencia): la foto entera es la mayor.
+ * La caja `irot` dice cuántos cuartos de vuelta se gira al mostrarla.
+ */
+function readAvif(bytes: Uint8Array, view: DataView): ImageSize | null {
+  let size: ImageSize | null = null;
+  let rotated = false;
+
+  for (let at = 12; at + 5 <= bytes.length; at++) {
+    const box = ascii(bytes, at, 4);
+    // Desde acá vienen los píxeles, donde esas letras no significan nada.
+    if (box === "mdat") break;
+    // Después del nombre van 4 bytes de versión; después, ancho y alto.
+    if (box === "ispe" && at + 16 <= bytes.length) {
+      const width = view.getUint32(at + 8);
+      const height = view.getUint32(at + 12);
+      if (!size || width * height > size.width * size.height) {
+        size = { width, height };
+      }
+    } else if (box === "irot") {
+      rotated = bytes[at + 4] % 2 === 1;
+    }
+  }
+
+  return size && rotated ? { width: size.height, height: size.width } : size;
 }
 
 /** Las tres variantes de WebP guardan el tamaño en lugares distintos. */
@@ -90,7 +119,8 @@ function readJpeg(bytes: Uint8Array, view: DataView): ImageSize | null {
     const length = view.getUint16(at + 2);
     if (marker === 0xe1 && ascii(bytes, at + 4, 4) === "Exif") {
       // Del 5 al 8, la foto está girada un cuarto de vuelta.
-      rotated = exifOrientation(bytes, view, at + 10) >= 5;
+      const orientation = exifOrientation(bytes, view, at + 10);
+      rotated = orientation >= 5 && orientation <= 8;
     }
     at += 2 + length;
   }

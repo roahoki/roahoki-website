@@ -15,7 +15,10 @@ const stubFetch = (impl: () => Promise<Response>) => {
   return fetch;
 };
 
-afterEach(() => vi.unstubAllGlobals());
+afterEach(() => {
+  vi.unstubAllGlobals();
+  vi.restoreAllMocks();
+});
 
 describe("getCoverSize", () => {
   it("pide solo el comienzo del archivo y lee el tamaño", async () => {
@@ -53,7 +56,32 @@ describe("getCoverSize", () => {
     ["no es una imagen", async () => new Response("hola")],
   ])("devuelve null si %s", async (_, impl) => {
     stubFetch(impl);
+    const warn = vi.spyOn(console, "warn").mockImplementation(() => {});
 
     await expect(getCoverSize(URL_OK)).resolves.toBeNull();
+    expect(warn).toHaveBeenCalledWith(
+      expect.stringContaining(URL_OK),
+      expect.anything(),
+    );
+  });
+
+  it("deja de leer a los 256 KB si el servidor ignora Range", async () => {
+    const chunk = new Uint8Array(64 * 1024);
+    chunk.set(GIF);
+    let sent = 0;
+    const body = new ReadableStream<Uint8Array>({
+      pull(controller) {
+        sent += 1;
+        // Sin corte, este archivo no se acaba nunca.
+        controller.enqueue(chunk.slice());
+      },
+    });
+    stubFetch(async () => new Response(body));
+
+    await expect(getCoverSize(URL_OK)).resolves.toEqual({
+      width: 320,
+      height: 240,
+    });
+    expect(sent).toBeLessThanOrEqual(6);
   });
 });
