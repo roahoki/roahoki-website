@@ -481,6 +481,12 @@ body {
     max-width: none;
   }
 
+  /* Cada palabra se toca en toda su fila y no solo encima de las letras: con
+     una mano se llega igual desde cualquier lado (ley de Fitts). */
+  .hero-nav {
+    justify-items: stretch;
+  }
+
   .hero-intro {
     width: 78vw;
   }
