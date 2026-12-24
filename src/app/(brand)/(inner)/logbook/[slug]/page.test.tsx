@@ -34,6 +34,10 @@ vi.mock("@/lib/logbook/queries", () => ({
   listPublishedSlugs: async () => [],
 }));
 
+vi.mock("@/lib/logbook/cover-size", () => ({
+  getCoverSize: async () => ({ width: 1200, height: 800 }),
+}));
+
 vi.mock("next/navigation", () => ({
   notFound: () => {
     throw new Error("not found");
@@ -44,19 +48,15 @@ vi.mock("next/navigation", () => ({
 
 const params = Promise.resolve({ slug: "una-nota" });
 
-/**
- * La portada es de la tarjeta del home, no de la nota: lo que se ve arriba de
- * la nota es lo que se escribió en el cuerpo.
- */
 describe("página de la nota", () => {
-  it("no muestra la portada, solo las imágenes del cuerpo", async () => {
+  it("parte con la portada y conserva las imágenes del cuerpo", async () => {
     const { container } = render(await LogbookEntryPage({ params }));
     const sources = [...container.querySelectorAll("img")].map((img) =>
-      img.getAttribute("src"),
+      decodeURIComponent(img.getAttribute("src") ?? ""),
     );
 
-    expect(sources).toContain(BODY_IMAGE);
-    expect(sources).not.toContain(COVER);
+    expect(sources[0]).toContain(COVER);
+    expect(sources[1]).toBe(BODY_IMAGE);
   });
 
   // Al compartir el link, la vista previa es una tarjeta: ahí sí va.

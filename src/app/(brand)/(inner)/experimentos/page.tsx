@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { ExperimentList } from "@/components/experiments/experiment-list";
 import { NotebookHeader } from "@/components/notebook/notebook-header";
+import { SectionWord } from "@/components/notebook/section-word";
 import { EXPERIMENTS } from "@/lib/experiments";
 
 export const metadata: Metadata = {
@@ -15,7 +16,9 @@ export default function ExperimentsPage() {
     <>
       <NotebookHeader current="/experimentos" />
       <main className="ex">
-        <h1>Experimentos</h1>
+        <h1>
+          <SectionWord href="/experimentos">Experimentos</SectionWord>
+        </h1>
         <ExperimentList experiments={EXPERIMENTS} />
       </main>
     </>

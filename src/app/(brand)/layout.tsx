@@ -4,6 +4,7 @@ import { bricolage } from "@/lib/fonts";
 import { siteUrl } from "@/lib/site";
 import "../globals.css";
 import "@/components/notebook/notebook.css";
+import "@/components/motion/transitions.css";
 import "@/components/home/home.css";
 import "@/components/logbook/logbook.css";
 import "@/components/experiments/experiments.css";

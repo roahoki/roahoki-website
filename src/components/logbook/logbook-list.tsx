@@ -2,9 +2,11 @@ import Image from "next/image";
 import Link from "next/link";
 import type { CSSProperties } from "react";
 import { AnimatedEntryGrid } from "@/components/animated-entry-grid";
+import { SharedElement } from "@/components/motion/shared-element";
 import type { LogbookEntry } from "@/db/schema";
 import { formatEntryDateShort } from "@/lib/logbook/format";
 import { coverRatio, type ImageSize } from "@/lib/logbook/image-size";
+import { notePhotoName } from "@/lib/motion/shared-names";
 
 export type LogbookListItem = {
   entry: LogbookEntry;
@@ -145,19 +147,21 @@ function Photo({
         </span>
       )}
       {entry.coverImageUrl ? (
-        <div className="lb-frame">
-          <Image
-            src={entry.coverImageUrl}
-            alt=""
-            fill
-            sizes={sizes}
-            className="object-cover"
-            style={{
-              objectPosition: `${entry.coverCropX * 100}% ${entry.coverCropY * 100}%`,
-            }}
-            {...(latest && { loading: "eager", fetchPriority: "high" })}
-          />
-        </div>
+        <SharedElement name={notePhotoName(entry.slug)} kind="photo">
+          <div className="lb-frame">
+            <Image
+              src={entry.coverImageUrl}
+              alt=""
+              fill
+              sizes={sizes}
+              className="object-cover"
+              style={{
+                objectPosition: `${entry.coverCropX * 100}% ${entry.coverCropY * 100}%`,
+              }}
+              {...(latest && { loading: "eager", fetchPriority: "high" })}
+            />
+          </div>
+        </SharedElement>
       ) : (
         <div className="lb-frame lb-frame-empty" aria-hidden="true">
           <p>

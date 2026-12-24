@@ -1,6 +1,9 @@
 import type { NextConfig } from "next";
 
 const nextConfig: NextConfig = {
+  // Al navegar, React anima lo que dos páginas comparten
+  // (`src/components/motion/shared-element.tsx`).
+  experimental: { viewTransition: true },
   // Las imágenes del cumpleaños leen Bricolage en TTF con `fs` al generarse;
   // sin esto, el empaquetado de Vercel no incluye las fuentes y la imagen
   // falla en producción aunque funcione en local.

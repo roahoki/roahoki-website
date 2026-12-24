@@ -4,6 +4,7 @@ import { useGSAP } from "@gsap/react";
 import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 import { useRef } from "react";
+import { seenEntrances } from "@/lib/motion/seen";
 import {
   DURATION,
   EASE,
@@ -20,6 +21,9 @@ const CARD_STAGGER = STAGGER * 2;
 
 /** Las tarjetas esperan un poco: primero se ve el título y después entran. */
 const FIRST_ENTER_DELAY = 0.2;
+
+/** La entrada del listado, en `seenEntrances`. */
+const ENTRANCE = "logbook";
 
 /**
  * La grilla del listado del logbook. Las tarjetas que se ven al cargar entran escalonadas;
@@ -57,6 +61,14 @@ export function AnimatedEntryGrid({
           el.querySelectorAll<HTMLElement>("[data-motion=card]"),
         );
         gsap.set(cards, { visibility: "visible" });
+
+        // Al volver de una nota, todo está en su lugar: la foto que se abrió
+        // vuelve a su tarjeta, y esa tarjeta no puede estar escondida
+        // esperando el scroll.
+        if (seenEntrances.has(ENTRANCE)) return;
+        // En el próximo cuadro y no ahora: en desarrollo React monta dos veces,
+        // y la segunda la daría por vista.
+        gsap.delayedCall(0, () => seenEntrances.add(ENTRANCE));
 
         const late = performance.now() > REVEAL_DEADLINE_MS;
         const inView = cards.filter(

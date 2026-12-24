@@ -1,0 +1,74 @@
+/*
+ * Las transiciones entre páginas (View Transitions del navegador). Lo que
+ * comparten dos páginas viaja (`shared-element.tsx`) y el resto se funde. Las
+ * duraciones son cortas a propósito: esto se ve en cada navegación, y a la
+ * quinta vez una transición lenta estorba.
+ *
+ * El navegador que no las tiene cambia de página de golpe, como siempre.
+ */
+
+::view-transition-group(root) {
+  animation-duration: 260ms;
+}
+
+::view-transition-group(.vt-photo),
+::view-transition-group(.vt-word) {
+  z-index: 1;
+  animation-duration: 460ms;
+  /* power3.inOut, de la familia de `EASE`: parte y se asienta suave. */
+  animation-timing-function: cubic-bezier(0.65, 0, 0.35, 1);
+}
+
+/* La foto llena siempre su marco, aunque la proporción cambie un poco entre
+   las dos páginas por el redondeo a la celda. */
+::view-transition-old(.vt-photo),
+::view-transition-new(.vt-photo) {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+/* La anterior no se desvanece: queda debajo hasta que la nueva la tapa. Si la
+   nueva todavía está cargando, no se ve un hueco. Con las animaciones del
+   navegador las dos se suman (plus-lighter) y la foto se quema a mitad de
+   camino, por eso la nueva trae la suya. */
+::view-transition-old(.vt-photo) {
+  animation: none;
+}
+
+::view-transition-new(.vt-photo) {
+  animation: vt-fade-in 460ms ease-out both;
+}
+
+/* Sin pareja (la tarjeta quedó fuera de la pantalla) no viaja a ningún lado:
+   se va con el resto de la página. */
+::view-transition-old(.vt-photo):only-child {
+  animation: vt-fade-out 200ms ease-out both;
+}
+
+@keyframes vt-fade-in {
+  from {
+    opacity: 0;
+  }
+}
+
+@keyframes vt-fade-out {
+  to {
+    opacity: 0;
+  }
+}
+
+::view-transition-old(.vt-word),
+::view-transition-new(.vt-word) {
+  height: 100%;
+  animation-duration: 260ms;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  ::view-transition-group(*),
+  ::view-transition-old(*),
+  ::view-transition-new(*) {
+    /* biome-ignore lint/complexity/noImportantStyles: tiene que ganarle también a las animaciones del navegador, que son más específicas. */
+    animation: none !important;
+  }
+}
