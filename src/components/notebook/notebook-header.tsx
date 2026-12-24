@@ -3,6 +3,7 @@ import { HandwrittenLogo } from "@/components/home/intro";
 
 /** Las secciones del sitio. Una sección nueva se agrega acá. */
 const SECTIONS = [
+  { label: "Experimentos", href: "/experimentos" },
   { label: "Logbook", href: "/logbook" },
   { label: "Sobre mí", href: "/#sobre-mi" },
 ] as const;

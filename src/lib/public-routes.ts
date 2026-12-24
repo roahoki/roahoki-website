@@ -27,6 +27,12 @@ export const PUBLIC_ROUTES: readonly PublicRoute[] = [
       "El inicio: roki observado por una máquina, el menú (experimentos, logbook, sobre mí) y una presentación corta de Joaquín.",
   },
   {
+    path: "/experimentos",
+    title: "Experimentos",
+    description:
+      "Las ideas artísticas que pruebo en la web, empezando por una experiencia no oficial para el disco Soy un fatalista, de easykid.",
+  },
+  {
     path: "/logbook",
     title: "Logbook",
     description:

@@ -234,8 +234,9 @@ títulos, commits ni documentación. Se usan dos puntos, comas o paréntesis.
   - `(home)`: el inicio (`/`), con sus tres colores y su cuadrícula de
     cuaderno (`src/components/notebook/notebook.css`); lo propio del hero está
     en `src/components/home/home.css`.
-  - `(brand)`: el logbook (`/logbook` y `/logbook/[slug]`), sobre la misma
-    cuadrícula que el inicio y solo en claro (sin `next-themes`).
+  - `(brand)`: `/experimentos` y el logbook (`/logbook` y `/logbook/[slug]`),
+    sobre la misma cuadrícula que el inicio y solo en claro (sin
+    `next-themes`).
   - `admin`: el panel, solo en claro y sobre el mismo papel en que se lee, sin
     la cuadrícula.
   - `(site)`: las páginas anteriores (`/experience`, `/projects`, `/teaching`),

@@ -75,6 +75,8 @@
 }
 
 .nb-header nav a {
+  /* Si los links no caben al lado del logo, bajan juntos sin partirse. */
+  white-space: nowrap;
   font-size: 18px;
   font-weight: 500;
   letter-spacing: -0.01em;

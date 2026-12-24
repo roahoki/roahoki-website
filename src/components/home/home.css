@@ -132,26 +132,6 @@ body {
   letter-spacing: -0.02em;
 }
 
-/* Lo que todavía no está listo: el nombre sin link y, al lado, una
-   etiqueta de la máquina que avisa. */
-.hero-nav-soon {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 4px 12px;
-  min-height: 48px;
-}
-
-.hero-soon-tag {
-  padding: 3px 7px;
-  font-family: ui-monospace, monospace;
-  font-size: 12px;
-  font-weight: 400;
-  letter-spacing: 0;
-  background: var(--p-accent);
-  color: var(--p-paper);
-}
-
 .hero-nav a {
   display: flex;
   align-items: center;
