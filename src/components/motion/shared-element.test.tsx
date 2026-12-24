@@ -17,7 +17,7 @@ describe("SharedElement", () => {
 
   it("cada sección tiene un nombre válido para el CSS", () => {
     expect(sectionWordName("/logbook")).toBe("word-logbook");
-    expect(sectionWordName("/#sobre-mi")).toBe("word-sobre-mi");
+    expect(sectionWordName("/experimentos")).toBe("word-experimentos");
   });
 
   it("las transiciones se apagan con movimiento reducido", () => {

@@ -10,6 +10,12 @@
  * La página es una columna de celular (480 px como máximo).
  */
 
+/* Al entrar desde los experimentos y al volver, las dos páginas se funden en vez
+   de cortar. Tienen que pedirlo las dos (`components/motion/transitions.css`). */
+@view-transition {
+  navigation: auto;
+}
+
 :root {
   /* El azul del fondo de sus fotos de producto: la foto se funde con la página. */
   --lv-navy: #0a2368;

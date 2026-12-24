@@ -23,12 +23,18 @@ export function SharedElement({
   children,
 }: {
   name: string;
-  kind: "photo" | "word";
+  kind: "photo" | "word" | "header";
   children: React.ReactNode;
 }) {
   if (!HAS_VIEW_TRANSITION) return children;
   return (
-    <ViewTransition name={name} share={`vt-${kind}`} default="none">
+    <ViewTransition
+      name={name}
+      share={`vt-${kind}`}
+      enter="auto"
+      exit="auto"
+      default="none"
+    >
       {children}
     </ViewTransition>
   );

@@ -4,6 +4,7 @@ import { useGSAP } from "@gsap/react";
 import gsap from "gsap";
 import { SplitText } from "gsap/SplitText";
 import { useRef } from "react";
+import { pageTransitionDelay } from "@/lib/motion/page-transition";
 import { revealElapsedMs } from "@/lib/motion/reveal";
 import {
   DURATION,
@@ -47,6 +48,7 @@ export function AnimatedEntryTitle({
         const late = revealElapsedMs(el) > REVEAL_DEADLINE_MS;
         gsap.set(el, { visibility: "visible" });
         if (late) return;
+        const delay = pageTransitionDelay();
 
         // Las líneas dependen del ancho y de la fuente: `autoSplit` vuelve a
         // partir si cambia alguno a mitad de camino (la fuente que termina de
@@ -62,6 +64,7 @@ export function AnimatedEntryTitle({
               duration: DURATION.long,
               ease: EASE.enter,
               stagger: LINE_STAGGER,
+              delay,
               // Al terminar vuelve el texto original, que se reacomoda solo
               // si después cambia el ancho.
               onComplete: () => split.revert(),

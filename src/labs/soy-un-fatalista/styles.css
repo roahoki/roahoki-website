@@ -8,6 +8,12 @@
  * su caja y en `difference` sobre la foto. El rojo es el único acento.
  */
 
+/* Al entrar desde los experimentos y al volver, las dos páginas se funden en vez
+   de cortar. Tienen que pedirlo las dos (`components/motion/transitions.css`). */
+@view-transition {
+  navigation: auto;
+}
+
 :root {
   --suf-white: #f3f5f4;
   --suf-black: #0a0b0b;
