@@ -34,6 +34,11 @@ describe("HomeSections", () => {
     ).toBeInTheDocument();
     expect(screen.getByText(/me gusta crear software/)).toBeInTheDocument();
     expect(
+      screen.getByText(
+        "Hoy trabajo en Buk, antes estuve en Atipicus y estudié en la PUC.",
+      ),
+    ).toBeInTheDocument();
+    expect(
       screen.getByRole("img", { name: /Joaquín con polera negra/ }),
     ).toBeInTheDocument();
     // La máquina etiqueta la foto aunque no haya movimiento.

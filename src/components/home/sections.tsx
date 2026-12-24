@@ -28,6 +28,11 @@ function About() {
             nuevos y enseñar lo que aprendo.
           </p>
           <p className="hm-intro-text">Todo lo que sale de eso termina aquí.</p>
+          {/* La trayectoria son estos tres datos y nada más: Joaquín no quiere
+              listas ni que se hable de las clases (2026-12-23). */}
+          <p className="hm-intro-text">
+            Hoy trabajo en Buk, antes estuve en Atipicus y estudié en la PUC.
+          </p>
         </div>
       </div>
     </section>

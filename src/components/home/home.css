@@ -307,7 +307,7 @@ body {
   letter-spacing: -0.035em;
 }
 
-/* Dos párrafos, separados por una línea en blanco de la cuadrícula. */
+/* Los párrafos, separados por una línea en blanco de la cuadrícula. */
 .hm-intro {
   display: grid;
   gap: var(--cell);
